@@ -277,11 +277,14 @@ function stockUrl($params = []) {
     ];
     ?>
     <div style="border-top:1.5px solid var(--border-color,#e2e8f0);padding:1rem 1.25rem;">
-        <div style="font-weight:700;font-size:.95rem;margin-bottom:.6rem;">
-            📜 Historique récent des mouvements de stock
-            <?php if($produit_filtre > 0): ?>
-                <a href="<?= stockUrl(['produit'=>'','page'=>1]) ?>" style="font-size:.78rem;font-weight:400;text-decoration:underline;">(voir tous les produits)</a>
-            <?php endif; ?>
+        <div style="font-weight:700;font-size:.95rem;margin-bottom:.6rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+            <span>📜 Historique récent des mouvements de stock</span>
+            <span>
+                <a href="index.php?r=stock_historique<?php echo ($produit_filtre > 0) ? '&amp;produit_id=' . $produit_filtre : ''; ?>" style="font-size:.8rem;font-weight:600;text-decoration:underline;">Voir tout l’historique →</a>
+                <?php if($produit_filtre > 0): ?>
+                    <a href="<?= stockUrl(['produit'=>'','page'=>1]) ?>" style="font-size:.78rem;font-weight:400;text-decoration:underline;margin-left:10px;">(voir tous les produits)</a>
+                <?php endif; ?>
+            </span>
         </div>
         <div class="table-responsive" style="overflow-x:auto;">
         <table class="admin-table" style="width:100%;font-size:.82rem;">

@@ -24,7 +24,8 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 	// --- Auto DB Patch For Specific Missing Columns ---
 	$columns_to_check = [
 		"confiva_api_key" => "VARCHAR(255)",
-		"configurateur_actif" => "TINYINT(1) DEFAULT 1"
+		"configurateur_actif" => "TINYINT(1) DEFAULT 1",
+		"nav_layout" => "VARCHAR(20) NOT NULL DEFAULT 'classique'"
 	];
 	foreach ($columns_to_check as $col => $sqlType) {
 		$resCol = mysqli_query($connexion, "SHOW COLUMNS FROM `site_configuration` LIKE '$col'");
@@ -65,6 +66,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
     $confiva_api_key        = formReception($_POST['confiva_api_key'] ?? '');
     $configurateur_actif    = isset($_POST['configurateur_actif']) ? (int)$_POST['configurateur_actif'] : 1;
     $verification_inscription_active = isset($_POST['verification_inscription_active']) ? (int)$_POST['verification_inscription_active'] : 0;
+    $nav_layout = in_array($_POST['nav_layout'] ?? '', ['classique', 'compact', 'burger', 'vertical'], true) ? $_POST['nav_layout'] : 'classique';
     
 	$cmd_num_sms 		= formReception($_POST['cmd_num_sms']);
 	$cmd_num_whatsapp 	= formReception($_POST['cmd_num_whatsapp']);
@@ -114,7 +116,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 	`matricule_fiscale` = "'.$matricule_fiscale.'", `rne` = "'.$rne.'", `registre_commerce` = "'.$registre_commerce.'", `banque` = "'.$banque.'",
 	`rib` = "'.$rib.'", `swift` = "'.$swift.'", `code_douane` = "'.$code_douane.'",
 	`google_search_console` = "'.$google_search_console.'", `facebook_pixel` = "'.$facebook_pixel.'", `theme_color` = "'.$theme_color.'", `developer_comment` = "'. mysqli_real_escape_string(ouvrirCnx(), $developer_comment) .'", `verification_inscription_active` = "'.$verification_inscription_active.'",
-    `confiva_api_key` = "'. $confiva_api_key .'", `configurateur_actif` = "'. $configurateur_actif .'", `social_share_token` = "'.$social_share_token.'"';
+    `confiva_api_key` = "'. $confiva_api_key .'", `configurateur_actif` = "'. $configurateur_actif .'", `social_share_token` = "'.$social_share_token.'", `nav_layout` = "'.$nav_layout.'"';
 
 	$resultat = executeRequete($requete);
 	
@@ -267,6 +269,33 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                                 </fieldset>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="row">
+                                     <div class="col-md-12">
+                                      <div class="form-group">
+                                        <label>Affichage du menu principal (navigation du site)</label>
+                                        <p class="text-xs text-muted mb-2">
+                                            Choisissez comment les catégories s’affichent dans le menu du site. Sur les écrans larges tout passe en mode classique ; sur les écrans plus étroits (15 pouces…), les modes compact / burger / vertical évitent le défilement horizontal.
+                                        </p>
+                                        <?php $navLayoutActuel = (isset($nav_layout) && in_array($nav_layout, ['classique','compact','burger','vertical'], true)) ? $nav_layout : 'classique'; ?>
+                                        <fieldset class="controls">
+                                            <label class="custom-control custom-radio">
+                                                <input type="radio" value="classique" name="nav_layout" class="custom-control-input" <?php if($navLayoutActuel == 'classique') echo "checked"; ?>> <span class="custom-control-indicator"></span> <span class="custom-control-description"><strong>Classique</strong> — barre horizontale complète (les catégories passent à la ligne si l’écran est trop étroit)</span> </label>
+                                        </fieldset>
+                                        <fieldset>
+                                            <label class="custom-control custom-radio">
+                                                <input type="radio" value="compact" name="nav_layout" class="custom-control-input" <?php if($navLayoutActuel == 'compact') echo "checked"; ?>> <span class="custom-control-indicator"></span> <span class="custom-control-description"><strong>Compact</strong> — 5 catégories visibles + bouton « Toutes les catégories » qui ouvre un méga-menu</span> </label>
+                                        </fieldset>
+                                        <fieldset>
+                                            <label class="custom-control custom-radio">
+                                                <input type="radio" value="burger" name="nav_layout" class="custom-control-input" <?php if($navLayoutActuel == 'burger') echo "checked"; ?>> <span class="custom-control-indicator"></span> <span class="custom-control-description"><strong>Burger</strong> — en-tête épuré, bouton menu ☰ ouvrant un panneau latéral (comme sur mobile)</span> </label>
+                                        </fieldset>
+                                        <fieldset>
+                                            <label class="custom-control custom-radio">
+                                                <input type="radio" value="vertical" name="nav_layout" class="custom-control-input" <?php if($navLayoutActuel == 'vertical') echo "checked"; ?>> <span class="custom-control-indicator"></span> <span class="custom-control-description"><strong>Vertical</strong> — barre latérale fixe à gauche sur grand écran, repli burger sur écran plus étroit</span> </label>
+                                        </fieldset>
+                                      </div>
+                                     </div>
                                     </div>
                                     <div class="row">
                                      <div class="col-md-8">

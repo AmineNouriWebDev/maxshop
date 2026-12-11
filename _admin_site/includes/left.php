@@ -76,10 +76,11 @@ function navGroupActive($routes, $current) {
                 <path fill-rule="evenodd" d="M16.28 11.47a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 0 1-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 0 1 1.06-1.06l7.5 7.5Z" clip-rule="evenodd"/>
             </svg>
         </button>
-        <div class="admin-nav-submenu<?php echo navGroupOpen(['produits','nproduits','mproduits','addproduit','addproduits','editproduits','addproduitssimilaire','demandes_produits','configurateur','nconfigurateur','mconfigurateur','stock_manager'], $current_route); ?>" id="submenu-produits">
+        <div class="admin-nav-submenu<?php echo navGroupOpen(['produits','nproduits','mproduits','addproduit','addproduits','editproduits','addproduitssimilaire','demandes_produits','configurateur','nconfigurateur','mconfigurateur','stock_manager','stock_historique'], $current_route); ?>" id="submenu-produits">
             <a href="index.php?r=produits" class="admin-subnav-item<?php echo navActive('produits', $current_route); ?>">Liste des produits</a>
             <a href="index.php?r=nproduits" class="admin-subnav-item<?php echo navActive('nproduits', $current_route); ?>">Ajouter un produit</a>
             <a href="index.php?r=stock_manager" class="admin-subnav-item<?php echo navActive('stock_manager', $current_route); ?>">📦 Gestion des Stocks</a>
+            <a href="index.php?r=stock_historique" class="admin-subnav-item<?php echo navActive('stock_historique', $current_route); ?>">📜 Historique de stock</a>
             <a href="index.php?r=demandes_produits" class="admin-subnav-item<?php echo navActive('demandes_produits', $current_route); ?>">Propositions Produits <span class="admin-nav-badge" id="badge-demandes" style="display:none;">0</span></a>
             <?php if (admin_can('catalogue.configurateur')): ?>
             <a href="index.php?r=configurateur" class="admin-subnav-item<?php echo navActive('configurateur', $current_route); ?>">🛠️ Kits Configurateur</a>

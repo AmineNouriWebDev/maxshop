@@ -254,6 +254,13 @@ if (file_exists("../generate_sitemap.php")) {
 			 include("includes/fonctions/fction_produits.php");
 			 include("includes/stock_manager.php");
 			 break;
+			 case "stock_historique" :
+
+			  include("includes/fonctions/fction_produits.php");
+			  include("includes/stock_historique.php");
+
+			  break;
+
 
 			 case "pagesIntrouvables" :
 			 admin_require('systeme.observabilite');

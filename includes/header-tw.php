@@ -57,11 +57,53 @@ while ($page = mysqli_fetch_array($res_pages)) {
 
 // Valeur de recherche courante
 $search_val = (isset($_POST['action']) && $_POST['action'] == 'search') ? htmlspecialchars($_POST['recherche']) : '';
+// Mode d'affichage du menu (Administration > Parametres > nav_layout)
+$navLayout = (isset($nav_layout) && in_array($nav_layout, ['classique', 'compact', 'burger', 'vertical'], true)) ? $nav_layout : 'classique';
 ?>
 
 <!-- ═══════════════════════════════════════════════════════════
      HEADER SHOP 2026 — Tailwind Version
      ═══════════════════════════════════════════════════════════ -->
+<?php if ($navLayout !== 'classique'): ?>
+<script>
+document.body.classList.add('nav-mode-<?php echo $navLayout; ?>');
+window.shToggleMega = function (btn) {
+    var panel = document.getElementById('shMegaPanel');
+    if (!panel) { return; }
+    var open = panel.classList.toggle('open');
+    if (btn) { btn.classList.toggle('open', open); }
+};
+document.addEventListener('click', function (e) {
+    var panel = document.getElementById('shMegaPanel');
+    if (panel && panel.classList.contains('open') && !e.target.closest('.sh-mega-wrap')) {
+        panel.classList.remove('open');
+        var b = document.querySelector('.sh-mega-btn');
+        if (b) { b.classList.remove('open'); }
+    }
+});
+</script>
+<?php endif; ?>
+<?php if ($navLayout === 'vertical'): ?>
+<aside class="site-side-nav" aria-label="Navigation latérale">
+  <a href="<?php echo lienAccueil(); ?>" class="side-nav-logo"><img src="media/site/<?php echo $logo; ?>" alt="Shop"></a>
+  <div class="side-nav-heading">Catégories</div>
+  <?php foreach ($nav_categories as $catV): ?>
+    <a href="<?php echo lienCategories($catV['link']); ?>" class="side-nav-link lvl0"><?php echo htmlspecialchars($catV['titre']); ?></a>
+    <?php foreach (($catV['_subs'] ?? []) as $subV): ?>
+      <a href="<?php echo lienCategorieEquipements($subV['link']); ?>" class="side-nav-link lvl1"><?php echo htmlspecialchars($subV['titre']); ?></a>
+      <?php foreach (($subV['_subs'] ?? []) as $grandV): ?>
+        <a href="<?php echo lienCategorieEquipements($grandV['link']); ?>" class="side-nav-link lvl2"><?php echo htmlspecialchars($grandV['titre']); ?></a>
+      <?php endforeach; ?>
+    <?php endforeach; ?>
+  <?php endforeach; ?>
+  <?php if (!empty($nav_pages)): ?>
+  <div class="side-nav-heading">Pages</div>
+  <?php foreach ($nav_pages as $pageV): ?>
+    <a href="<?php echo (link_externePage($pageV['id']) != '') ? link_externePage($pageV['id']) : lienContenu($pageV['id']); ?>" class="side-nav-link lvl0"><?php echo titrePage($pageV['id']); ?></a>
+  <?php endforeach; ?>
+  <?php endif; ?>
+</aside>
+<?php endif; ?>
 
 <!-- ══ PREMIUM PAGE LOADER ══ -->
 <div id="shop-loader" class="shop-loader-overlay">
@@ -540,6 +582,58 @@ $search_val = (isset($_POST['action']) && $_POST['action'] == 'search') ? htmlsp
   .sh-drawer-subs { display: none; }
   .sh-drawer-subs.open { display: block; }
 
+
+  /* ── Modes d'affichage du menu (Administration > Paramètres) ── */
+  .sh-burger-mode-btn { display: none; }
+  body.nav-mode-burger .sh-burger-mode-btn { display: flex; }
+  /* Classique : retour à la ligne (aucun défilement horizontal de la page) */
+  body:not(.nav-mode-compact):not(.nav-mode-burger):not(.nav-mode-vertical) .sh-navbar-inner {
+    flex-wrap: wrap; height: auto; min-height: 48px; padding-top: 4px; padding-bottom: 4px;
+  }
+  @media (min-width: 1024px) and (max-width: 1599px) {
+    .sh-nav-link { padding: .5rem .6rem; font-size: .82rem; }
+  }
+  /* Burger : panneau latéral aussi sur desktop */
+  @media (min-width: 1024px) {
+    body.nav-mode-burger .sh-navbar { display: none !important; }
+    body.nav-mode-burger .sh-mobile-drawer { display: block !important; }
+    body.nav-mode-burger .sh-drawer-overlay { display: block; }
+  }
+  /* Compact : bouton + méga-menu */
+  .sh-mega-wrap { position: relative; }
+  .sh-mega-btn { display: flex; align-items: center; gap: .35rem; padding: .5rem .875rem; border-radius: .5rem; font-size: .875rem; font-weight: 600; color: var(--shop-primary); background: color-mix(in srgb, var(--shop-primary) 9%, transparent); border: 1.5px solid color-mix(in srgb, var(--shop-primary) 35%, transparent); cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 150ms ease; }
+  .sh-mega-btn:hover { background: color-mix(in srgb, var(--shop-primary) 16%, transparent); }
+  .sh-mega-btn .sh-chevron { transition: transform 250ms ease; }
+  .sh-mega-btn.open .sh-chevron { transform: rotate(180deg); }
+  .sh-mega-panel { position: absolute; top: calc(100% + 10px); left: 50%; transform: translate(-50%, -6px); width: min(920px, 94vw); background: var(--shop-surface); border: 1px solid var(--shop-border); border-radius: 16px; box-shadow: 0 24px 60px rgba(15,23,42,.18); padding: 20px 22px; opacity: 0; visibility: hidden; transition: all 200ms ease; z-index: 120; }
+  .sh-mega-panel.open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .sh-mega-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px 22px; }
+  .sh-mega-col-title { font-weight: 700; font-size: .88rem; color: var(--shop-primary); text-decoration: none; display: block; margin-bottom: 4px; }
+  .sh-mega-col-title:hover { text-decoration: underline; }
+  .sh-mega-col-link { display: block; font-size: .82rem; color: var(--shop-text-secondary); text-decoration: none; padding: 3px 0; }
+  .sh-mega-col-link:hover { color: var(--shop-primary); }
+  .sh-mega-grand { font-size: .76rem; color: var(--shop-text-muted); padding-left: 10px; }
+  /* Vertical : barre latérale fixe (grand écran), burger en dessous */
+  .site-side-nav { display: none; }
+  .side-nav-heading { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--shop-text-muted); margin: 14px 4px 6px; }
+  .side-nav-logo { display: block; margin-bottom: 10px; padding: 0 4px; }
+  .side-nav-logo img { max-height: 44px; width: auto; max-width: 100%; }
+  .side-nav-link { display: block; padding: .45rem .6rem; border-radius: .55rem; color: var(--shop-text-primary); text-decoration: none; font-size: .88rem; font-weight: 500; transition: all 150ms ease; }
+  .side-nav-link:hover { background: color-mix(in srgb, var(--shop-primary) 9%, transparent); color: var(--shop-primary); text-decoration: none; }
+  .side-nav-link.lvl0 { font-weight: 700; }
+  .side-nav-link.lvl1 { padding-left: 1.3rem; font-size: .84rem; color: var(--shop-text-secondary); }
+  .side-nav-link.lvl2 { padding-left: 2.1rem; font-size: .8rem; color: var(--shop-text-muted); }
+  @media (min-width: 1200px) {
+    body.nav-mode-vertical { padding-left: 238px; }
+    body.nav-mode-vertical .site-side-nav { display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; width: 238px; z-index: 9000; background: var(--shop-surface); border-right: 1px solid var(--shop-border); overflow-y: auto; padding: 18px 16px 28px; box-shadow: 4px 0 24px rgba(15,23,42,.06); }
+    body.nav-mode-vertical .sh-navbar { display: none !important; }
+  }
+  @media (max-width: 1199px) {
+    body.nav-mode-vertical .sh-burger-mode-btn { display: flex; }
+    body.nav-mode-vertical .sh-mobile-drawer { display: block !important; }
+    body.nav-mode-vertical .sh-drawer-overlay { display: block; }
+  }
+
   /* ── RESPONSIVE ── */
   @media (max-width: 1023px) {
     .sh-search { display: none; }
@@ -833,6 +927,9 @@ $search_val = (isset($_POST['action']) && $_POST['action'] == 'search') ? htmlsp
   <header class="sh-header">
     <div class="sh-header-inner">
 
+      <!-- Bouton menu (mode burger / repli vertical) -->
+      <button type="button" class="sh-hamburger sh-burger-mode-btn" onclick="shToggleDrawer()" aria-label="Menu" style="flex-shrink:0;"><span></span><span></span><span></span></button>
+
       <!-- Logo -->
       <a href="<?php echo lienAccueil(); ?>" class="sh-logo" style="flex-shrink:0; text-decoration:none;">
         <img src="media/site/<?php echo $logo; ?>" alt="<?php echo $nom_site ?? 'Shop'; ?>" loading="eager">
@@ -906,7 +1003,7 @@ $search_val = (isset($_POST['action']) && $_POST['action'] == 'search') ? htmlsp
   <nav class="sh-navbar" aria-label="Navigation principale">
     <div class="sh-navbar-inner">
 
-      <?php foreach ($nav_categories as $cat): ?>
+      <?php $navCatIdx = 0; foreach ($nav_categories as $cat): $navCatIdx++; if ($navLayout === 'compact' && $navCatIdx > 5) { continue; } ?>
         <div class="sh-nav-item">
           <a href="<?php echo lienCategories($cat['link']); ?>" class="sh-nav-link">
             <?php echo htmlspecialchars($cat['titre']); ?>
@@ -954,6 +1051,27 @@ $search_val = (isset($_POST['action']) && $_POST['action'] == 'search') ? htmlsp
           <?php endif; ?>
         </div>
       <?php endforeach; ?>
+
+      <?php if ($navLayout === 'compact'): ?>
+      <div class="sh-nav-item sh-mega-wrap">
+        <button type="button" class="sh-mega-btn" onclick="shToggleMega(this)"><i class="fa fa-th-large"></i> Toutes les catégories <svg class="sh-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="sh-mega-panel" id="shMegaPanel">
+          <div class="sh-mega-grid">
+          <?php foreach ($nav_categories as $catM): ?>
+            <div>
+              <a href="<?php echo lienCategories($catM['link']); ?>" class="sh-mega-col-title"><?php echo htmlspecialchars($catM['titre']); ?></a>
+              <?php foreach (($catM['_subs'] ?? []) as $subM): ?>
+                <a href="<?php echo lienCategorieEquipements($subM['link']); ?>" class="sh-mega-col-link"><?php echo htmlspecialchars($subM['titre']); ?></a>
+                <?php foreach (($subM['_subs'] ?? []) as $grandM): ?>
+                  <a href="<?php echo lienCategorieEquipements($grandM['link']); ?>" class="sh-mega-col-link sh-mega-grand">&#8250; <?php echo htmlspecialchars($grandM['titre']); ?></a>
+                <?php endforeach; ?>
+              <?php endforeach; ?>
+            </div>
+          <?php endforeach; ?>
+          </div>
+        </div>
+      </div>
+      <?php endif; ?>
 
     </div>
   </nav>
