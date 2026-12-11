@@ -813,6 +813,14 @@ function supprimerCaracteristiques($id){
     $requete = 'SELECT * FROM `caracteristiques` WHERE `id` = "'.$id.'"';
 	$resultat = executeRequete($requete);
 	$data = mysqli_fetch_array($resultat);
+    // Nettoyer les affectations aux catégories (migration 000009)
+    global $connexion;
+    if ($connexion) {
+        $chkCc = mysqli_query($connexion, "SHOW TABLES LIKE 'caracteristiques_categories'");
+        if ($chkCc && mysqli_num_rows($chkCc) > 0) {
+            mysqli_query($connexion, "DELETE FROM caracteristiques_categories WHERE idcaracteristique = " . intval($id));
+        }
+    }
     executeRequete("DELETE FROM `caracteristiques` WHERE `id` = '".$id."'");
     return true;
 }
