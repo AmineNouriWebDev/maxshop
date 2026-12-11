@@ -71,6 +71,7 @@
                                     <span style="font-size:0.75rem;color:var(--color-text-muted);"><?php echo timestampTDtodate($parent['datecreation']); ?></span>
                                 </td>
                                 <td class="text-nowrap" style="text-align:right;display:flex;justify-content:flex-end;gap:0.25rem;">
+                                    <button type="button" class="admin-btn admin-btn-ghost btn-sm cat-eye-btn" style="padding:0.4rem;border:none;color:<?php echo ($parent['etat'] == '1') ? '#059669' : '#9CA3AF'; ?>;" data-eye-for="<?php echo $parent['id']; ?>" data-visible="<?php echo ($parent['etat'] == '1') ? '1' : '0'; ?>" onclick="toggleCategoryVisibility(<?php echo $parent['id']; ?>, this)" data-tippy-content="Afficher / masquer (menu et site)" title="Afficher / masquer"><i class="fa <?php echo ($parent['etat'] == '1') ? 'fa-eye' : 'fa-eye-slash'; ?>"></i></button>
                                     <a href="index.php?r=mcategorie_blog&id=<?php echo $parent['id']; ?>" data-tippy-content="Modifier" class="admin-btn admin-btn-sm admin-btn-ghost" style="padding:0.4rem;border:none;">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;"><path d="M21.731 2.269a2.625 2.625 0 0 0-3.712 0l-1.157 1.158 3.71 3.71 1.159-1.159a2.625 2.625 0 0 0 0-3.71ZM19.513 8.199l-3.71-3.71-12.15 12.152a3 3 0 0 0-.853 1.5l-1.09 4.364a.75.75 0 0 0 .907.908l4.365-1.09a3 3 0 0 0 1.5-.853L19.513 8.2Z"/></svg>
                                     </a>
@@ -85,7 +86,7 @@
 
                             <!-- Lignes sous-catégories -->
                             <?php while ($sub = mysqli_fetch_array($resSubs)): ?>
-                            <tr class="sub-row" data-id="<?php echo $sub['id']; ?>" data-parent-id="<?php echo $parent['id']; ?>">
+                            <tr class="sub-row" data-id="<?php echo $sub['id']; ?>" data-parent-id="<?php echo $parent['id']; ?>"<?php echo ($parent['etat'] == '0') ? ' style="opacity:.55;"' : ''; ?>>
                                 <td style="cursor:grab;color:var(--color-text-muted);text-align:center;padding-left:1.5rem;" class="drag-sub-handle">
                                     <i class="fa fa-arrows-v"></i>
                                 </td>
@@ -95,7 +96,7 @@
                                         <input type="checkbox" id="toggle-<?php echo $sub['id']; ?>" class="custom-control-input" <?php echo ($sub['etat'] == '1') ? 'checked' : ''; ?> onchange="toggleCategoryStatus(<?php echo $sub['id']; ?>, this.checked)">
                                         <span class="custom-control-indicator" style="top:0;"></span>
                                     </label>
-                                    <?php echo titreCategBlog($sub['id']); ?>
+                                    <?php echo titreCategBlog($sub['id']); ?> <span class="cat-hidden-by-parent" style="font-size:0.7rem;color:var(--color-text-muted);display:<?php echo ($parent['etat'] == '0') ? 'inline' : 'none'; ?>;">(masquée dans le menu : parent masqué)</span>
                                 </td>
                                 <td>
                                     <span class="status-badge <?php echo typeCategBlog($sub['id'])=='A'?'confirmed':'pending'; ?>">
@@ -107,6 +108,7 @@
                                     <span style="font-size:0.75rem;color:var(--color-text-muted);"><?php echo timestampTDtodate($sub['datecreation']); ?></span>
                                 </td>
                                 <td class="text-nowrap" style="text-align:right;display:flex;justify-content:flex-end;gap:0.25rem;">
+                                    <button type="button" class="admin-btn admin-btn-ghost btn-sm cat-eye-btn" style="padding:0.4rem;border:none;color:<?php echo ($sub['etat'] == '1') ? '#059669' : '#9CA3AF'; ?>;" data-eye-for="<?php echo $sub['id']; ?>" data-visible="<?php echo ($sub['etat'] == '1') ? '1' : '0'; ?>" onclick="toggleCategoryVisibility(<?php echo $sub['id']; ?>, this)" data-tippy-content="Afficher / masquer (menu et site)" title="Afficher / masquer"><i class="fa <?php echo ($sub['etat'] == '1') ? 'fa-eye' : 'fa-eye-slash'; ?>"></i></button>
                                     <a href="index.php?r=mcategorie_blog&id=<?php echo $sub['id']; ?>" data-tippy-content="Modifier" class="admin-btn admin-btn-sm admin-btn-ghost" style="padding:0.4rem;border:none;">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;"><path d="M21.731 2.269a2.625 2.625 0 0 0-3.712 0l-1.157 1.158 3.71 3.71 1.159-1.159a2.625 2.625 0 0 0 0-3.71ZM19.513 8.199l-3.71-3.71-12.15 12.152a3 3 0 0 0-.853 1.5l-1.09 4.364a.75.75 0 0 0 .907.908l4.365-1.09a3 3 0 0 0 1.5-.853L19.513 8.2Z"/></svg>
                                     </a>
@@ -124,7 +126,7 @@
                             $resGrandSubs = executeRequete($reqGrandSubs);
                             while ($grandSub = mysqli_fetch_array($resGrandSubs)): 
                             ?>
-                            <tr class="sub-row" data-id="<?php echo $grandSub['id']; ?>" data-parent-id="<?php echo $sub['id']; ?>">
+                            <tr class="sub-row" data-id="<?php echo $grandSub['id']; ?>" data-parent-id="<?php echo $sub['id']; ?>"<?php echo (($parent['etat'] == '0') || ($sub['etat'] == '0')) ? ' style="opacity:.55;"' : ''; ?>>
                                 <td style="cursor:grab;color:var(--color-text-muted);text-align:center;padding-left:1.5rem;" class="drag-sub-handle">
                                     <i class="fa fa-arrows-v"></i>
                                 </td>
@@ -134,7 +136,7 @@
                                         <input type="checkbox" id="toggle-<?php echo $grandSub['id']; ?>" class="custom-control-input" <?php echo ($grandSub['etat'] == '1') ? 'checked' : ''; ?> onchange="toggleCategoryStatus(<?php echo $grandSub['id']; ?>, this.checked)">
                                         <span class="custom-control-indicator" style="top:0;"></span>
                                     </label>
-                                    <?php echo titreCategBlog($grandSub['id']); ?>
+                                    <?php echo titreCategBlog($grandSub['id']); ?> <span class="cat-hidden-by-parent" style="font-size:0.7rem;color:var(--color-text-muted);display:<?php echo (($parent['etat'] == '0') || ($sub['etat'] == '0')) ? 'inline' : 'none'; ?>;">(masquée dans le menu)</span>
                                 </td>
                                 <td>
                                     <span class="status-badge <?php echo typeCategBlog($grandSub['id'])=='A'?'confirmed':'pending'; ?>">
@@ -146,6 +148,7 @@
                                     <span style="font-size:0.75rem;color:var(--color-text-muted);"><?php echo timestampTDtodate($grandSub['datecreation']); ?></span>
                                 </td>
                                 <td class="text-nowrap" style="text-align:right;display:flex;justify-content:flex-end;gap:0.25rem;">
+                                    <button type="button" class="admin-btn admin-btn-ghost btn-sm cat-eye-btn" style="padding:0.4rem;border:none;color:<?php echo ($grandSub['etat'] == '1') ? '#059669' : '#9CA3AF'; ?>;" data-eye-for="<?php echo $grandSub['id']; ?>" data-visible="<?php echo ($grandSub['etat'] == '1') ? '1' : '0'; ?>" onclick="toggleCategoryVisibility(<?php echo $grandSub['id']; ?>, this)" data-tippy-content="Afficher / masquer (menu et site)" title="Afficher / masquer"><i class="fa <?php echo ($grandSub['etat'] == '1') ? 'fa-eye' : 'fa-eye-slash'; ?>"></i></button>
                                     <a href="index.php?r=mcategorie_blog&id=<?php echo $grandSub['id']; ?>" data-tippy-content="Modifier" class="admin-btn admin-btn-sm admin-btn-ghost" style="padding:0.4rem;border:none;">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;"><path d="M21.731 2.269a2.625 2.625 0 0 0-3.712 0l-1.157 1.158 3.71 3.71 1.159-1.159a2.625 2.625 0 0 0 0-3.71ZM19.513 8.199l-3.71-3.71-12.15 12.152a3 3 0 0 0-.853 1.5l-1.09 4.364a.75.75 0 0 0 .907.908l4.365-1.09a3 3 0 0 0 1.5-.853L19.513 8.2Z"/></svg>
                                     </a>
@@ -238,6 +241,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    function syncCategoryEye(id, visible) {
+        document.querySelectorAll('.cat-eye-btn[data-eye-for="' + id + '"]').forEach(function(btn) {
+            btn.setAttribute('data-visible', visible ? '1' : '0');
+            btn.style.color = visible ? '#059669' : '#9CA3AF';
+            var icon = btn.querySelector('i');
+            if (icon) { icon.className = 'fa ' + (visible ? 'fa-eye' : 'fa-eye-slash'); }
+        });
+    }
+
+    window.toggleCategoryVisibility = function(id, btn) {
+        var checkbox = document.getElementById('toggle-' + id);
+        if (checkbox) { checkbox.click(); }
+    };
+
     window.toggleCategoryStatus = function(id, isChecked) {
         var status = isChecked ? '1' : '0';
         $.ajax({
@@ -248,6 +265,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 try {
                     var r = JSON.parse(res);
                     if(r.status === 'success') {
+                        syncCategoryEye(id, isChecked);
+                        document.querySelectorAll('.sub-row[data-parent-id="' + id + '"]').forEach(function(row) {
+                            row.style.opacity = isChecked ? '' : '.55';
+                            var badge = row.querySelector('.cat-hidden-by-parent');
+                            if (badge) { badge.style.display = isChecked ? 'none' : 'inline'; }
+                        });
                         if (r.subs && r.subs.length > 0) {
                             r.subs.forEach(function(subId) {
                                 var subCheckbox = document.getElementById('toggle-' + subId);

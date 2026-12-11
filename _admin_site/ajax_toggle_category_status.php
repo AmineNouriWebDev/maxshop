@@ -4,20 +4,16 @@ include("includes/include.php");
 include("includes/security.php");
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id']) && isset($_POST['status'])) {
-    $id = sanitize($_POST['id']);
+    $id = intval($_POST['id']);
     $status = $_POST['status'] === '1' ? '1' : '0';
 
-    $query = "UPDATE categories_blog SET etat = '$status' WHERE id = '$id' OR idparent = '$id' OR idparent IN (SELECT temp.id FROM (SELECT id FROM categories_blog WHERE idparent = '$id') as temp)";
+    // Bascule d'une seule catégorie (comme le champ « état » de sa fiche) :
+    // le menu public masque déjà tout l'arbre d'une catégorie parente
+    // masquée, et une sous-catégorie masquée se masque seule dans le menu.
+    // On ne force donc plus l'état des sous-catégories en base.
+    $query = "UPDATE categories_blog SET etat = '$status' WHERE id = $id";
     if (mysqli_query($connexion, $query)) {
-        // Fetch subcategories and grandchildren to update UI
-        $subs = [];
-        $resSubs = mysqli_query($connexion, "SELECT id FROM categories_blog WHERE idparent = '$id' OR idparent IN (SELECT temp.id FROM (SELECT id FROM categories_blog WHERE idparent = '$id') as temp)");
-        if ($resSubs) {
-            while ($row = mysqli_fetch_assoc($resSubs)) {
-                $subs[] = $row['id'];
-            }
-        }
-        echo json_encode(['status' => 'success', 'subs' => $subs]);
+        echo json_encode(['status' => 'success', 'subs' => []]);
     } else {
         echo json_encode(['status' => 'error', 'message' => mysqli_error($connexion)]);
     }

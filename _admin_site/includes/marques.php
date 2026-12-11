@@ -50,8 +50,8 @@
                                            while ($data = mysqli_fetch_array($resultat))  {
                                                executeRequete("UPDATE marques SET link = '".nett($data['raison'])."' WHERE id = '".afficheChamp($data['id'])."'");
                                          ?>
-                                            <tr>
-                                                <td class="font-medium text-gray-900"><?php echo afficheChamp($data['raison']); ?></td>
+                                            <tr data-marque-row="<?php echo intval($data['id']); ?>"<?php echo ((string) $data['etat'] !== '1') ? ' style="opacity:.55;"' : ''; ?>>
+                                                <td class="font-medium text-gray-900"><?php echo afficheChamp($data['raison']); ?> <span class="marque-hidden-badge" style="font-size:0.7rem;color:var(--color-text-muted);display:<?php echo ((string) $data['etat'] !== '1') ? 'inline' : 'none'; ?>;">(masquée)</span></td>
                                                 <td>
                                                     <div class="flex flex-col">
                                                         <span class="text-sm font-medium text-gray-700"><?php echo auteur_name($data['auteur']); ?></span>
@@ -60,6 +60,7 @@
                                                 </td>
                                                 <td class="text-right">
                                                     <div class="action-buttons">
+                                                        <button type="button" class="p-1 hover:text-blue-900 transition-colors marque-eye-btn" style="color:<?php echo ((string) $data['etat'] === '1') ? '#059669' : '#9CA3AF'; ?>;" data-eye-for="<?php echo intval($data['id']); ?>" data-visible="<?php echo ((string) $data['etat'] === '1') ? '1' : '0'; ?>" onclick="toggleMarqueVisibility(<?php echo intval($data['id']); ?>, this)" title="<?php echo ((string) $data['etat'] === '1') ? 'Masquer la marque (hors menu et listes)' : 'Afficher la marque'; ?>"><i class="fa <?php echo ((string) $data['etat'] === '1') ? 'fa-eye' : 'fa-eye-slash'; ?>"></i></button>
                                                         <a href="index.php?r=mMarque&id=<?php echo afficheChamp($data['id']); ?>" class="p-1 text-blue-600 hover:text-blue-900 transition-colors" title="Modifier">
                                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                                               <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
@@ -88,3 +89,41 @@
                         </div>
                     </div>
                 </div>
+<script>
+function toggleMarqueVisibility(id, btn) {
+    var visible = btn.getAttribute('data-visible') === '1';
+    var newStatus = visible ? '0' : '1';
+    btn.disabled = true;
+    jQuery.ajax({
+        url: 'ajax_toggle_marque_status.php',
+        method: 'POST',
+        data: { id: id, status: newStatus },
+        dataType: 'json',
+        success: function (res) {
+            btn.disabled = false;
+            if (res && res.status === 'success') {
+                btn.setAttribute('data-visible', newStatus);
+                var icon = btn.querySelector('i');
+                if (icon) { icon.className = 'fa ' + (newStatus === '1' ? 'fa-eye' : 'fa-eye-slash'); }
+                btn.style.color = newStatus === '1' ? '#059669' : '#9CA3AF';
+                btn.title = newStatus === '1' ? 'Masquer la marque (hors menu et listes)' : 'Afficher la marque';
+                var row = btn.closest('tr');
+                if (row) {
+                    row.style.opacity = newStatus === '1' ? '' : '.55';
+                    var badge = row.querySelector('.marque-hidden-badge');
+                    if (badge) { badge.style.display = newStatus === '1' ? 'none' : 'inline'; }
+                }
+                if (typeof showToast === 'function') {
+                    showToast(newStatus === '1' ? 'Marque affichée.' : 'Marque masquée.', 'success');
+                }
+            } else if (typeof showToast === 'function') {
+                showToast(res && res.message ? res.message : 'Erreur lors du changement de visibilité.', 'error');
+            }
+        },
+        error: function () {
+            btn.disabled = false;
+            if (typeof showToast === 'function') { showToast('Erreur réseau lors du changement de visibilité.', 'error'); }
+        }
+    });
+}
+</script>
