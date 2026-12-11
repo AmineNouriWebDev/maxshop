@@ -42,12 +42,58 @@
 											</div>
 											<div class="admin-form-group" style="margin-bottom: 0;">
 												<label for="searchByCateg">Catégorie</label>
-												<input type="text" id="searchByCateg" name="categorie" placeholder="Entrer une catégorie" class="admin-input">
+												<?php
+												$prodCountByCateg = array();
+												$resCntF = executeRequete("SELECT categorie AS cid, COUNT(*) AS nb FROM produits GROUP BY categorie");
+												while ($rowCntF = mysqli_fetch_assoc($resCntF)) { $prodCountByCateg[intval($rowCntF['cid'])] = intval($rowCntF['nb']); }
+												$resCntPF = executeRequete("SELECT idparent_categ AS cid, COUNT(*) AS nb FROM produits WHERE idparent_categ > 0 GROUP BY idparent_categ");
+												while ($rowCntF = mysqli_fetch_assoc($resCntPF)) { $cidF = intval($rowCntF['cid']); $prodCountByCateg[$cidF] = (isset($prodCountByCateg[$cidF]) ? $prodCountByCateg[$cidF] : 0) + intval($rowCntF['nb']); }
+												?>
+												<select id="searchByCateg" name="categorie" class="admin-input admin-select">
+													<option value="">Toutes les catégories</option>
+													<?php
+													$reqParentsF = 'SELECT id, titre FROM `categories_blog` WHERE `etat`="1" AND `idparent`="0" ORDER BY `ordre` ASC, `titre` ASC';
+													$resParentsF = executeRequete($reqParentsF);
+													while ($parentF = mysqli_fetch_assoc($resParentsF)):
+														$nbPF = isset($prodCountByCateg[intval($parentF['id'])]) ? $prodCountByCateg[intval($parentF['id'])] : 0;
+													?>
+													<option value="<?php echo intval($parentF['id']); ?>"><?php echo htmlspecialchars(trim($parentF['titre']), ENT_QUOTES, 'UTF-8'); ?><?php echo ($nbPF > 0) ? ' (' . $nbPF . ')' : ''; ?></option>
+													<?php
+														$reqSubsF = 'SELECT id, titre FROM `categories_blog` WHERE `etat`="1" AND `idparent`="' . intval($parentF['id']) . '" ORDER BY `ordre` ASC, `titre` ASC';
+														$resSubsF = executeRequete($reqSubsF);
+														while ($subF = mysqli_fetch_assoc($resSubsF)):
+															$nbSF = isset($prodCountByCateg[intval($subF['id'])]) ? $prodCountByCateg[intval($subF['id'])] : 0;
+													?>
+													<option value="<?php echo intval($subF['id']); ?>">&nbsp;&nbsp;↳ <?php echo htmlspecialchars(trim($subF['titre']), ENT_QUOTES, 'UTF-8'); ?><?php echo ($nbSF > 0) ? ' (' . $nbSF . ')' : ''; ?></option>
+													<?php
+															$reqGrandF = 'SELECT id, titre FROM `categories_blog` WHERE `etat`="1" AND `idparent`="' . intval($subF['id']) . '" ORDER BY `ordre` ASC, `titre` ASC';
+															$resGrandF = executeRequete($reqGrandF);
+															while ($grandF = mysqli_fetch_assoc($resGrandF)):
+																$nbGF = isset($prodCountByCateg[intval($grandF['id'])]) ? $prodCountByCateg[intval($grandF['id'])] : 0;
+													?>
+													<option value="<?php echo intval($grandF['id']); ?>">&nbsp;&nbsp;&nbsp;&nbsp;↳ <?php echo htmlspecialchars(trim($grandF['titre']), ENT_QUOTES, 'UTF-8'); ?><?php echo ($nbGF > 0) ? ' (' . $nbGF . ')' : ''; ?></option>
+													<?php endwhile; ?>
+													<?php endwhile; ?>
+													<?php endwhile; ?>
+												</select>
 											</div>
 											<div class="admin-form-group" style="margin-bottom: 0;">
 												<label for="searchByMarque">Marque</label>
-												<input type="text" id="searchByMarque" name="marque" placeholder="Entrer une marque" class="admin-input">
+												<select id="searchByMarque" name="marque" class="admin-input admin-select">
+													<option value="">Toutes les marques</option>
+													<?php
+													$reqMarquesF = "SELECT m.id, m.raison, COUNT(p.id) AS nb FROM marques m LEFT JOIN produits p ON p.marque = m.id WHERE m.etat = '1' GROUP BY m.id, m.raison ORDER BY m.raison ASC";
+													$resMarquesF = executeRequete($reqMarquesF);
+													while ($marqueF = mysqli_fetch_assoc($resMarquesF)):
+													?>
+													<option value="<?php echo intval($marqueF['id']); ?>"><?php echo htmlspecialchars($marqueF['raison'], ENT_QUOTES, 'UTF-8'); ?><?php echo (intval($marqueF['nb']) > 0) ? ' (' . intval($marqueF['nb']) . ')' : ''; ?></option>
+													<?php endwhile; ?>
+												</select>
+												<div id="marqueLiaisonHint" style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.35rem;"></div>
 											</div>
+										</div>
+										<div style="text-align:right;margin-top:0.75rem;">
+											<button type="button" id="resetProduitFilters" class="admin-btn admin-btn-ghost btn-sm">Réinitialiser les filtres</button>
 										</div>
 									</div>
 								</div>

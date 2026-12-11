@@ -545,22 +545,64 @@
                           $('#searchByTitle').keyup(function(){
                             table.draw();
                           });
-                          $('#searchByCateg').keyup(function(){
-                            table.draw();
-                          });
-                          $('#searchByMarque').keyup(function(){
-                            table.draw();
-                          });
-                        
                           $('#searchByTitle').onpaste = function(){
                             table.draw();
                           };
-                          $('#searchByCateg').onpaste = function(){
-                            table.draw();
-                          };
-                          $('#searchByMarque').onpaste = function(){
-                            table.draw();
-                          };
+
+                          // Filtres catégorie / marque : menus déroulants en cascade.
+                          // Choisir une catégorie recharge les marques qui lui sont liées
+                          // (table categories_marques, sinon marques des produits), puis redessine le tableau.
+                          var $categSel = $('#searchByCateg');
+                          var $marqueSel = $('#searchByMarque');
+                          if ($categSel.length && $marqueSel.length) {
+                            function loadMarquesParCategorie(idcategorie) {
+                                $.ajax({
+                                    url: 'ajax_marques_par_categorie.php',
+                                    type: 'GET',
+                                    data: { idcategorie: idcategorie },
+                                    dataType: 'json',
+                                    success: function(resp) {
+                                        if (!resp || resp.status !== 'success') { return; }
+                                        var html = '<option value="">Toutes les marques</option>';
+                                        $.each(resp.marques, function(i, m) {
+                                            html += '<option value="' + m.id + '">' + $('<span>').text(m.raison).html() + '</option>';
+                                        });
+                                        $marqueSel.html(html);
+                                        var hint = '';
+                                        if (idcategorie > 0) {
+                                            var lienLiaisons = ' <a href="index.php?r=categoriesMarques&id=' + idcategorie + '">Gérer les liaisons</a>';
+                                            if (resp.source === 'liaison') {
+                                                hint = resp.nb + ' marque(s) liée(s) à cette catégorie.' + lienLiaisons;
+                                            } else if (resp.source === 'produits') {
+                                                hint = 'Aucune liaison définie pour cette catégorie : marques présentes dans ses produits.' + lienLiaisons;
+                                            } else {
+                                                hint = 'Aucune marque pour cette catégorie : affichage de toutes les marques.' + lienLiaisons;
+                                            }
+                                        }
+                                        $('#marqueLiaisonHint').html(hint);
+                                    },
+                                    error: function() {
+                                        // En cas d'erreur, on conserve les options actuelles du menu marque.
+                                    }
+                                });
+                            }
+                            $categSel.on('change', function(){
+                                var idc = parseInt($(this).val(), 10) || 0;
+                                $marqueSel.val('');
+                                loadMarquesParCategorie(idc);
+                                table.draw();
+                            });
+                            $marqueSel.on('change', function(){
+                                table.draw();
+                            });
+                            $('#resetProduitFilters').on('click', function(){
+                                $('#searchByTitle').val('');
+                                $categSel.val('');
+                                $marqueSel.val('');
+                                loadMarquesParCategorie(0);
+                                table.draw();
+                            });
+                          }
 					});
 					$('.delete_all').on('click', function(e) { 
                         var allVals = [];  

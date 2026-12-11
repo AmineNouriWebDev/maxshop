@@ -24,18 +24,29 @@ $columnName = isset($columns_map[$columnIndex]) ? $columns_map[$columnIndex] : '
 
 ## Custom Field value
 $searchByTitle = isset($_POST['searchByTitle']) ? mysqli_real_escape_string(ouvrirCnx(), url_rewrite($_POST['searchByTitle'])) : '';
-$searchByCateg = isset($_POST['searchByCateg']) ? mysqli_real_escape_string(ouvrirCnx(), url_rewrite($_POST['searchByCateg'])) : '';
-$searchByMarque = isset($_POST['searchByMarque']) ? mysqli_real_escape_string(ouvrirCnx(), url_rewrite($_POST['searchByMarque'])) : '';
+// Catégorie et marque : menus déroulants qui envoient des identifiants.
+// Les anciennes valeurs texte restent acceptées en repli (LIKE).
+$searchByCategRaw = isset($_POST['searchByCateg']) ? trim((string) $_POST['searchByCateg']) : '';
+$searchByMarqueRaw = isset($_POST['searchByMarque']) ? trim((string) $_POST['searchByMarque']) : '';
+$searchByCategId = intval($searchByCategRaw);
+$searchByMarqueId = intval($searchByMarqueRaw);
+$searchByCateg = $searchByCategRaw !== '' ? mysqli_real_escape_string(ouvrirCnx(), url_rewrite($searchByCategRaw)) : '';
+$searchByMarque = $searchByMarqueRaw !== '' ? mysqli_real_escape_string(ouvrirCnx(), url_rewrite($searchByMarqueRaw)) : '';
 
 ## Search Query Construction
 $searchQuery = "";
 if($searchByTitle != ''){
    $searchQuery .= " AND ( pr.link LIKE '%".nett($searchByTitle)."%' OR pr.titre LIKE '%".$searchByTitle."%' ) ";
 }
-if($searchByCateg != ''){
+if($searchByCategId > 0){
+   // ID de catégorie : la catégorie du produit ou sa catégorie parente
+   $searchQuery .= " AND ( pr.categorie = ".$searchByCategId." OR pr.idparent_categ = ".$searchByCategId." ) ";
+} elseif($searchByCateg != '' && !is_numeric($searchByCategRaw)){
    $searchQuery .= " AND ( ctg.titre LIKE '%".$searchByCateg."%' OR ctg.link LIKE '%".nett($searchByCateg)."%' ) ";
 }
-if($searchByMarque != ''){
+if($searchByMarqueId > 0){
+   $searchQuery .= " AND pr.marque = ".$searchByMarqueId." ";
+} elseif($searchByMarque != '' && !is_numeric($searchByMarqueRaw)){
    $searchQuery .= " AND ( mr.raison LIKE '%".$searchByMarque."%' OR mr.link LIKE '%".nett($searchByMarque)."%' ) ";
 }
 
