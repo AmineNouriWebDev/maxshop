@@ -186,3 +186,23 @@
  	 
  	 
  	 
+<script>
+// Demande de produit (recherche sans résultat) : envoi AJAX vers ajax/submit_demande_produit.php
+window.submitDemandeProduit = function (form) {
+    var url = form.getAttribute('data-url') || 'ajax/submit_demande_produit.php';
+    fetch(url, { method: 'POST', body: new FormData(form) })
+        .then(function (r) { if (!r.ok) { throw new Error('Erreur ' + r.status); } return r.text(); })
+        .then(function () {
+            form.innerHTML = '<div style="text-align:center;padding:10px 0;">'
+                + '<div style="font-size:2.2rem;color:#10b981;"><i class="fa fa-check-circle"></i></div>'
+                + '<h5 style="margin:10px 0 6px;font-weight:700;">Merci !</h5>'
+                + '<p style="margin:0;color:#64748b;">Votre demande a bien été transmise à notre équipe. On vous appellera dès qu’on le recevra&nbsp;!</p>'
+                + '</div>';
+        })
+        .catch(function () {
+            var err = form.querySelector('.demande-error');
+            if (err) { err.style.display = 'block'; }
+        });
+    return false;
+};
+</script>

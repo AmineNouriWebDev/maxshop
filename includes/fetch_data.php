@@ -9,6 +9,36 @@ include("../includes/script_panier.php");
 /* ============================================================
    Helper : génère la TOPBAR (compteur + grid/list + filtres)
    ============================================================ */
+
+/* ============================================================
+   Helper : formulaire de demande de produit (aucun résultat)
+   Posté en AJAX vers ajax/submit_demande_produit.php, reçu dans
+   l'administration (Demandes produits), avec notifications existantes.
+   ============================================================ */
+function demandeProduitFormHtml($searchTerm) {
+    $base = defined("CHEMIN") ? CHEMIN : "/";
+    $termEsc = htmlspecialchars((string) $searchTerm, ENT_QUOTES, 'UTF-8');
+    return '
+    <div class="row" style="margin-top:1.5rem;">
+      <div class="col-12" style="display:flex;justify-content:center;">
+        <form class="demande-produit-form" data-url="' . $base . 'ajax/submit_demande_produit.php" onsubmit="return submitDemandeProduit(this)" style="width:100%;max-width:560px;background:#fff;border:1px solid var(--shop-border,#e2e8f0);border-radius:14px;padding:24px;box-shadow:0 8px 30px rgba(15,23,42,.06);text-align:left;">
+          <div style="text-align:center;margin-bottom:16px;">
+            <div style="width:52px;height:52px;border-radius:50%;background:rgba(90,49,244,.1);color:var(--shop-primary,#5A31F4);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.3rem;"><i class="fa fa-search"></i></div>
+            <h5 style="margin:0 0 6px;font-weight:700;">Vous ne trouvez pas ce produit&nbsp;?</h5>
+            <p style="margin:0;color:#64748b;font-size:.92rem;">Dites-nous lequel vous cherchez et quand on le recevra, on vous appellera&nbsp;!</p>
+          </div>
+          <input type="hidden" name="recherche" value="' . $termEsc . '">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:6px;color:#1e293b;">Produit souhaité *</label>
+          <input type="text" name="nom_produit" required value="' . $termEsc . '" placeholder="Ex : iPhone 15 Pro Max 256 Go" style="width:100%;padding:.65rem .9rem;border:1.5px solid var(--shop-border,#e2e8f0);border-radius:10px;margin-bottom:14px;font-size:.95rem;color:#1e293b;background:#fff;">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:6px;color:#1e293b;">Votre téléphone *</label>
+          <input type="tel" name="telephone" required placeholder="Ex : 20 123 456" style="width:100%;padding:.65rem .9rem;border:1.5px solid var(--shop-border,#e2e8f0);border-radius:10px;margin-bottom:16px;font-size:.95rem;color:#1e293b;background:#fff;">
+          <div class="demande-error" style="display:none;background:#fee2e2;color:#991b1b;border-radius:8px;padding:10px 14px;font-size:.88rem;margin-bottom:14px;">Une erreur est survenue, veuillez réessayer dans quelques instants.</div>
+          <button type="submit" style="width:100%;background:var(--shop-primary,#5A31F4);color:#fff;border:none;border-radius:10px;padding:.75rem 1rem;font-weight:700;font-size:.98rem;cursor:pointer;"><i class="fa fa-paper-plane" style="margin-right:8px;"></i>Envoyer ma demande</button>
+        </form>
+      </div>
+    </div>';
+}
+
 function renderTopbar($total_row, $sort_val = 'price_asc', $stock_only = false) {
     $opts = [
         'price_asc'  => 'Prix croissant',
@@ -462,7 +492,7 @@ if(isset($_POST["action"]) )
 							</div>
 						</div>
 						<div class="col-12 col-sm-12"><h5 class="text-center"> Aucun produit trouvée </h5></div>
-				    </div>';
+				    </div>' . demandeProduitFormHtml(isset($_POST["search"]) ? $_POST["search"] : "") . '';
 		}		
 	}
 	elseif($type_filter == 'E')
@@ -588,7 +618,7 @@ if(isset($_POST["action"]) )
 							</div>
 						</div>
 						<div class="col-12 col-sm-12"><h5 class="text-center"> Aucun équipement trouvé </h5></div>
-				</div>';
+				</div>' . demandeProduitFormHtml(isset($_POST["search"]) ? $_POST["search"] : "") . '';
 		}
 	
 	
@@ -714,7 +744,7 @@ if(isset($_POST["action"]) )
 							</div>
 						</div>
 						<div class="col-12 col-sm-12"><h5 class="text-center"> Aucune abonnement trouvée </h5></div>
-				    </div>';
+				    </div>' . demandeProduitFormHtml(isset($_POST["search"]) ? $_POST["search"] : "") . '';
 		}		
 	}
 	
