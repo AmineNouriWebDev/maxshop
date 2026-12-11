@@ -19,6 +19,23 @@
 			
 			$qte_prd  =	$_GET['quantity'];
 			if($idr!=0){ 
+			
+				// Check available stock
+				$reqStock = "SELECT `quantite`, `titre` FROM `produits` WHERE `id` = '".$idr."'";
+				$resStock = mysqli_query($connexion, $reqStock);
+				$dataStock = mysqli_fetch_array($resStock);
+				$available_stock = ($dataStock && is_numeric($dataStock['quantite'])) ? (int)$dataStock['quantite'] : 0;
+				$product_title = $dataStock ? $dataStock['titre'] : "Produit";
+				
+				$vids = isset($_GET['vids']) ? $_GET['vids'] : false;
+				if ($vids) {
+				    $vids_esc = mysqli_real_escape_string($connexion, $vids);
+				    $reqStockVar = "SELECT quantite FROM produit_variations WHERE idproduit='$idr' AND valeurs_ids='$vids_esc'";
+				    $resStockVar = mysqli_query($connexion, $reqStockVar);
+				    if ($dataStockVar = mysqli_fetch_assoc($resStockVar)) {
+				        $available_stock = (int)$dataStockVar['quantite'];
+				    }
+				}
 
 				if (creationPanier())
 				{ 
@@ -36,13 +53,27 @@
 				  
 					if ($positionProduit !== false)
 					{ 
-						 $_SESSION['panier']['qte_prd'][$positionProduit] += $qte_prd ;
+						$new_qte = $_SESSION['panier']['qte_prd'][$positionProduit] + $qte_prd;
+						if ($new_qte > $available_stock) {
+							ob_end_clean();
+							header('Content-Type: application/json');
+							echo json_encode(['error' => "Stock insuffisant. Il ne reste que $available_stock exemplaire(s) en stock pour $product_title."]);
+							exit;
+						}
+
+						 $_SESSION['panier']['qte_prd'][$positionProduit] = $new_qte;
 						 if($_SESSION['panier']['promo'][$positionProduit] > 0) 
 							 $_SESSION['panier']['total'][$positionProduit] = $_SESSION['panier']['promo'][$positionProduit]*$_SESSION['panier']['qte_prd'][$positionProduit]; 
 							else $_SESSION['panier']['total'][$positionProduit] = $_SESSION['panier']['price'][$positionProduit]*$_SESSION['panier']['qte_prd'][$positionProduit];
 					}
 					else
 					{
+						if ($qte_prd > $available_stock) {
+							ob_end_clean();
+							header('Content-Type: application/json');
+							echo json_encode(['error' => "Stock insuffisant. Il ne reste que $available_stock exemplaire(s) en stock pour $product_title."]);
+							exit;
+						}
 						  $datejour = timestamp(date("d/m/Y"));
 						  $name     = titreProduits($idr);
 						  if($vname) { $name .= ' - ' . $vname; }
@@ -72,6 +103,8 @@
 						 array_push( $_SESSION['panier']['total'],$total_ligne);
 						 if(!isset($_SESSION['panier']['variation'])) $_SESSION['panier']['variation'] = array();
 						 array_push( $_SESSION['panier']['variation'], $vname);
+						 if(!isset($_SESSION['panier']['vids'])) $_SESSION['panier']['vids'] = array();
+						 array_push( $_SESSION['panier']['vids'], $vids);
 					}
                     	$nbArticles=count($_SESSION['panier']['idcart']); 
 				}
@@ -87,6 +120,8 @@
 				  $panier_temporaire['priceProduit'] = array();
 				  $panier_temporaire['promoProduit'] = array();
 				  $panier_temporaire['totalProduit'] = array();
+				  $panier_temporaire['variation'] = array();
+				  $panier_temporaire['vids'] = array();
 				  
 				  //echo count($_SESSION['panier']['idcart']); 
 				  for($i = 0; $i < count($_SESSION['panier']['idcart']); $i++)
@@ -101,6 +136,8 @@
 						array_push( $panier_temporaire['priceProduit'],$_SESSION['panier']['price'][$i]);
 						array_push( $panier_temporaire['promoProduit'],$_SESSION['panier']['promo'][$i]);
 						array_push( $panier_temporaire['totalProduit'],$_SESSION['panier']['total'][$i]);
+						if(isset($_SESSION['panier']['variation'][$i])) array_push( $panier_temporaire['variation'], $_SESSION['panier']['variation'][$i]);
+						if(isset($_SESSION['panier']['vids'][$i])) array_push( $panier_temporaire['vids'], $_SESSION['panier']['vids'][$i]);
 					 }
 				  }
 				   //echo count($panier_temporaire['idProduit']); exit; 
@@ -137,6 +174,20 @@
 						 
 							if ($positionProduit !== false)
 							{
+								// Check available stock for modification
+								$reqStock = "SELECT `quantite`, `titre` FROM `produits` WHERE `id` = '".$idr."'";
+								$resStock = mysqli_query($connexion, $reqStock);
+								$dataStock = mysqli_fetch_array($resStock);
+								$available_stock = ($dataStock && is_numeric($dataStock['quantite'])) ? (int)$dataStock['quantite'] : 0;
+								$product_title = $dataStock ? $dataStock['titre'] : "Produit";
+
+								if ($qte > $available_stock) {
+									ob_end_clean();
+									header('Content-Type: application/json');
+									echo json_encode(['error' => "Stock insuffisant. Il ne reste que $available_stock exemplaire(s) en stock pour $product_title."]);
+									exit;
+								}
+
 								$_SESSION['panier']['qte_prd'][$positionProduit] = $qte ;
 								if($_SESSION['panier']['promo'][$positionProduit]) 
 								 $_SESSION['panier']['total'][$positionProduit] = $_SESSION['panier']['promo'][$positionProduit]*$_SESSION['panier']['qte_prd'][$positionProduit]; 
@@ -153,6 +204,8 @@
 						  $panier_temporaire['priceProduit'] = array();
 						  $panier_temporaire['promoProduit'] = array();
 						  $panier_temporaire['totalProduit'] = array();
+						  $panier_temporaire['variation'] = array();
+						  $panier_temporaire['vids'] = array();
 						  
 							  //echo count($_SESSION['panier']['idcart']); 
 							for($i = 0; $i < count($_SESSION['panier']['idcart']); $i++)
@@ -167,6 +220,8 @@
 									array_push( $panier_temporaire['priceProduit'],$_SESSION['panier']['price'][$i]);
 									array_push( $panier_temporaire['promoProduit'],$_SESSION['panier']['promo'][$i]);
 									array_push( $panier_temporaire['totalProduit'],$_SESSION['panier']['total'][$i]);
+									if(isset($_SESSION['panier']['variation'][$i])) array_push( $panier_temporaire['variation'], $_SESSION['panier']['variation'][$i]);
+									if(isset($_SESSION['panier']['vids'][$i])) array_push( $panier_temporaire['vids'], $_SESSION['panier']['vids'][$i]);
 								 }
 							}
 							//  echo count($panier_temporaire['idProduit']); exit; 
@@ -177,6 +232,8 @@
 						   $_SESSION['panier']['price'] = $panier_temporaire['priceProduit'];
 						   $_SESSION['panier']['promo'] = $panier_temporaire['promoProduit'];
 						   $_SESSION['panier']['total'] = $panier_temporaire['totalProduit'];
+						   $_SESSION['panier']['variation'] = $panier_temporaire['variation'];
+						   $_SESSION['panier']['vids'] = $panier_temporaire['vids'];
 						   
 						   unset($panier_temporaire);
 						}

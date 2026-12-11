@@ -816,10 +816,10 @@ $search_val = (isset($_POST['action']) && $_POST['action'] == 'search') ? htmlsp
       </span>
       <div style="display:flex; align-items:center; gap:1.25rem;">
         <?php 
-          $display_phone = !empty($num_appel_vocale) ? $num_appel_vocale : (!empty($gsm) ? $gsm : $tel);
+          $display_phone = site_call_phone();
           if (!empty($display_phone)): 
         ?>
-        <a href="tel:<?php echo $display_phone; ?>" class="sh-topbar-phone-link" style="display:flex; align-items:center; gap:0.375rem;">
+        <a href="<?php echo htmlspecialchars(site_phone_href($display_phone)); ?>" class="sh-topbar-phone-link" style="display:flex; align-items:center; gap:0.375rem;">
           <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
           <span class="sh-topbar-phone-number"><?php echo $display_phone; ?></span>
         </a>
@@ -860,8 +860,8 @@ $search_val = (isset($_POST['action']) && $_POST['action'] == 'search') ? htmlsp
       <div class="sh-actions">
 
         <!-- Diagnostic Link (Desktop) -->
-        <?php if (!isset($configurateur_actif) || $configurateur_actif == 1): ?>
-        <a href="<?php echo $chemin_absolu; ?>diagnostic-securite/" class="sh-blink-link" id="nav-diag-link">
+        <?php if (module_actif('configurateur_camera')): ?>
+        <a href="<?php echo $chemin_absolu; ?>configurateur-camera/" class="sh-blink-link" id="nav-diag-link">
           <svg class="sh-blink-link-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span class="sh-blink-link-text">Je configure mon système surveillance</span>
         </a>
@@ -1089,8 +1089,8 @@ $search_val = (isset($_POST['action']) && $_POST['action'] == 'search') ? htmlsp
           <?php endif; ?>
         </div>
       <?php endforeach; ?>
-      <?php if (!isset($configurateur_actif) || $configurateur_actif == 1): ?>
-      <a href="<?php echo $chemin_absolu; ?>diagnostic-securite/" class="sh-blink-link" style="margin-top:1.5rem; width:100%; justify-content:center; box-sizing:border-box;">
+      <?php if (module_actif('configurateur_camera')): ?>
+      <a href="<?php echo $chemin_absolu; ?>configurateur-camera/" class="sh-blink-link" style="margin-top:1.5rem; width:100%; justify-content:center; box-sizing:border-box;">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         Je configure mon système surveillance
       </a>

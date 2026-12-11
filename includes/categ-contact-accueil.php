@@ -16,12 +16,12 @@
 			        <div class="col-xs-12 col-sm-12 col-md-6 col-lg-12 text-center">
 					    <hr>
 					
-                		<?php if($whatsapp){ ?>
-						    <a href="<?php echo 'tel:'.$whatsapp; ?>" role="button" target="_blank"><span><img src="media/icones/2-icones-whatsapp_4138132.png"  class="img-fluid" style="max-width:60px"></span></a>
-                		<?php } ?>
-                		<?php if($adresse_contact){ ?>
-						    <a href="<?php echo 'mailto:'.$adresse_contact; ?>" role="button" target="_blank"><span><img src="media/icones/5-icones-mail_6896703.png"  class="img-fluid" style="max-width:60px"></span></a>
-                		<?php } ?>
+                		<?php if(site_whatsapp_link()): ?>
+						    <a href="<?php echo htmlspecialchars(site_whatsapp_link('Bonjour, je vous contacte depuis votre site.')); ?>" role="button" target="_blank" rel="noopener"><span><img src="media/icones/2-icones-whatsapp_4138132.png"  class="img-fluid" style="max-width:60px"></span></a>
+                		<?php endif; ?>
+                		<?php if(site_email()): ?>
+						    <a href="<?php echo 'mailto:'.htmlspecialchars(site_email()); ?>" role="button" target="_blank"><span><img src="media/icones/5-icones-mail_6896703.png"  class="img-fluid" style="max-width:60px"></span></a>
+                		<?php endif; ?>
 						<?php
 							$req  ="SELECT * FROM `social_network` WHERE `etat` = '1' ORDER BY `ordre`";
 							$res  = executeRequete($req);

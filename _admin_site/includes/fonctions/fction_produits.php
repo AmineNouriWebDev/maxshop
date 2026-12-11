@@ -184,6 +184,20 @@ function etatStockProduits($id)
 	$requete = "SELECT * FROM `produits` WHERE `id` = '".$id."'";
 	$resultat = executeRequete($requete);
 	$data = mysqli_fetch_array($resultat);
+	
+	$total_stock = isset($data['quantite']) ? intval($data['quantite']) : 0;
+	
+	$req_var = "SELECT SUM(quantite) as total_var_qty FROM produit_variations WHERE idproduit='".$id."'";
+	$res_var = executeRequete($req_var);
+	if ($res_var && $data_var = mysqli_fetch_array($res_var)) {
+	    if (intval($data_var['total_var_qty']) > 0) {
+	        $total_stock += intval($data_var['total_var_qty']);
+	    }
+	}
+	
+	if ($total_stock <= 0) {
+		return '0';
+	}
 	return isset($data['etat_stock']) ? afficheChamp($data['etat_stock']) : '';
 }
 function afficheAccueilProduits($id) 
@@ -425,6 +439,9 @@ function etatStockAbonnements($id)
 	$requete = "SELECT * FROM `abonnements` WHERE `id` = '".$id."'";
 	$resultat = executeRequete($requete);
 	$data = mysqli_fetch_array($resultat);
+	if (isset($data['quantite']) && intval($data['quantite']) <= 0) {
+		return '0';
+	}
 	return afficheChamp($data['etat_stock']);
 }
 function afficheAccueilAbonnements($id) 
@@ -569,6 +586,9 @@ function etatStockEquipements($id)
 	$requete = "SELECT * FROM `equipements` WHERE `id` = '".$id."'";
 	$resultat = executeRequete($requete);
 	$data = mysqli_fetch_array($resultat);
+	if (isset($data['quantite']) && intval($data['quantite']) <= 0) {
+		return '0';
+	}
 	return afficheChamp($data['etat_stock']);
 }
 

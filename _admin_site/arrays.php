@@ -110,7 +110,7 @@ while ($row = mysqli_fetch_assoc($empRecords)) {
     $photo_html = photoProduits($row['id']);
 
     // Stock Toggle Button Logic
-    $stock_status = intval($row['etat_stock']);
+    $stock_status = intval(etatStockProduits($row['id']));
     $stock_btn_color = ($stock_status === 1) ? '#10B981' : '#EF4444';
     $stock_btn_text = ($stock_status === 1) ? 'En stock' : 'En rupture';
     $stock_btn = '<button onclick="toggleStock('.$row['id'].', this)" data-status="'.$stock_status.'" type="button" class="admin-btn btn-sm" style="padding:0.4rem 0.6rem; width: 85px; font-weight:600; font-size:0.75rem; color:#fff; background-color:'.$stock_btn_color.'; border:none; border-radius:0.375rem; transition:background-color 0.2s;" data-tippy-content="Modifier l\'état du stock">'.$stock_btn_text.'</button>';

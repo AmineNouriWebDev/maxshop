@@ -65,7 +65,7 @@ function navGroupActive($routes, $current) {
         <div class="admin-nav-section" style="margin-top:0.5rem;">Catalogue</div>
 
         <!-- Gestion produits -->
-        <button type="button" class="admin-nav-item<?php echo navGroupActive(['produits','nproduits','mproduits','addproduit','addproduits','editproduits','addproduitssimilaire','demandes_produits','configurateur','nconfigurateur','mconfigurateur'], $current_route); ?>"
+        <button type="button" class="admin-nav-item<?php echo navGroupActive(['produits','nproduits','mproduits','addproduit','addproduits','editproduits','addproduitssimilaire','demandes_produits','configurateur','nconfigurateur','mconfigurateur','stock_manager'], $current_route); ?>"
                 onclick="toggleSubmenu('submenu-produits', this)">
             <svg class="admin-nav-item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M3.375 3C2.339 3 1.5 3.84 1.5 4.875v.75c0 1.036.84 1.875 1.875 1.875h17.25c1.035 0 1.875-.84 1.875-1.875v-.75C22.5 3.839 21.66 3 20.625 3H3.375Z" />
@@ -76,11 +76,14 @@ function navGroupActive($routes, $current) {
                 <path fill-rule="evenodd" d="M16.28 11.47a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 0 1-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 0 1 1.06-1.06l7.5 7.5Z" clip-rule="evenodd"/>
             </svg>
         </button>
-        <div class="admin-nav-submenu<?php echo navGroupOpen(['produits','nproduits','mproduits','addproduit','addproduits','editproduits','addproduitssimilaire','demandes_produits','configurateur','nconfigurateur','mconfigurateur'], $current_route); ?>" id="submenu-produits">
+        <div class="admin-nav-submenu<?php echo navGroupOpen(['produits','nproduits','mproduits','addproduit','addproduits','editproduits','addproduitssimilaire','demandes_produits','configurateur','nconfigurateur','mconfigurateur','stock_manager'], $current_route); ?>" id="submenu-produits">
             <a href="index.php?r=produits" class="admin-subnav-item<?php echo navActive('produits', $current_route); ?>">Liste des produits</a>
             <a href="index.php?r=nproduits" class="admin-subnav-item<?php echo navActive('nproduits', $current_route); ?>">Ajouter un produit</a>
+            <a href="index.php?r=stock_manager" class="admin-subnav-item<?php echo navActive('stock_manager', $current_route); ?>">📦 Gestion des Stocks</a>
             <a href="index.php?r=demandes_produits" class="admin-subnav-item<?php echo navActive('demandes_produits', $current_route); ?>">Propositions Produits</a>
+            <?php if (admin_can('catalogue.configurateur')): ?>
             <a href="index.php?r=configurateur" class="admin-subnav-item<?php echo navActive('configurateur', $current_route); ?>">🛠️ Kits Configurateur</a>
+            <?php endif; ?>
         </div>
 
 
@@ -100,7 +103,9 @@ function navGroupActive($routes, $current) {
             <a href="index.php?r=ncategorie_blog" class="admin-subnav-item<?php echo navActive('ncategorie_blog', $current_route); ?>">Nouvelle catégorie</a>
             <a href="index.php?r=marques" class="admin-subnav-item<?php echo navActive('marques', $current_route); ?>">Marques</a>
             <a href="index.php?r=nmarque" class="admin-subnav-item<?php echo navActive('nmarque', $current_route); ?>">Nouvelle marque</a>
+            <?php if (admin_can('structure.caracteristiques')): ?>
             <a href="index.php?r=caracteristiques" class="admin-subnav-item<?php echo navActive('caracteristiques', $current_route); ?>">Caractéristiques</a>
+            <?php endif; ?>
             <a href="index.php?r=couleurs" class="admin-subnav-item<?php echo navActive('couleurs', $current_route); ?>">🎨 Couleurs</a>
             <a href="index.php?r=ncouleur" class="admin-subnav-item<?php echo navActive('ncouleur', $current_route); ?>">+ Nouvelle couleur</a>
         </div>
@@ -122,7 +127,9 @@ function navGroupActive($routes, $current) {
         </button>
         <div class="admin-nav-submenu<?php echo navGroupOpen(['commandes','dcommande','etat_commandes','netatcommande','metatcommande','diagnostic_demandes','diagnostic_etapes','ndiagnostic_etape','mdiagnostic_etape'], $current_route); ?>" id="submenu-cmds">
             <a href="index.php?r=commandes" class="admin-subnav-item<?php echo navActive('commandes', $current_route); ?>">Liste des commandes</a>
+            <?php if (admin_can('ventes.etats')): ?>
             <a href="index.php?r=etat_commandes" class="admin-subnav-item<?php echo navActive('etat_commandes', $current_route); ?>">États des commandes</a>
+            <?php endif; ?>
             <a href="index.php?r=export_ventes" class="admin-subnav-item<?php echo navActive('export_ventes', $current_route); ?>" style="display:flex;align-items:center;gap:0.375rem;">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px;opacity:0.7;flex-shrink:0;">
                     <path fill-rule="evenodd" d="M12 2.25a.75.75 0 0 1 .75.75v11.69l3.22-3.22a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-4.5-4.5a.75.75 0 1 1 1.06-1.06l3.22 3.22V3a.75.75 0 0 1 .75-.75Zm-9 13.5a.75.75 0 0 1 .75.75v2.25a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V16.5a.75.75 0 0 0-1.5 0v2.25H4.5V16.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd"/>
@@ -146,9 +153,13 @@ function navGroupActive($routes, $current) {
             </svg>
         </button>
         <div class="admin-nav-submenu<?php echo navGroupOpen(['moyens_paiement','fraislivraison','facilitePaiement'], $current_route); ?>" id="submenu-paiement">
+            <?php if (admin_can('ventes.paiement')): ?>
             <a href="index.php?r=moyens_paiement" class="admin-subnav-item<?php echo navActive('moyens_paiement', $current_route); ?>">Moyens de paiement</a>
+            <?php endif; ?>
             <a href="index.php?r=fraislivraison" class="admin-subnav-item<?php echo navActive('fraislivraison', $current_route); ?>">Frais de livraison</a>
+            <?php if (admin_can('ventes.paiement')): ?>
             <a href="index.php?r=facilitePaiement" class="admin-subnav-item<?php echo navActive('facilitePaiement', $current_route); ?>">Facilité paiement</a>
+            <?php endif; ?>
         </div>
 
         <!-- Gestion des promotions -->
@@ -191,7 +202,7 @@ function navGroupActive($routes, $current) {
         <div class="admin-nav-section" style="margin-top:0.5rem;">Contenu</div>
 
         <!-- Pages -->
-        <button type="button" class="admin-nav-item<?php echo navGroupActive(['pages','npage','mpage','sectionpage','bloc_accueil','mbloc_accueil','nbloc_accueil'], $current_route); ?>"
+        <button type="button" class="admin-nav-item<?php echo navGroupActive(['pages','npage','mpage','sectionpage','bloc_accueil','mbloc_accueil','nbloc_accueil','temoignages','ntemoignage','mtemoignage'], $current_route); ?>"
                 onclick="toggleSubmenu('submenu-pages', this)">
             <svg class="admin-nav-item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0 0 16.5 9h-1.875a1.875 1.875 0 0 1-1.875-1.875V5.25A3.75 3.75 0 0 0 9 1.5H5.625Z"/>
@@ -202,10 +213,11 @@ function navGroupActive($routes, $current) {
                 <path fill-rule="evenodd" d="M16.28 11.47a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 0 1-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 0 1 1.06-1.06l7.5 7.5Z" clip-rule="evenodd"/>
             </svg>
         </button>
-        <div class="admin-nav-submenu<?php echo navGroupOpen(['pages','npage','mpage','sectionpage','bloc_accueil','mbloc_accueil','nbloc_accueil'], $current_route); ?>" id="submenu-pages">
+        <div class="admin-nav-submenu<?php echo navGroupOpen(['pages','npage','mpage','sectionpage','bloc_accueil','mbloc_accueil','nbloc_accueil','temoignages','ntemoignage','mtemoignage'], $current_route); ?>" id="submenu-pages">
             <a href="index.php?r=pages" class="admin-subnav-item<?php echo navActive('pages', $current_route); ?>">Liste des pages</a>
             <a href="index.php?r=npage" class="admin-subnav-item<?php echo navActive('npage', $current_route); ?>">Nouvelle page</a>
             <a href="index.php?r=bloc_accueil" class="admin-subnav-item<?php echo navActive('bloc_accueil', $current_route); ?>">Blocs accueil</a>
+            <a href="index.php?r=temoignages" class="admin-subnav-item<?php echo navActive('temoignages', $current_route); ?>">⭐ Témoignages</a>
         </div>
 
         <!-- Médias -->
@@ -237,6 +249,44 @@ function navGroupActive($routes, $current) {
             <span class="admin-nav-badge" id="badge-messages" style="display:none;">0</span>
         </a>
 
+        <?php if (admin_can_any(['structure.types_blocs','structure.icones','structure.applications','structure.points_forts','structure.fiches','systeme.observabilite'])): ?>
+        <!-- Structure du site -->
+        <button type="button" class="admin-nav-item<?php echo navGroupActive(['listeSection','mlisteSection','nlisteSection','icones','micones','nicones','applications','mapplications','napplications','points_forts','npointfort','mpointfort','fichesTechniques','recherches','pagesIntrouvables'], $current_route); ?>"
+                onclick="toggleSubmenu('submenu-structure', this)">
+            <svg class="admin-nav-item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z"/>
+                <path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z"/>
+                <path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z"/>
+            </svg>
+            <span class="admin-nav-item-text">Structure du site</span>
+            <svg class="admin-nav-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.28 11.47a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 0 1-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 0 1 1.06-1.06l7.5 7.5Z" clip-rule="evenodd"/>
+            </svg>
+        </button>
+        <div class="admin-nav-submenu<?php echo navGroupOpen(['listeSection','mlisteSection','nlisteSection','icones','micones','nicones','applications','mapplications','napplications','points_forts','npointfort','mpointfort','fichesTechniques','recherches','pagesIntrouvables'], $current_route); ?>" id="submenu-structure">
+            <?php if (admin_can('structure.types_blocs')): ?>
+            <a href="index.php?r=listeSection" class="admin-subnav-item<?php echo navActive('listeSection', $current_route); ?>">Types de blocs</a>
+            <?php endif; ?>
+            <?php if (admin_can('structure.icones')): ?>
+            <a href="index.php?r=icones" class="admin-subnav-item<?php echo navActive('icones', $current_route); ?>">Icônes</a>
+            <?php endif; ?>
+            <?php if (admin_can('structure.applications')): ?>
+            <a href="index.php?r=applications" class="admin-subnav-item<?php echo navActive('applications', $current_route); ?>">Applications</a>
+            <?php endif; ?>
+            <?php if (admin_can('structure.points_forts')): ?>
+            <a href="index.php?r=points_forts" class="admin-subnav-item<?php echo navActive('points_forts', $current_route); ?>">Points forts</a>
+            <?php endif; ?>
+            <?php if (admin_can('structure.fiches')): ?>
+            <a href="index.php?r=fichesTechniques" class="admin-subnav-item<?php echo navActive('fichesTechniques', $current_route); ?>">Fiches techniques</a>
+            <?php endif; ?>
+            <?php if (admin_can('systeme.observabilite')): ?>
+            <a href="index.php?r=recherches" class="admin-subnav-item<?php echo navActive('recherches', $current_route); ?>">Recherches internes</a>
+            <a href="index.php?r=pagesIntrouvables" class="admin-subnav-item<?php echo navActive('pagesIntrouvables', $current_route); ?>">Pages 404</a>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+
+        <?php if (admin_can('systeme.seo')): ?>
         <!-- SEO -->
         <a href="index.php?r=optimisationSeo" class="admin-nav-item<?php echo navActive('optimisationSeo', $current_route); ?>">
             <svg class="admin-nav-item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
@@ -244,7 +294,9 @@ function navGroupActive($routes, $current) {
             </svg>
             <span class="admin-nav-item-text">Optimisation SEO</span>
         </a>
+        <?php endif; ?>
 
+        <?php if (admin_can('systeme.theme')): ?>
         <!-- Thème Manager -->
         <a href="index.php?r=theme" class="admin-nav-item<?php echo navActive('theme', $current_route); ?>">
             <svg class="admin-nav-item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
@@ -252,9 +304,11 @@ function navGroupActive($routes, $current) {
             </svg>
             <span class="admin-nav-item-text">🎨 Thème Manager</span>
         </a>
+        <?php endif; ?>
 
+        <?php if (admin_can_any(['systeme.setting','systeme.modules','systeme.admins','systeme.social','systeme.emails'])): ?>
         <!-- Paramètres -->
-        <button type="button" class="admin-nav-item<?php echo navGroupActive(['setting','admins','nadmin','social_network','nsocial_network','msocial_network','templatesemail'], $current_route); ?>"
+        <button type="button" class="admin-nav-item<?php echo navGroupActive(['setting','modules','admins','nadmin','social_network','nsocial_network','msocial_network','templatesemail'], $current_route); ?>"
                 onclick="toggleSubmenu('submenu-settings', this)">
             <svg class="admin-nav-item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                 <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z" clip-rule="evenodd"/>
@@ -264,12 +318,24 @@ function navGroupActive($routes, $current) {
                 <path fill-rule="evenodd" d="M16.28 11.47a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 0 1-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 0 1 1.06-1.06l7.5 7.5Z" clip-rule="evenodd"/>
             </svg>
         </button>
-        <div class="admin-nav-submenu<?php echo navGroupOpen(['setting','admins','nadmin','social_network','nsocial_network','msocial_network','templatesemail'], $current_route); ?>" id="submenu-settings">
+        <div class="admin-nav-submenu<?php echo navGroupOpen(['setting','modules','admins','nadmin','social_network','nsocial_network','msocial_network','templatesemail'], $current_route); ?>" id="submenu-settings">
+            <?php if (admin_can('systeme.setting')): ?>
             <a href="index.php?r=setting" class="admin-subnav-item<?php echo navActive('setting', $current_route); ?>">Config générale</a>
+            <?php endif; ?>
+            <?php if (admin_can('systeme.modules')): ?>
+            <a href="index.php?r=modules" class="admin-subnav-item<?php echo navActive('modules', $current_route); ?>">🧩 Modules du site</a>
+            <?php endif; ?>
+            <?php if (admin_can('systeme.admins')): ?>
             <a href="index.php?r=admins" class="admin-subnav-item<?php echo navActive('admins', $current_route); ?>">Administrateurs</a>
+            <?php endif; ?>
+            <?php if (admin_can('systeme.social')): ?>
             <a href="index.php?r=social_network" class="admin-subnav-item<?php echo navActive('social_network', $current_route); ?>">Réseaux sociaux</a>
+            <?php endif; ?>
+            <?php if (admin_can('systeme.emails')): ?>
             <a href="index.php?r=templatesemail" class="admin-subnav-item<?php echo navActive('templatesemail', $current_route); ?>">Modèles email</a>
+            <?php endif; ?>
         </div>
+        <?php endif; ?>
 
     </nav>
 

@@ -1,0 +1,205 @@
+<?php
+/**
+ * Presets métier pour l'installation d'un nouveau client.
+ *
+ * Un preset décrit un type de commerce : modules activés par défaut et
+ * arborescence de catégories suggérée. L'installateur (phase 3) les utilisera
+ * pour créer un site vierge cohérent en quelques minutes.
+ *
+ * Ce fichier ne contient que des données : aucun secret, aucune connexion BDD.
+ */
+
+return [
+    'high_tech' => [
+        'label'       => 'High-tech / téléphonie',
+        'description' => 'Smartphones, TV, audio, informatique, accessoires.',
+        'theme'       => 'tech',
+        'modules'     => [
+            'configurateur_camera' => 0,
+            'configurateur_pc'     => 0,
+            'diagnostic'           => 0,
+            'abonnements'          => 0,
+            'applications'         => 0,
+            'blog'                 => 1,
+            'avis_clients'         => 1,
+            'comparateur'          => 1,
+            'promotions'           => 1,
+            'popups'               => 1,
+            'services'             => 1,
+            'whatsapp'             => 1,
+        ],
+        'categories'  => [
+            'Téléphones & tablettes',
+            'TV & image',
+            'Audio & son',
+            'Informatique',
+            'Accessoires',
+            'Promotions',
+        ],
+    ],
+
+    'mode' => [
+        'label'       => 'Mode & vêtements',
+        'description' => 'Prêt-à-porter, chaussures, sacs et accessoires.',
+        'theme'       => 'elegant',
+        'modules'     => [
+            'configurateur_camera' => 0,
+            'configurateur_pc'     => 0,
+            'diagnostic'           => 0,
+            'abonnements'          => 0,
+            'applications'         => 0,
+            'blog'                 => 1,
+            'avis_clients'         => 1,
+            'comparateur'          => 1,
+            'promotions'           => 1,
+            'popups'               => 1,
+            'services'             => 1,
+            'whatsapp'             => 1,
+        ],
+        'categories'  => [
+            'Femme',
+            'Homme',
+            'Enfant',
+            'Chaussures',
+            'Sacs & accessoires',
+            'Nouveautés',
+        ],
+    ],
+
+    'maison_deco' => [
+        'label'       => 'Maison & décoration',
+        'description' => 'Meubles, décoration, linge de maison, jardin.',
+        'theme'       => 'nature',
+        'modules'     => [
+            'configurateur_camera' => 0,
+            'configurateur_pc'     => 0,
+            'diagnostic'           => 0,
+            'abonnements'          => 0,
+            'applications'         => 0,
+            'blog'                 => 1,
+            'avis_clients'         => 1,
+            'comparateur'          => 1,
+            'promotions'           => 1,
+            'popups'               => 1,
+            'services'             => 1,
+            'whatsapp'             => 1,
+        ],
+        'categories'  => [
+            'Salon',
+            'Chambre',
+            'Cuisine',
+            'Salle de bain',
+            'Décoration',
+            'Jardin',
+        ],
+    ],
+
+    'beaute' => [
+        'label'       => 'Beauté & cosmétiques',
+        'description' => 'Soins, maquillage, parfums, hygiène.',
+        'theme'       => 'soft',
+        'modules'     => [
+            'configurateur_camera' => 0,
+            'configurateur_pc'     => 0,
+            'diagnostic'           => 0,
+            'abonnements'          => 0,
+            'applications'         => 0,
+            'blog'                 => 1,
+            'avis_clients'         => 1,
+            'comparateur'          => 0,
+            'promotions'           => 1,
+            'popups'               => 1,
+            'services'             => 1,
+            'whatsapp'             => 1,
+        ],
+        'categories'  => [
+            'Visage',
+            'Corps',
+            'Cheveux',
+            'Maquillage',
+            'Parfums',
+            'Coffrets',
+        ],
+    ],
+
+    'alimentation' => [
+        'label'       => 'Alimentation & épicerie',
+        'description' => 'Produits frais, épicerie, boissons, bio.',
+        'theme'       => 'fresh',
+        'modules'     => [
+            'configurateur_camera' => 0,
+            'configurateur_pc'     => 0,
+            'diagnostic'           => 0,
+            'abonnements'          => 0,
+            'applications'         => 0,
+            'blog'                 => 1,
+            'avis_clients'         => 1,
+            'comparateur'          => 0,
+            'promotions'           => 1,
+            'popups'               => 1,
+            'services'             => 1,
+            'whatsapp'             => 1,
+        ],
+        'categories'  => [
+            'Fruits & légumes',
+            'Épicerie',
+            'Boissons',
+            'Produits frais',
+            'Bio',
+            'Promotions',
+        ],
+    ],
+
+    'services' => [
+        'label'       => 'Services & prestations',
+        'description' => 'Prestations, rendez-vous, devis, formations.',
+        'theme'       => 'corporate',
+        'modules'     => [
+            'configurateur_camera' => 0,
+            'configurateur_pc'     => 0,
+            'diagnostic'           => 1,
+            'abonnements'          => 1,
+            'applications'         => 0,
+            'blog'                 => 1,
+            'avis_clients'         => 1,
+            'comparateur'          => 0,
+            'promotions'           => 1,
+            'popups'               => 0,
+            'services'             => 1,
+            'whatsapp'             => 1,
+        ],
+        'categories'  => [
+            'Prestations',
+            'Forfaits',
+            'Rendez-vous',
+            'Formations',
+            'Réalisations',
+        ],
+    ],
+
+    'generic' => [
+        'label'       => 'Générique',
+        'description' => 'Base neutre à personnaliser entièrement.',
+        'theme'       => 'default',
+        'modules'     => [
+            'configurateur_camera' => 0,
+            'configurateur_pc'     => 0,
+            'diagnostic'           => 0,
+            'abonnements'          => 0,
+            'applications'         => 0,
+            'blog'                 => 1,
+            'avis_clients'         => 1,
+            'comparateur'          => 0,
+            'promotions'           => 1,
+            'popups'               => 0,
+            'services'             => 1,
+            'whatsapp'             => 1,
+        ],
+        'categories'  => [
+            'Catégorie 1',
+            'Catégorie 2',
+            'Catégorie 3',
+            'Promotions',
+        ],
+    ],
+];

@@ -215,11 +215,12 @@
                                     // 2. OTHER CHARACTERISTICS (RAM, Storage, etc)
                                     // Load all combination variations for JS
                                     $variationsMap = [];
-                                    $q_vmap = executeRequete("SELECT valeurs_ids, prix_vente, prix_promo FROM produit_variations WHERE idproduit='$id' AND (prix_vente > 0 OR prix_promo > 0)");
+                                    $q_vmap = executeRequete("SELECT valeurs_ids, prix_vente, prix_promo, quantite FROM produit_variations WHERE idproduit='$id' AND (prix_vente > 0 OR prix_promo > 0 OR quantite > 0)");
                                     while ($vmap_row = mysqli_fetch_assoc($q_vmap)) {
                                         $variationsMap[$vmap_row['valeurs_ids']] = [
                                             'pv' => floatval($vmap_row['prix_vente']),
-                                            'pp' => floatval($vmap_row['prix_promo'])
+                                            'pp' => floatval($vmap_row['prix_promo']),
+                                            'qty' => intval($vmap_row['quantite'])
                                         ];
                                     }
 
@@ -248,13 +249,21 @@
 
                                     function getSelectedValIds() {
                                         var ids = [];
+                                        
+                                        var activeColor = document.querySelector('.color-swatch-modern.active');
+                                        if (activeColor) {
+                                            ids.push('c_' + activeColor.getAttribute('data-color-id'));
+                                        }
+
                                         document.querySelectorAll('.variation-group-row').forEach(function (group) {
-                                            var active = group.querySelector('.variation-pill.active');
-                                            if (active) {
-                                                ids.push(parseInt(active.getAttribute('data-val-id')));
+                                            if (group.hasAttribute('data-group-id')) {
+                                                var active = group.querySelector('.variation-pill.active');
+                                                if (active) {
+                                                    ids.push(active.getAttribute('data-val-id'));
+                                                }
                                             }
                                         });
-                                        ids.sort(function (a, b) { return a - b; });
+                                        ids.sort(function (a, b) { return a.toString().localeCompare(b.toString()); });
                                         return ids;
                                     }
 
@@ -267,6 +276,7 @@
 
                                     let currentVPrice = null;
                                     let currentVName = null;
+                                    let currentVIds = null;
 
 
                                     function selectColor(element, colorId) {
@@ -319,6 +329,9 @@
                                         if (firstVisible) {
                                             firstVisible.click();
                                         }
+
+                                        updateVariationAvailability();
+                                        updateCombinationState();
                                     }
 
                                     function updateVariationAvailability() {
@@ -342,7 +355,7 @@
                                                 // If it's not in any key of variationsMap, it's a Static Property and should always show.
                                                 var isParticipating = false;
                                                 for (var key in variationsMap) {
-                                                    if (key.split(',').map(Number).indexOf(valId) !== -1) {
+                                                    if (key.split(',').indexOf(valId.toString()) !== -1) {
                                                         isParticipating = true;
                                                         break;
                                                     }
@@ -362,16 +375,16 @@
                                                 var isAvailable = false;
                                                 for (var key in variationsMap) {
                                                     var entry = variationsMap[key];
-                                                    if (entry && (entry.pv > 0 || entry.pp > 0)) {
-                                                        var keyIds = key.split(',').map(Number);
-                                                        if (keyIds.indexOf(valId) !== -1) {
+                                                    if (entry && (entry.pv > 0 || entry.pp > 0 || entry.qty !== undefined)) {
+                                                        var keyIds = key.split(',');
+                                                        if (keyIds.indexOf(valId.toString()) !== -1) {
                                                             var matchParents = true;
                                                             for (var k = 0; k < parentSelections.length; k++) {
-                                                                var pValId = parentSelections[k];
+                                                                var pValId = parentSelections[k].toString();
                                                                 // Only check compatibility if the parent selection also participates in variations
                                                                 var pParticipates = false;
                                                                 for (var k2 in variationsMap) {
-                                                                    if (k2.split(',').map(Number).indexOf(pValId) !== -1) { pParticipates = true; break; }
+                                                                    if (k2.split(',').indexOf(pValId) !== -1) { pParticipates = true; break; }
                                                                 }
 
                                                                 if (pParticipates && keyIds.indexOf(pValId) === -1) {
@@ -429,8 +442,14 @@
                                         // Check availability for other groups after this selection
                                         updateVariationAvailability();
 
+                                        updateCombinationState();
+                                    }
+
+                                    function updateCombinationState() {
                                         // Try to find a combination price
                                         var combo = lookupCombinationPrice();
+                                        var buyBtn = document.querySelector('button[name="addtocart"]');
+
                                         if (combo) {
                                             var pv = parseFloat(combo.pv);
                                             if (isNaN(pv) || pv <= 0) pv = defaultPV;
@@ -453,13 +472,51 @@
                                                 }
                                             });
                                             currentVName = names.join(', ');
+                                            currentVIds = getSelectedValIds().join(',');
+                                            
                                             // Update Cart function calls
                                             updatePriceDisplay(pv, pp);
+
+                                            // Handle Stock Button
+                                            var availP = document.querySelector('.avaibility');
+                                            if (buyBtn) {
+                                                if (combo.qty <= 0) {
+                                                    buyBtn.disabled = true;
+                                                    buyBtn.innerHTML = '<i class="fa fa-times me-2"></i> RUPTURE DE STOCK';
+                                                    buyBtn.classList.remove('btn-primary-tw');
+                                                    buyBtn.classList.add('btn-secondary-tw');
+                                                    if (availP) availP.innerHTML = '<i class="fa fa-circle rupture"></i> En Rupture';
+                                                } else {
+                                                    buyBtn.disabled = false;
+                                                    buyBtn.innerHTML = '<i class="fa fa-shopping-bag me-2"></i> ACHETER';
+                                                    buyBtn.classList.remove('btn-secondary-tw');
+                                                    buyBtn.classList.add('btn-primary-tw');
+                                                    if (availP) availP.innerHTML = '<i class="fa fa-circle"></i> En Stock';
+                                                }
+                                            }
+
                                         } else {
                                             // No combination found: use default product price
                                             currentVPrice = null;
                                             currentVName = null;
+                                            currentVIds = null;
                                             updatePriceDisplay(defaultPV, defaultPP);
+
+                                            if (buyBtn) {
+                                                <?php if ($etatStock == '1') { ?>
+                                                buyBtn.disabled = false;
+                                                buyBtn.innerHTML = '<i class="fa fa-shopping-bag me-2"></i> ACHETER';
+                                                buyBtn.classList.remove('btn-secondary-tw');
+                                                buyBtn.classList.add('btn-primary-tw');
+                                                if (availP) availP.innerHTML = '<i class="fa fa-circle"></i> En Stock';
+                                                <?php } else { ?>
+                                                buyBtn.disabled = true;
+                                                buyBtn.innerHTML = '<i class="fa fa-times me-2"></i> RUPTURE DE STOCK';
+                                                buyBtn.classList.remove('btn-primary-tw');
+                                                buyBtn.classList.add('btn-secondary-tw');
+                                                if (availP) availP.innerHTML = '<i class="fa fa-circle rupture"></i> En Rupture';
+                                                <?php } ?>
+                                            }
                                         }
                                     }
 
@@ -500,6 +557,8 @@
                                             let firstAvailableBtn = document.querySelector('.variation-group-row[data-group-id] .variation-pill.active');
                                             if (firstAvailableBtn) {
                                                 selectVariation(firstAvailableBtn);
+                                            } else {
+                                                updateCombinationState();
                                             }
                                         }, 200);
                                     });
@@ -586,7 +645,7 @@
                                 <script>
                                     function handleAddCart(id) {
                                         let qty = document.getElementById('qty') ? document.getElementById('qty').value : 1;
-                                        addToCart(id, qty, currentVPrice, currentVName);
+                                        addToCart(id, qty, currentVPrice, currentVName, currentVIds);
                                     }
                                 </script>
 

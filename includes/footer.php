@@ -67,12 +67,18 @@
 	                        <h5 class="title text-uppercase"> Service clients</h5>	
 	                        <nav>
 	                         	<ul>
+	                                <?php $legacy_phone = site_phone(); ?>
+	                                <?php if ($legacy_phone !== ''): ?>
 	                                <li>
-	                                    <a href="tel:<?php echo $gsm;?>"><img src="dist/img/telephone.png"/> <p class="phone"><?php echo $gsm;?></p></a>
+	                                    <a href="<?php echo htmlspecialchars(site_phone_href($legacy_phone)); ?>"><img src="dist/img/telephone.png"/> <p class="phone"><?php echo htmlspecialchars($legacy_phone); ?></p></a>
 	                                </li>
+	                                <?php endif; ?>
+	                                <?php $legacy_email = site_email(); ?>
+	                                <?php if ($legacy_email !== ''): ?>
 	                                <li>
-	                                    <a href="mailto:<?php echo $email_contact;?>"><img src="dist/img/email.png"/> <p class="mail"><?php echo $email_contact;?></p></a>
+	                                    <a href="mailto:<?php echo htmlspecialchars($legacy_email); ?>"><img src="dist/img/email.png"/> <p class="mail"><?php echo htmlspecialchars($legacy_email); ?></p></a>
 	                                </li>
+	                                <?php endif; ?>
 	                            </ul>
 	                        </nav>
 	                    </div>

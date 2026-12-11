@@ -5,6 +5,8 @@ if (!session_id()) {
 }
 
 include("connec.php");
+require_once __DIR__ . '/includes/modules.php';
+require_once __DIR__ . '/includes/site-info.php';
 include("lien.php");
 include("fonctions_panier.php");
 include($chemin_admin . "includes/" . $chemin_functions . "/fction_db.php");

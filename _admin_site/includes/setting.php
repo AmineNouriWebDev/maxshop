@@ -338,13 +338,32 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                     </div>
 									<hr class="border-primary">
                                     
+                                    <?php
+                                    // Aperçu des coordonnées telles qu'elles seront réellement
+                                    // affichées sur le site (règles de priorité de includes/site-info.php).
+                                    $preview_phone = site_phone();
+                                    $preview_wa    = site_whatsapp();
+                                    $preview_email = site_email();
+                                    $preview_addr  = site_full_address();
+                                    ?>
+                                    <div class="alert alert-info" style="background:color-mix(in srgb, var(--color-primary) 8%, #fff); border:1px solid color-mix(in srgb, var(--color-primary) 20%, #fff); border-radius:8px; padding:12px 16px; margin-bottom:16px;">
+                                        <strong style="display:block; margin-bottom:6px;">Aperçu des coordonnées publiques</strong>
+                                        <div style="font-size:.875rem; line-height:1.6;">
+                                            <div><strong>Téléphone :</strong> <?php echo $preview_phone !== '' ? htmlspecialchars($preview_phone) : '<em>non renseigné</em>'; ?></div>
+                                            <div><strong>WhatsApp :</strong> <?php echo $preview_wa !== '' ? htmlspecialchars($preview_wa) : '<em>non renseigné</em>'; ?></div>
+                                            <div><strong>E-mail :</strong> <?php echo $preview_email !== '' ? htmlspecialchars($preview_email) : '<em>non renseigné</em>'; ?></div>
+                                            <div><strong>Adresse :</strong> <?php echo $preview_addr !== '' ? htmlspecialchars($preview_addr) : '<em>non affichée (adresse factice ou vide)</em>'; ?></div>
+                                            <div><strong>Carte :</strong> <?php echo site_map_embed() !== '' ? 'disponible' : '<em>aucune carte configurable</em>'; ?></div>
+                                        </div>
+                                    </div>
                                     
                                     <div class="row">
                                      <div class="col-md-4">
                                       <div class="form-group">
-                                        <label>Téléphone</label>
+                                        <label>Téléphone fixe</label>
                                         <div class="controls">
                                             <input type="text" name="tel" value="<?php echo $tel; ?>" class="admin-input"> 
+                                            <small class="form-text text-muted">Affiché si aucun GSM n'est renseigné.</small>
                                         </div>
                                     </div>
                                      </div>
@@ -352,16 +371,18 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                     <div class="row">
                                      <div class="col-md-4">
                                       <div class="form-group">
-                                        <label>GSM</label>
+                                        <label>GSM / Mobile <span class="text-success">(prioritaire)</span></label>
                                         <div class="controls">
-                                            <input type="text" name="gsm" value="<?php echo $gsm; ?>" class="admin-input"> </div>
+                                            <input type="text" name="gsm" value="<?php echo $gsm; ?>" class="admin-input"> 
+                                            <small class="form-text text-muted">Numéro affiché en premier dans le footer, le header et la page contact.</small>
+                                        </div>
                                     </div>
                                      </div>
                                     </div>
                                     <div class="row">
                                      <div class="col-md-4">
                                       <div class="form-group">
-                                        <label>Fax</label>
+                                        <label>Fax <small style="color:var(--color-text-muted);">(optionnel)</small></label>
                                         <div class="controls">
                                             <input type="text" name="fax" value="<?php echo $fax; ?>" class="admin-input"> </div>
                                     </div>
@@ -370,18 +391,22 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                     <div class="row">
                                      <div class="col-md-4">
                                       <div class="form-group">
-                                        <label>Whatsapp</label>
+                                        <label>WhatsApp <small style="color:var(--color-text-muted);">(format international)</small></label>
                                         <div class="controls">
-                                            <input type="text" name="whatsapp" value="<?php echo $whatsapp; ?>" class="admin-input"> </div>
+                                            <input type="text" name="whatsapp" value="<?php echo $whatsapp; ?>" class="admin-input" placeholder="+216..."> 
+                                            <small class="form-text text-muted">Utilisé pour le lien wa.me et les boutons de commande.</small>
+                                        </div>
                                     </div>
                                      </div>
                                     </div>
                                     <div class="row">
                                      <div class="col-md-4">
                                       <div class="form-group">
-                                        <label>Adresse email contact</label>
+                                        <label>Complément d'adresse <small style="color:var(--color-text-muted);">(étage, zone, repère)</small></label>
                                         <div class="controls">
-                                            <input type="text" name="adresse_contact" value="<?php echo $adresse_contact; ?>" class="admin-input"> </div>
+                                            <input type="text" name="adresse_contact" value="<?php echo $adresse_contact; ?>" class="admin-input" placeholder="Ex : 2e étage, zone industrielle..."> 
+                                            <small class="form-text text-muted">Ce champ ne doit plus contenir d'e-mail : utilisez « Email contact » ci-dessus.</small>
+                                        </div>
                                     </div>
                                      </div>
                                     </div>
@@ -477,9 +502,11 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                     <div class="row">
                                      <div class="col-md-12">
                                       <div class="form-group">
-                                        <label>Adresse</label>
+                                        <label>Adresse physique <small style="color:var(--color-text-muted);">(footer + Google Maps)</small></label>
                                         <div class="controls">
-                                            <input type="text" name="adresse" value="<?php echo $adresse; ?>" class="admin-input"> </div>
+                                            <input type="text" name="adresse" value="<?php echo $adresse; ?>" class="admin-input" placeholder="Numéro, rue, ville, pays"> 
+                                            <small class="form-text text-muted">Laisser vide ou « ADRESSE PHYSIQUE » pour masquer l'adresse tant qu'elle n'est pas renseignée.</small>
+                                        </div>
                                     </div>
                                      </div>
                                     </div>
@@ -744,9 +771,11 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                     <div class="row">
                                      <div class="col-md-12">
                                       <div class="form-group">
-                                        <label>Map</label>
+                                        <label>Carte Google Maps (iframe)</label>
                                         <div class="controls">
-                                            <textarea name="map" class="admin-input" rows="3"><?php echo $map; ?></textarea></div>
+                                            <textarea name="map" class="admin-input" rows="3" placeholder="&lt;iframe src=&quot;https://www.google.com/maps?q=...&amp;output=embed&quot;&gt;&lt;/iframe&gt;"><?php echo $map; ?></textarea>
+                                            <small class="form-text text-muted">Laisser vide pour générer automatiquement la carte à partir de l'adresse et des coordonnées. Coller un iframe Google Maps écrase ce comportement.</small>
+                                        </div>
                                     </div>
                                      </div>
                                     </div>

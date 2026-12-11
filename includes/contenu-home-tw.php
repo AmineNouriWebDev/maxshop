@@ -11,6 +11,7 @@
  *   <?php include('includes/contenu-home-tw.php'); ?>
  * ============================================================
  */
+require_once __DIR__ . '/home-product-card.php';
 ?>
 
 <style>
@@ -348,6 +349,101 @@
 /* ── Section alt bg (dark-tint) ── */
 .hp-section-alt { background: var(--shop-bg-alt); }
 
+/* ── Options avancées des blocs (admin) ── */
+.hp-opt-bg-alt { background: var(--shop-bg-alt); }
+.hp-opt-bg-soft { background: color-mix(in srgb, var(--shop-primary) 6%, var(--shop-bg-base)); }
+.hp-opt-bg-dark { background: #0f172a; color: #f8fafc; }
+.hp-opt-bg-primary { background: var(--shop-primary); color: #fff; }
+.hp-opt-bg-dark .hp-section-title,
+.hp-opt-bg-primary .hp-section-title { color: #fff; border-color: rgba(255,255,255,.5); }
+.hp-opt-bg-dark .hp-card,
+.hp-opt-bg-primary .hp-card { background: var(--shop-surface); color: var(--shop-text-primary); }
+.hp-opt-bg-dark .hp-card-name a,
+.hp-opt-bg-primary .hp-card-name a,
+.hp-opt-bg-dark .hp-price-main,
+.hp-opt-bg-primary .hp-price-main { color: var(--shop-text-primary); }
+.hp-opt-pad-none { padding-top: 0 !important; padding-bottom: 0 !important; }
+.hp-opt-pad-sm { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+.hp-opt-pad-lg { padding-top: clamp(4rem, 8vw, 6rem) !important; padding-bottom: clamp(4rem, 8vw, 6rem) !important; }
+.hp-opt-title-center .hp-section-header { justify-content: center; text-align: center; }
+.hp-opt-title-center .hp-section-header > div { text-align: center; }
+.hp-opt-title-sm .hp-section-title { font-size: 1.1rem; }
+.hp-opt-title-lg .hp-section-title { font-size: clamp(1.4rem, 2.6vw, 2rem); }
+@media (max-width: 767px) { .hp-opt-mobile-hide { display: none !important; } }
+@media (min-width: 768px) { .hp-opt-desktop-hide { display: none !important; } }
+
+/* ── Témoignages clients ── */
+.tm-section { padding-top: clamp(2rem, 4vw, 3rem); padding-bottom: clamp(2rem, 4vw, 3rem); }
+.tm-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+@media (min-width: 640px) { .tm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .tm-grid { grid-template-columns: repeat(var(--tm-cols, 3), minmax(0, 1fr)); } }
+.tm-layout-carousel .tm-grid {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: .5rem;
+  -webkit-overflow-scrolling: touch;
+}
+.tm-layout-carousel .tm-card { flex: 0 0 min(85%, 360px); scroll-snap-align: start; }
+.tm-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .875rem;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--shop-surface);
+  border: 1px solid var(--shop-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.tm-quote-icon { color: var(--shop-primary); opacity: .25; }
+.tm-stars { display: flex; gap: .15rem; color: #f59e0b; font-size: .95rem; }
+.tm-message { margin: 0; color: var(--shop-text-primary); line-height: 1.65; font-size: .95rem; }
+.tm-author { display: flex; align-items: center; gap: .75rem; margin-top: auto; padding-top: .5rem; border-top: 1px solid var(--shop-border); }
+.tm-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  object-fit: cover; flex-shrink: 0;
+  background: color-mix(in srgb, var(--shop-primary) 12%, transparent);
+  color: var(--shop-primary); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .95rem;
+}
+.tm-name { font-weight: 700; font-size: .9rem; color: var(--shop-text-primary); }
+.tm-city { font-size: .78rem; color: var(--shop-text-secondary); }
+.tm-product-link { font-size: .78rem; color: var(--shop-primary); text-decoration: none; }
+.tm-product-link:hover { text-decoration: underline; }
+.tm-wa-card { padding: .75rem; }
+.tm-wa-shot {
+  position: relative; display: block; overflow: hidden;
+  border-radius: .9rem; background: #0b141a;
+}
+.tm-wa-shot img { display: block; width: 100%; height: auto; max-height: 360px; object-fit: cover; object-position: top; transition: transform .3s ease; }
+.tm-wa-shot:hover img { transform: scale(1.02); }
+.tm-wa-badge {
+  position: absolute; top: .6rem; left: .6rem;
+  display: inline-flex; align-items: center; gap: .35rem;
+  background: #25D366; color: #fff; font-size: .7rem; font-weight: 700;
+  padding: .3rem .55rem; border-radius: 999px;
+}
+.tm-wa-message { font-size: .875rem; color: var(--shop-text-secondary); margin: .6rem .25rem 0; }
+.tm-lightbox {
+  position: fixed; inset: 0; z-index: 3000;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.82); padding: 1rem;
+}
+.tm-lightbox.is-open { display: flex; }
+.tm-lightbox img { max-width: min(94vw, 560px); max-height: 90vh; border-radius: 1rem; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.tm-lightbox-close {
+  position: absolute; top: 1rem; right: 1rem;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35);
+  color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+
+
 /* ── Flash sale countdown look ── */
 .hp-flash-header {
   display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
@@ -391,6 +487,339 @@
   }
   .hp-ticker-item a { color: inherit; text-decoration: none; }
   .hp-ticker-item a:hover { text-decoration: underline; }
+
+  /* ═══ FAQ accordéon (type 13) ═══ */
+  .hp-faq { max-width: 920px; margin: 0 auto; display: grid; gap: .75rem; }
+  .hp-faq-item {
+    background: var(--shop-surface);
+    border: 1px solid var(--shop-border);
+    border-radius: 1rem;
+    overflow: hidden;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .hp-faq-item[open] {
+    border-color: color-mix(in srgb, var(--shop-primary) 45%, var(--shop-border));
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--shop-primary) 10%, transparent);
+  }
+  .hp-faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    font-weight: 600;
+    color: var(--shop-text-primary);
+  }
+  .hp-faq-item summary::-webkit-details-marker { display: none; }
+  .hp-faq-icon {
+    position: relative;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--shop-primary) 12%, var(--shop-bg-base));
+    border: 1px solid color-mix(in srgb, var(--shop-primary) 25%, var(--shop-border));
+  }
+  .hp-faq-icon::before,
+  .hp-faq-icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--shop-primary);
+    transform: translate(-50%, -50%);
+    transition: transform .25s ease, opacity .25s ease;
+  }
+  .hp-faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .hp-faq-item[open] .hp-faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); opacity: 0; }
+  .hp-faq-a {
+    padding: 0 1.25rem 1.25rem;
+    color: var(--shop-text-secondary, #6b7280);
+    line-height: 1.7;
+    font-size: .9375rem;
+  }
+
+  /* ═══ Produits en onglets (type 14) ═══ */
+  .hp-tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+  }
+  .hp-tab-btn {
+    padding: .55rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--shop-border);
+    background: var(--shop-surface);
+    color: var(--shop-text-primary);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: .875rem;
+    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .hp-tab-btn:hover { transform: translateY(-1px); border-color: var(--shop-primary); }
+  .hp-tab-btn[aria-selected="true"] {
+    background: var(--shop-primary);
+    border-color: var(--shop-primary);
+    color: #fff;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--shop-primary) 30%, transparent);
+  }
+  .hp-tabs-panel[hidden] { display: none; }
+  .hp-tabs-panel { animation: hpFadeIn .25s ease; }
+  @keyframes hpFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .hp-products-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 640px) { .hp-products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .hp-products-grid { grid-template-columns: repeat(var(--hp-cols, 3), minmax(0, 1fr)); } }
+
+  /* ═══ Bento éditorial (type 15) ═══ */
+  .hp-bento {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(170px, 1fr);
+    gap: 1rem;
+  }
+  .hp-bento-item {
+    position: relative;
+    display: block;
+    min-height: 180px;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: var(--shop-bg-alt);
+    isolation: isolate;
+  }
+  .hp-bento-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .55s cubic-bezier(.2, .7, .2, 1);
+  }
+  .hp-bento-item:hover img { transform: scale(1.045); }
+  .hp-bento-item--feature { grid-column: span 2; grid-row: span 2; }
+  .hp-bento-item--wide { grid-column: span 2; }
+  .hp-bento-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.28) 45%, rgba(0,0,0,.04) 75%);
+    z-index: 1;
+  }
+  .hp-bento-content {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.1rem;
+    z-index: 2;
+    color: #fff;
+  }
+  .hp-bento-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .85;
+    margin-bottom: .35rem;
+  }
+  .hp-bento-title { font-size: clamp(1rem, 1.6vw, 1.35rem); font-weight: 800; line-height: 1.2; }
+  .hp-bento-subtitle { font-size: .8125rem; opacity: .85; margin-top: .25rem; }
+  .hp-bento-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-top: .75rem;
+    border-radius: 50%;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.3);
+    backdrop-filter: blur(6px);
+    transition: transform .2s ease, background .2s ease;
+  }
+  .hp-bento-item:hover .hp-bento-arrow { transform: translateX(3px); background: var(--shop-primary); }
+  @media (max-width: 767px) {
+    .hp-bento { grid-template-columns: 1fr; }
+    .hp-bento-item--feature, .hp-bento-item--wide { grid-column: auto; grid-row: auto; }
+  }
+
+  /* ═══ Chiffres clés (type 16) ═══ */
+  .hp-stats {
+    display: grid;
+    grid-template-columns: repeat(var(--hp-stat-cols, 4), minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .hp-stat {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border-radius: 1rem;
+    background: var(--shop-surface);
+    border: 1px solid var(--shop-border);
+    box-shadow: 0 4px 18px color-mix(in srgb, var(--shop-text-primary) 5%, transparent);
+  }
+  .hp-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: .6rem;
+    border-radius: 50%;
+    color: var(--shop-primary);
+    background: color-mix(in srgb, var(--shop-primary) 12%, var(--shop-bg-base));
+    font-size: 1.1rem;
+  }
+  .hp-stat-value {
+    display: block;
+    font-size: clamp(1.6rem, 3vw, 2.35rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--shop-text-primary);
+  }
+  .hp-stat-label {
+    display: block;
+    margin-top: .35rem;
+    font-size: .8125rem;
+    color: var(--shop-text-secondary, #6b7280);
+  }
+  @media (max-width: 640px) { .hp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* ═══ Marques (type 17) ═══ */
+  .hp-brands { overflow: hidden; position: relative; }
+  .hp-brands::before,
+  .hp-brands::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 70px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .hp-brands::before { left: 0; background: linear-gradient(to right, var(--shop-bg-base), transparent); }
+  .hp-brands::after { right: 0; background: linear-gradient(to left, var(--shop-bg-base), transparent); }
+  .hp-brands-track {
+    display: flex;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+    width: max-content;
+    animation: hpBrandsScroll 32s linear infinite;
+  }
+  .hp-brands:hover .hp-brands-track { animation-play-state: paused; }
+  .hp-brand-logo {
+    height: 38px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: .65;
+    transition: filter .2s ease, opacity .2s ease, transform .2s ease;
+  }
+  .hp-brand-logo:hover { filter: none; opacity: 1; transform: scale(1.05); }
+  .hp-brands-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 1.5rem;
+    align-items: center;
+    justify-items: center;
+  }
+  @keyframes hpBrandsScroll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .hp-brands-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+  }
+
+  /* ═══ Compte à rebours (type 18) ═══ */
+  .hp-countdown {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 2rem;
+    align-items: center;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(255,255,255,.18), transparent 45%),
+      linear-gradient(135deg, var(--shop-primary), color-mix(in srgb, var(--shop-primary) 55%, #0f172a));
+  }
+  .hp-countdown::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: -90px;
+    bottom: -130px;
+    border-radius: 50%;
+    border: 40px solid rgba(255,255,255,.08);
+    pointer-events: none;
+  }
+  .hp-countdown-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.22);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: .8rem;
+  }
+  .hp-countdown-title { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; line-height: 1.15; }
+  .hp-countdown-text { margin-top: .5rem; opacity: .9; line-height: 1.6; }
+  .hp-countdown-coupon {
+    display: inline-block;
+    margin-top: .9rem;
+    padding: .4rem .75rem;
+    border: 1px dashed rgba(255,255,255,.55);
+    border-radius: .5rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    font-size: .8125rem;
+    background: rgba(255,255,255,.08);
+  }
+  .hp-countdown-boxes { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+  .hp-countdown-unit {
+    min-width: 72px;
+    padding: .85rem .5rem;
+    text-align: center;
+    border-radius: .9rem;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(10px);
+  }
+  .hp-countdown-num { display: block; font-size: 1.8rem; font-weight: 800; line-height: 1; }
+  .hp-countdown-label { display: block; margin-top: .25rem; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+  .hp-countdown-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-top: 1rem;
+    padding: .7rem 1.1rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--shop-primary);
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .hp-countdown-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.2); }
+  @media (max-width: 767px) {
+    .hp-countdown { grid-template-columns: 1fr; text-align: center; }
+    .hp-countdown-boxes { justify-content: center; }
+  }
 </style>
 
 <div class="hp-body">
@@ -407,6 +836,8 @@
   $req_blocs = "SELECT * FROM `bloc_accueil` WHERE `etat` = '1' AND (`affichage_accueil`='1' OR `type_section` IN ('99','8','9')) ORDER BY `ordre`";
   $res_blocs = executeRequete($req_blocs);
   $bloc_idx  = 0;
+  $tm_avis_type = (string) sectionTypeIdByTitle('Témoignages clients', 11);
+  $tm_wa_type   = (string) sectionTypeIdByTitle('Avis WhatsApp', 12);
 
   while ($bloc = mysqli_fetch_array($res_blocs)):
     $bloc_id   = $bloc['id'];
@@ -423,14 +854,18 @@
     // Section alt background on even blocs
     $section_class = ($bloc_idx % 2 === 1) ? 'hp-section hp-section-alt' : 'hp-section';
     $bloc_idx++;
+    $bloc_classes = trim($section_class . ' ' . bloc_option_classes($bloc));
+    $bloc_style   = bloc_option_style($bloc);
   ?>
 
   <?php if ($type_bloc == '99'): // ── Carousel Principal ── ?>
-      <?php include('includes/hero-carousel-tw.php'); ?>
+      <div class="<?php echo $bloc_classes; ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+        <?php include('includes/hero-carousel-tw.php'); ?>
+      </div>
 
   <?php elseif ($type_bloc == '9'): // ── Trust (Icônes confiance) ── ?>
       <?php if(basename($_SERVER['PHP_SELF']) == 'index.php' || basename($_SERVER['PHP_SELF']) == ''): ?>
-      <div class="hp-trust">
+      <div class="hp-trust <?php echo bloc_option_classes($bloc); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
         <div class="hp-container">
           <div class="hp-trust-grid">
             <?php
@@ -494,7 +929,7 @@
           }
       }
   ?>
-  <div class="hp-ticker" aria-hidden="true">
+  <div class="hp-ticker <?php echo bloc_option_classes($bloc); ?>" aria-hidden="true">
     <div class="hp-ticker-inner">
       <?php
       // Repeat content twice for seamless loop
@@ -600,7 +1035,7 @@
     $num_products = mysqli_num_rows($res_products);
   ?>
   <?php if ($num_products > 0): ?>
-  <div class="<?php echo $section_class; ?>" id="<?php echo ancreBloc($bloc_id); ?>">
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
       <!-- Section header -->
       <div class="hp-section-header">
@@ -763,7 +1198,7 @@
     }
 ?>
   <?php if (!empty($bnrs)): ?>
-  <div class="<?php echo $section_class; ?>" id="<?php echo ancreBloc($bloc_id); ?>">
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
       <?php 
         // Section header with title, badge_titre and icône
@@ -872,7 +1307,7 @@
     while ($sc = mysqli_fetch_array($res_sc)) $sc_items[] = $sc;
   ?>
   <?php if (!empty($sc_items)): ?>
-  <div class="<?php echo $section_class; ?>" id="<?php echo ancreBloc($bloc_id); ?>">
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
       <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
         <div class="hp-section-header">
@@ -935,7 +1370,7 @@
   <?php endif; ?>
 
   <?php elseif ($type_bloc == '10'): // ── Grille Catégories ── ?>
-  <div class="<?php echo $section_class; ?>" style="padding-top: 2rem; padding-bottom: 2rem;" id="<?php echo ancreBloc($bloc_id); ?>">
+  <div class="<?php echo $bloc_classes; ?>" style="padding-top: 2rem; padding-bottom: 2rem; <?php echo htmlspecialchars($bloc_style, ENT_QUOTES); ?>" id="<?php echo ancreBloc($bloc_id); ?>">
     <div class="hp-container">
       <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
         <div class="hp-section-header">
@@ -960,6 +1395,414 @@
     </div>
   </div>
   <div class="hp-divider"></div>
+
+  <?php elseif ($type_bloc == '13'): // ── FAQ accordéon ──
+    $faq_items = [];
+    $faq_res = executeRequete("SELECT titre, contenu, icone FROM `liste_section_content` WHERE `idbloc` = '" . intval($bloc_id) . "' ORDER BY `ordre` ASC, `id` ASC");
+    while ($faq_res && ($faq_row = mysqli_fetch_assoc($faq_res))) { $faq_items[] = $faq_row; }
+    $faq_opts = bloc_options($bloc);
+    if (!empty($faq_items)):
+  ?>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+    <div class="hp-container">
+      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
+        <div class="hp-section-header">
+          <div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div>
+        </div>
+      <?php endif; ?>
+      <div class="hp-faq">
+        <?php foreach ($faq_items as $faq_i => $faq): ?>
+          <details class="hp-faq-item" <?php if ($faq_i === 0 && $faq_opts['faq_open'] === '1') echo 'open'; ?>>
+            <summary>
+              <span>
+                <?php if (!empty($faq['icone'])): ?><i class="<?php echo htmlspecialchars($faq['icone']); ?>" style="margin-right:.5rem;color:var(--shop-primary);"></i><?php endif; ?>
+                <?php echo htmlspecialchars($faq['titre']); ?>
+              </span>
+              <span class="hp-faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="hp-faq-a"><?php echo nl2br(htmlspecialchars($faq['contenu'])); ?></div>
+          </details>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+  <div class="hp-divider"></div>
+  <?php
+    $faq_ld = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => []];
+    foreach ($faq_items as $faq) {
+        $faq_ld['mainEntity'][] = [
+            '@type' => 'Question',
+            'name'  => trim(strip_tags($faq['titre'])),
+            'acceptedAnswer' => [
+                '@type' => 'Answer',
+                'text'  => trim(strip_tags($faq['contenu'])),
+            ],
+        ];
+    }
+    echo '<script type="application/ld+json">' . json_encode($faq_ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
+  ?>
+  <?php endif; ?>
+
+  <?php elseif ($type_bloc == '14'): // ── Produits en onglets ──
+    $tab_opts   = bloc_options($bloc);
+    $tab_limit  = $tab_opts['limit'] > 0 ? min(24, intval($tab_opts['limit'])) : 8;
+    $tab_cols   = max(1, min(4, intval($tab_opts['columns'])));
+    $tab_labels = [
+        'recent'   => 'Nouveautés',
+        'best'     => 'Mieux notés',
+        'promo'    => 'Promotions',
+        'featured' => 'Coups de cœur',
+        'random'   => 'Sélection',
+    ];
+    $tab_sql = [
+        'recent'   => "SELECT id, link FROM `produits` WHERE etat='1' ORDER BY id DESC LIMIT $tab_limit",
+        'best'     => "SELECT id, link FROM `produits` WHERE etat='1' ORDER BY note_avis DESC, nb_avis DESC, id DESC LIMIT $tab_limit",
+        'promo'    => "SELECT id, link FROM `produits` WHERE etat='1' AND prix_promo <> 0 ORDER BY id DESC LIMIT $tab_limit",
+        'featured' => "SELECT id, link FROM `produits` WHERE etat='1' AND afficher_accueil='1' ORDER BY id DESC LIMIT $tab_limit",
+        'random'   => "SELECT id, link FROM `produits` WHERE etat='1' ORDER BY RAND() LIMIT $tab_limit",
+    ];
+    $tab_panels = [];
+    foreach (array_filter(explode(',', (string) $tab_opts['tabs'])) as $tab_src) {
+        if (!isset($tab_sql[$tab_src])) continue;
+        $tab_res = executeRequete($tab_sql[$tab_src]);
+        $tab_rows = [];
+        while ($tab_res && ($tab_row = mysqli_fetch_assoc($tab_res))) { $tab_rows[] = $tab_row; }
+        if (!empty($tab_rows)) {
+            $tab_panels[] = ['src' => $tab_src, 'label' => $tab_labels[$tab_src], 'rows' => $tab_rows];
+        }
+    }
+    if (!empty($tab_panels)):
+  ?>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+    <div class="hp-container">
+      <div class="hp-section-header">
+        <div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div>
+        <a href="<?php echo lienCategorie(); ?>" class="hp-see-all">Voir tout
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+      <div class="hp-tabs" data-hp-tabs>
+        <div class="hp-tabs-nav" role="tablist" aria-label="<?php echo htmlspecialchars(strip_tags(titreBloc($bloc_id))); ?>">
+          <?php foreach ($tab_panels as $tab_i => $panel):
+            $panel_id = 'hp-tab-' . intval($bloc_id) . '-' . $tab_i;
+          ?>
+            <button type="button" class="hp-tab-btn" role="tab" id="<?php echo $panel_id; ?>-btn"
+              aria-controls="<?php echo $panel_id; ?>" aria-selected="<?php echo $tab_i === 0 ? 'true' : 'false'; ?>"
+              tabindex="<?php echo $tab_i === 0 ? '0' : '-1'; ?>" data-hp-tab="<?php echo $panel_id; ?>">
+              <?php echo htmlspecialchars($panel['label']); ?>
+            </button>
+          <?php endforeach; ?>
+        </div>
+        <?php foreach ($tab_panels as $tab_i => $panel):
+          $panel_id = 'hp-tab-' . intval($bloc_id) . '-' . $tab_i;
+        ?>
+          <div class="hp-tabs-panel" id="<?php echo $panel_id; ?>" role="tabpanel" aria-labelledby="<?php echo $panel_id; ?>-btn" data-hp-panel <?php if ($tab_i > 0) echo 'hidden'; ?>>
+            <div class="hp-products-grid" style="--hp-cols:<?php echo $tab_cols; ?>">
+              <?php foreach ($panel['rows'] as $tab_prod): ?>
+                <?php echo hp_render_product_card($tab_prod['id'], $tab_prod['link']); ?>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+  <div class="hp-divider"></div>
+  <?php endif; ?>
+
+  <?php elseif ($type_bloc == '15'): // ── Bento éditorial ──
+    $bento_opts = bloc_options($bloc);
+    $bento_items = [];
+    $bento_res = executeRequete("SELECT * FROM `liste_section_content` WHERE `idbloc` = '" . intval($bloc_id) . "' ORDER BY `ordre` ASC, `id` ASC");
+    while ($bento_res && ($bento_row = mysqli_fetch_assoc($bento_res))) { $bento_items[] = $bento_row; }
+    if ($bento_opts['limit'] > 0) { $bento_items = array_slice($bento_items, 0, intval($bento_opts['limit'])); }
+    if (!empty($bento_items)):
+  ?>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+    <div class="hp-container">
+      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
+        <div class="hp-section-header"><div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div></div>
+      <?php endif; ?>
+      <div class="hp-bento">
+        <?php foreach ($bento_items as $bento_i => $bento):
+          $bento_img = '';
+          if (!empty($bento['photo'])) {
+              $bento_img = 'media/site/' . $bento['photo'];
+          } elseif (!empty($bento['lien_url'])) {
+              $bento_img = $bento['lien_url'];
+          }
+          $bento_link = !empty($bento['lien']) ? fixLien($bento['lien']) : '#';
+          $bento_class = 'hp-bento-item';
+          if ($bento_opts['bento_layout'] === 'feature') {
+              if ($bento_i === 0) $bento_class .= ' hp-bento-item--feature';
+              elseif ($bento_i === 1) $bento_class .= ' hp-bento-item--wide';
+          } else {
+              if ($bento_i % 5 === 0) $bento_class .= ' hp-bento-item--feature';
+              elseif ($bento_i % 5 === 3) $bento_class .= ' hp-bento-item--wide';
+          }
+        ?>
+          <a class="<?php echo $bento_class; ?>" href="<?php echo htmlspecialchars($bento_link); ?>">
+            <?php if ($bento_img): ?>
+              <img src="<?php echo htmlspecialchars($bento_img); ?>" alt="<?php echo htmlspecialchars($bento['titre']); ?>" loading="lazy">
+            <?php endif; ?>
+            <span class="hp-bento-overlay"></span>
+            <div class="hp-bento-content">
+              <?php if (!empty($bento['icone']) || !empty($bento['contenu'])): ?>
+                <span class="hp-bento-kicker">
+                  <?php if (!empty($bento['icone'])): ?><i class="<?php echo htmlspecialchars($bento['icone']); ?>"></i><?php endif; ?>
+                  <?php if (!empty($bento['contenu'])): ?><?php echo htmlspecialchars($bento['contenu']); ?><?php endif; ?>
+                </span>
+              <?php endif; ?>
+              <div class="hp-bento-title"><?php echo htmlspecialchars($bento['titre']); ?></div>
+              <?php if (!empty($bento['titre_bouton'])): ?>
+                <span class="hp-bento-arrow" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              <?php endif; ?>
+            </div>
+          </a>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+  <div class="hp-divider"></div>
+  <?php endif; ?>
+
+  <?php elseif ($type_bloc == '16'): // ── Chiffres clés ──
+    $stats_opts = bloc_options($bloc);
+    $stats_items = [];
+    $stats_res = executeRequete("SELECT titre, contenu, icone FROM `liste_section_content` WHERE `idbloc` = '" . intval($bloc_id) . "' ORDER BY `ordre` ASC, `id` ASC");
+    while ($stats_res && ($stat_row = mysqli_fetch_assoc($stats_res))) { $stats_items[] = $stat_row; }
+    if (!empty($stats_items)):
+      $stat_cols = max(1, min(4, intval($stats_opts['columns'])));
+  ?>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+    <div class="hp-container">
+      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
+        <div class="hp-section-header" style="justify-content:center;text-align:center;">
+          <div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div>
+        </div>
+      <?php endif; ?>
+      <div class="hp-stats" style="--hp-stat-cols:<?php echo $stat_cols; ?>">
+        <?php foreach ($stats_items as $stat):
+          $raw = trim(strip_tags((string) $stat['titre']));
+          $num = null; $prefix = ''; $suffix = ''; $decimals = 0;
+          if (preg_match('/^([^\d]*)([\d\s,.\x{00A0}\x{202F}]+)(.*)$/u', $raw, $m)) {
+              $num_str = str_replace([' ', "\xC2\xA0", "\xE2\x80\xAF"], '', $m[2]);
+              $num_str = str_replace(',', '.', $num_str);
+              if (is_numeric($num_str)) {
+                  $num = (float) $num_str;
+                  $prefix = trim($m[1]);
+                  $suffix = trim($m[3]);
+                  $decimals = (strpos($num_str, '.') !== false) ? strlen(substr(strrchr($num_str, '.'), 1)) : 0;
+              }
+          }
+        ?>
+          <div class="hp-stat">
+            <?php if (!empty($stat['icone'])): ?><span class="hp-stat-icon"><i class="<?php echo htmlspecialchars($stat['icone']); ?>"></i></span><?php endif; ?>
+            <?php if ($num !== null): ?>
+              <span class="hp-stat-value" data-hp-stat="1" data-count="<?php echo htmlspecialchars((string) $num); ?>" data-decimals="<?php echo $decimals; ?>" data-prefix="<?php echo htmlspecialchars($prefix); ?>" data-suffix="<?php echo htmlspecialchars($suffix); ?>"><?php echo htmlspecialchars($raw); ?></span>
+            <?php else: ?>
+              <span class="hp-stat-value"><?php echo htmlspecialchars($raw); ?></span>
+            <?php endif; ?>
+            <span class="hp-stat-label"><?php echo htmlspecialchars($stat['contenu']); ?></span>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+  <div class="hp-divider"></div>
+  <?php endif; ?>
+
+  <?php elseif ($type_bloc == '17'): // ── Marques / logos ──
+    $brands_opts = bloc_options($bloc);
+    $brand_limit = $brands_opts['limit'] > 0 ? min(36, intval($brands_opts['limit'])) : 12;
+    $brand_items = [];
+    if ($brands_opts['brands_source'] === 'auto') {
+        $brand_res = executeRequete("SELECT raison, photo FROM `marques` WHERE `etat` = '1' AND `photo` <> '' ORDER BY `ordre` ASC, `id` ASC LIMIT " . $brand_limit);
+        while ($brand_res && ($brand_row = mysqli_fetch_assoc($brand_res))) {
+            $brand_items[] = ['name' => $brand_row['raison'], 'img' => 'media/marques/' . $brand_row['photo'], 'link' => ''];
+        }
+    }
+    if (empty($brand_items)) {
+        $brand_res = executeRequete("SELECT titre, photo, lien_url, lien FROM `liste_section_content` WHERE `idbloc` = '" . intval($bloc_id) . "' ORDER BY `ordre` ASC, `id` ASC LIMIT " . $brand_limit);
+        while ($brand_res && ($brand_row = mysqli_fetch_assoc($brand_res))) {
+            $b_img = '';
+            if (!empty($brand_row['photo'])) $b_img = 'media/site/' . $brand_row['photo'];
+            elseif (!empty($brand_row['lien_url'])) $b_img = $brand_row['lien_url'];
+            $brand_items[] = ['name' => $brand_row['titre'], 'img' => $b_img, 'link' => $brand_row['lien']];
+        }
+    }
+    if (!empty($brand_items)):
+      $brands_carousel = ($brands_opts['layout'] === 'carousel');
+  ?>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+    <div class="hp-container">
+      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
+        <div class="hp-section-header"><div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div></div>
+      <?php endif; ?>
+      <?php if ($brands_carousel): ?>
+        <div class="hp-brands">
+          <div class="hp-brands-track">
+            <?php for ($brand_loop = 0; $brand_loop < 2; $brand_loop++): ?>
+              <?php foreach ($brand_items as $brand): ?>
+                <?php if (!empty($brand['link'])): ?>
+                  <a href="<?php echo htmlspecialchars(fixLien($brand['link'])); ?>" title="<?php echo htmlspecialchars($brand['name']); ?>"><img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy"></a>
+                <?php else: ?>
+                  <img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy">
+                <?php endif; ?>
+              <?php endforeach; ?>
+            <?php endfor; ?>
+          </div>
+        </div>
+      <?php else: ?>
+        <div class="hp-brands-grid">
+          <?php foreach ($brand_items as $brand): ?>
+            <?php if (!empty($brand['link'])): ?>
+              <a href="<?php echo htmlspecialchars(fixLien($brand['link'])); ?>" title="<?php echo htmlspecialchars($brand['name']); ?>"><img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy"></a>
+            <?php else: ?>
+              <img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy">
+            <?php endif; ?>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </div>
+  </div>
+  <div class="hp-divider"></div>
+  <?php endif; ?>
+
+  <?php elseif ($type_bloc == '18'): // ── Compte à rebours ──
+    $cd_opts = bloc_options($bloc);
+    $cd_end  = strtotime((string) $cd_opts['countdown_end']);
+    if ($cd_end && $cd_end > time()):
+      $cd_link = trim((string) $cd_opts['countdown_link']);
+      $cd_href = $cd_link !== '' ? fixLien($cd_link) : lienCategorie();
+  ?>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+    <div class="hp-container">
+      <div class="hp-countdown" data-hp-countdown="<?php echo intval($cd_end); ?>">
+        <div>
+          <span class="hp-countdown-kicker">
+            <i class="fa-solid fa-bolt"></i>
+            <?php echo htmlspecialchars(!empty($bloc['badge_titre']) ? $bloc['badge_titre'] : 'Offre limitée'); ?>
+          </span>
+          <div class="hp-countdown-title"><?php echo titreBloc($bloc_id); ?></div>
+          <?php if (trim((string) $cd_opts['countdown_text']) !== ''): ?>
+            <p class="hp-countdown-text"><?php echo nl2br(htmlspecialchars($cd_opts['countdown_text'])); ?></p>
+          <?php endif; ?>
+          <?php if (trim((string) $cd_opts['countdown_coupon']) !== ''): ?>
+            <span class="hp-countdown-coupon">Code : <?php echo htmlspecialchars($cd_opts['countdown_coupon']); ?></span>
+          <?php endif; ?>
+          <div>
+            <a class="hp-countdown-cta" href="<?php echo htmlspecialchars($cd_href); ?>">
+              <?php echo htmlspecialchars($cd_opts['countdown_cta'] !== '' ? $cd_opts['countdown_cta'] : 'Voir les offres'); ?>
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="hp-countdown-boxes">
+          <div class="hp-countdown-unit"><span class="hp-countdown-num" data-cd="days">00</span><span class="hp-countdown-label">Jours</span></div>
+          <div class="hp-countdown-unit"><span class="hp-countdown-num" data-cd="hours">00</span><span class="hp-countdown-label">Heures</span></div>
+          <div class="hp-countdown-unit"><span class="hp-countdown-num" data-cd="minutes">00</span><span class="hp-countdown-label">Min</span></div>
+          <div class="hp-countdown-unit"><span class="hp-countdown-num" data-cd="seconds">00</span><span class="hp-countdown-label">Sec</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hp-divider"></div>
+  <?php endif; ?>
+
+  <?php elseif (($type_bloc == $tm_avis_type || $type_bloc == $tm_wa_type) && module_actif('temoignages')): // ── Témoignages / Avis WhatsApp ──
+    $tm_type   = ($type_bloc == $tm_wa_type) ? 'whatsapp' : 'avis';
+    $tm_opts   = bloc_options($bloc);
+    $tm_limit  = $tm_opts['limit'] > 0 ? $tm_opts['limit'] : 9;
+    $tm_cols   = $tm_opts['columns'];
+    $tm_layout = $tm_opts['layout'];
+    $tm_sql = "SELECT t.*, p.link AS produit_link
+               FROM `temoignages` t
+               LEFT JOIN `produits` p ON p.id = t.produit_id
+               WHERE t.etat = '1' AND t.consentement = '1' AND t.type = '".$tm_type."'
+               ORDER BY t.ordre ASC, t.id DESC
+               LIMIT " . intval($tm_limit);
+    $tm_res = executeRequete($tm_sql);
+    $tm_rows = [];
+    while ($tm_res && ($tm_row = mysqli_fetch_assoc($tm_res))) {
+        $tm_rows[] = $tm_row;
+    }
+    if (!empty($tm_rows)):
+  ?>
+  <div class="<?php echo trim('tm-section ' . $bloc_classes); ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+    <div class="hp-container">
+      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
+        <div class="hp-section-header">
+          <div>
+            <h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2>
+          </div>
+        </div>
+      <?php endif; ?>
+      <div class="<?php echo $tm_layout === 'carousel' ? 'tm-layout-carousel' : ''; ?>" style="--tm-cols:<?php echo intval($tm_cols); ?>;">
+        <div class="tm-grid">
+          <?php foreach ($tm_rows as $tm): ?>
+            <?php
+              $tm_capture = trim($tm['capture']);
+              $tm_capture_url = '';
+              if ($tm_capture !== '') {
+                  $tm_capture_url = preg_match('#^https?://#i', $tm_capture) ? $tm_capture : 'media/site/' . rawurlencode($tm_capture);
+              }
+              $tm_photo = trim($tm['photo']);
+              $tm_photo_url = $tm_photo !== '' ? (preg_match('#^https?://#i', $tm_photo) ? $tm_photo : 'media/site/' . rawurlencode($tm_photo)) : '';
+              $tm_note = max(1, min(5, intval($tm['note'])));
+            ?>
+            <article class="tm-card <?php echo $tm_type === 'whatsapp' ? 'tm-wa-card' : ''; ?>">
+              <?php if ($tm_type === 'whatsapp'): ?>
+                <?php if ($tm_capture_url !== ''): ?>
+                  <a href="<?php echo htmlspecialchars($tm_capture_url); ?>" class="tm-wa-shot" data-tm-lightbox="<?php echo htmlspecialchars($tm_capture_url); ?>" aria-label="Agrandir la capture WhatsApp">
+                    <img src="<?php echo htmlspecialchars($tm_capture_url); ?>" alt="Avis WhatsApp de <?php echo htmlspecialchars($tm['nom']); ?>" loading="lazy">
+                    <span class="tm-wa-badge">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Z"/></svg>
+                      WhatsApp
+                    </span>
+                  </a>
+                <?php endif; ?>
+                <?php if (trim($tm['message']) !== ''): ?>
+                  <p class="tm-wa-message"><?php echo nl2br(htmlspecialchars($tm['message'])); ?></p>
+                <?php endif; ?>
+              <?php else: ?>
+                <svg class="tm-quote-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 4C6.5 4 4 6.5 4 9.5S6.5 15 9.5 15c.2 0 .4 0 .6-.1C9.3 17.2 7.7 19 5.6 20l.8 1.6C10.8 19.3 13.6 15 13.6 9.9 13.6 6.6 12.8 4 9.5 4Zm10 0C16.5 4 14 6.5 14 9.5S16.5 15 19.5 15c.2 0 .4 0 .6-.1C19.3 17.2 17.7 19 15.6 20l.8 1.6C20.8 19.3 23.6 15 23.6 9.9 23.6 6.6 22.8 4 19.5 4Z"/></svg>
+                <div class="tm-stars" aria-label="<?php echo $tm_note; ?> sur 5">
+                  <?php for ($star = 1; $star <= 5; $star++): ?>
+                    <span><?php echo $star <= $tm_note ? '★' : '☆'; ?></span>
+                  <?php endfor; ?>
+                </div>
+                <p class="tm-message"><?php echo nl2br(htmlspecialchars($tm['message'])); ?></p>
+              <?php endif; ?>
+
+              <div class="tm-author">
+                <?php if ($tm_photo_url !== ''): ?>
+                  <img class="tm-avatar" src="<?php echo htmlspecialchars($tm_photo_url); ?>" alt="<?php echo htmlspecialchars($tm['nom']); ?>" loading="lazy">
+                <?php else: ?>
+                  <span class="tm-avatar" aria-hidden="true"><?php echo htmlspecialchars(function_exists('mb_substr') ? mb_substr($tm['nom'], 0, 1, 'UTF-8') : substr($tm['nom'], 0, 1)); ?></span>
+                <?php endif; ?>
+                <div>
+                  <div class="tm-name"><?php echo htmlspecialchars($tm['nom']); ?></div>
+                  <?php if (trim($tm['ville']) !== ''): ?>
+                    <div class="tm-city"><?php echo htmlspecialchars($tm['ville']); ?></div>
+                  <?php endif; ?>
+                  <?php if (!empty($tm['produit_link'])): ?>
+                    <a class="tm-product-link" href="<?php echo htmlspecialchars(lienProduits($tm['produit_link'])); ?>">Voir le produit acheté →</a>
+                  <?php elseif (trim($tm['source_url']) !== '' && preg_match('#^https?://#i', trim($tm['source_url']))): ?>
+                    <a class="tm-product-link" href="<?php echo htmlspecialchars(trim($tm['source_url'])); ?>" target="_blank" rel="noopener nofollow">Voir l'avis original →</a>
+                  <?php endif; ?>
+                </div>
+              </div>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hp-divider"></div>
+  <?php endif; ?>
 
   <?php endif; // end type checks
   endwhile; // end blocs loop
@@ -1031,6 +1874,50 @@
   <?php endif; endif; ?>
 
 </div><!-- hp-body -->
+
+<!-- Lightbox des captures d'avis WhatsApp -->
+<div class="tm-lightbox" id="tm-lightbox" role="dialog" aria-modal="true" aria-label="Aperçu de l'avis WhatsApp">
+  <button type="button" class="tm-lightbox-close" id="tm-lightbox-close" aria-label="Fermer">×</button>
+  <img src="" alt="Avis WhatsApp agrandi" id="tm-lightbox-img">
+</div>
+
+<script>
+(function () {
+  var lightbox = document.getElementById('tm-lightbox');
+  var img = document.getElementById('tm-lightbox-img');
+  var close = document.getElementById('tm-lightbox-close');
+  if (!lightbox || !img) return;
+
+  function openLightbox(src) {
+    img.src = src;
+    lightbox.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('is-open');
+    img.src = '';
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('click', function (event) {
+    var trigger = event.target.closest('[data-tm-lightbox]');
+    if (trigger) {
+      event.preventDefault();
+      openLightbox(trigger.getAttribute('data-tm-lightbox'));
+      return;
+    }
+    if (event.target === lightbox) {
+      closeLightbox();
+    }
+  });
+  if (close) close.addEventListener('click', closeLightbox);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && lightbox.classList.contains('is-open')) {
+      closeLightbox();
+    }
+  });
+})();
+</script>
 
 <!-- Section Carousel & Reveal Animations JS helper -->
 <script>
@@ -1110,5 +1997,110 @@
     }, {passive: true});
 
   });
+})();
+</script>
+
+<!-- Onglets produits, chiffres animés et compte à rebours -->
+<script>
+(function () {
+  // ── Onglets produits ──
+  document.querySelectorAll('[data-hp-tabs]').forEach(function (root) {
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('[data-hp-tab]'));
+    var panels = Array.prototype.slice.call(root.querySelectorAll('[data-hp-panel]'));
+    if (!buttons.length) return;
+
+    function activate(targetId) {
+      buttons.forEach(function (btn) {
+        var on = btn.getAttribute('data-hp-tab') === targetId;
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach(function (panel) {
+        panel.hidden = panel.id !== targetId;
+      });
+    }
+
+    buttons.forEach(function (btn, index) {
+      btn.addEventListener('click', function () {
+        activate(btn.getAttribute('data-hp-tab'));
+      });
+      btn.addEventListener('keydown', function (event) {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        var next = (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[next].focus();
+        activate(buttons[next].getAttribute('data-hp-tab'));
+      });
+    });
+  });
+
+  // ── Chiffres clés animés ──
+  var statEls = Array.prototype.slice.call(document.querySelectorAll('[data-hp-stat]'));
+  function animateStat(el) {
+    if (el.dataset.hpDone === '1') return;
+    el.dataset.hpDone = '1';
+    var target = parseFloat(el.getAttribute('data-count'));
+    if (!isFinite(target)) return;
+    var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10) || 0;
+    var prefix = el.getAttribute('data-prefix') || '';
+    var suffix = el.getAttribute('data-suffix') || '';
+    var start = null;
+
+    function frame(now) {
+      if (start === null) start = now;
+      var progress = Math.min(1, (now - start) / 1400);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var value = target * eased;
+      var formatted = value.toLocaleString('fr-FR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+      el.textContent = prefix + formatted + suffix;
+      if (progress < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  if (statEls.length) {
+    if ('IntersectionObserver' in window) {
+      var statObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            animateStat(entry.target);
+            statObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.35 });
+      statEls.forEach(function (el) { statObserver.observe(el); });
+    } else {
+      statEls.forEach(animateStat);
+    }
+  }
+
+  // ── Compte à rebours ──
+  var countdowns = Array.prototype.slice.call(document.querySelectorAll('[data-hp-countdown]'));
+  if (countdowns.length) {
+    function pad(value) { return String(Math.max(0, value)).padStart(2, '0'); }
+    function updateCountdown(root) {
+      var end = parseInt(root.getAttribute('data-hp-countdown'), 10);
+      var diff = end - Math.floor(Date.now() / 1000);
+      if (!isFinite(end) || diff <= 0) {
+        root.querySelectorAll('[data-cd]').forEach(function (el) { el.textContent = '00'; });
+        return;
+      }
+      var days = Math.floor(diff / 86400);
+      var hours = Math.floor((diff % 86400) / 3600);
+      var minutes = Math.floor((diff % 3600) / 60);
+      var seconds = diff % 60;
+      var map = { days: days, hours: hours, minutes: minutes, seconds: seconds };
+      root.querySelectorAll('[data-cd]').forEach(function (el) {
+        var key = el.getAttribute('data-cd');
+        if (key in map) el.textContent = pad(map[key]);
+      });
+    }
+    countdowns.forEach(function (root) {
+      updateCountdown(root);
+      setInterval(function () { updateCountdown(root); }, 1000);
+    });
+  }
 })();
 </script>

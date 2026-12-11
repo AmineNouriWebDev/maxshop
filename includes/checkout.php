@@ -105,13 +105,18 @@
 	      $resultat_ligne = executeRequete($requete_ligne);
 		    
 			$quantite_produit = quantiteProduits($_SESSION['panier']['idcart'][$i])-$_SESSION['panier']['qte_prd'][$i];
-			
+			if($quantite_produit < 0) $quantite_produit = 0;
 			
 			$urlOg .= $descriptionCmd." / ";
 			
 			$requete2 = 'UPDATE `produits` set `quantite`="'. $quantite_produit .'" WHERE `id`="'.$_SESSION['panier']['idcart'][$i].'"';
 			$result2  = executeRequete($requete2);
 			
+			if (!empty($_SESSION['panier']['vids'][$i])) {
+			    $vids_esc = mysqli_real_escape_string(ouvrirCnx(), $_SESSION['panier']['vids'][$i]);
+			    $reqVarUpdate = "UPDATE `produit_variations` set `quantite` = `quantite` - ".$_SESSION['panier']['qte_prd'][$i]." WHERE `idproduit`='".$_SESSION['panier']['idcart'][$i]."' AND `valeurs_ids`='".$vids_esc."'";
+			    executeRequete($reqVarUpdate);
+			}
          } 
 
 		// ──────────────────────────────────────────────────────────

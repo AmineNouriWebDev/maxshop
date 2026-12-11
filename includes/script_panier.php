@@ -5,7 +5,7 @@
 	// Global tracking to prevent double clicks
 	var cartProcessing = {};
 
-	function addToCart(product_id, quantity, vprice, vname) {
+	function addToCart(product_id, quantity, vprice, vname, vids) {
 		// Handle case where browser passes event as first parameter
 		// Extract only numeric values from arguments
 		var args = Array.prototype.slice.call(arguments);
@@ -24,6 +24,7 @@
 			quantity = numericValues[1] || 1;
 			vprice = args[2] || null;
 			vname = args[3] || null;
+			vids = args[4] || null;
 		} else {
 			// Regular call
 			if(!numericValues[0]) return false;
@@ -58,6 +59,7 @@
 		var dataPayload = 'id_produit=' + product_id + '&quantity=' + quantity + '&action=add';
 		if(vprice) dataPayload += '&vprice=' + encodeURIComponent(vprice);
 		if(vname) dataPayload += '&vname=' + encodeURIComponent(vname);
+		if(vids) dataPayload += '&vids=' + encodeURIComponent(vids);
 				
 		$.ajax({
 			url: 'includes/cart.php',
@@ -65,6 +67,35 @@
 			data: dataPayload,
 		    dataType: "json",
 			success: function(data) {
+				if(data.error) {
+					Toastify({
+					  text: "⚠️ " + data.error,
+					  duration: 4000,
+					  close: true,
+					  gravity: "bottom",
+					  position: "right",
+					  className: "toast-tw-error",
+					  style: {
+						background: "#ef4444", // Tailwind red-500
+						color: "#fff",
+						borderRadius: "0.75rem",
+						boxShadow: "0 10px 30px rgba(239,68,68,0.3)",
+						fontFamily: "Inter, sans-serif",
+						fontSize: "0.875rem",
+						fontWeight: "500",
+						padding: "1rem 1.25rem"
+					  }
+					}).showToast();
+
+					// Restore buttons
+					for(var i = 0; i < originalStates.length; i++) {
+						originalStates[i].button.disabled = originalStates[i].disabled;
+						originalStates[i].button.innerHTML = originalStates[i].html;
+					}
+					delete cartProcessing[product_id];
+					return;
+				}
+
 				// Use Toastify for success
 				Toastify({
 				  text: "✅ Produit ajouté au panier. Voir mon panier",
@@ -149,6 +180,10 @@
 			data: 'id_produit=' + product_id + '&quantity=' + quantity + '&action=add',
 		    dataType: "json",
 			success: function(data) {
+			  if(data.error) {
+				  alert(data.error);
+				  return;
+			  }
 			  document.location.href="panier/"
 			},
 			error: function (data) {
@@ -165,6 +200,10 @@
 			data: 'id_produit=' + product_id + '&quantity=' + quantity + '&action=mod',
 		    dataType: "json",
 			success: function(data) { 	
+			  if(data.error) {
+				  alert(data.error);
+				  return;
+			  }
 			  document.location.href="panier/"
 			},
 			error: function (xhr, status, error) {

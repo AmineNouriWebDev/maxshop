@@ -34,6 +34,7 @@ function formatSitemapDate($raw_date, $fallback) {
 
 function generateSitemap($silent = false) {
     global $connexion;
+    require_once __DIR__ . '/includes/modules.php';
     
     if (!$connexion) {
         include('connec.php');
@@ -114,7 +115,13 @@ function generateSitemap($silent = false) {
     }
 
     // 5. Pages statiques
-    $static_pages = ['boutique', 'contact', 'recherche', 'applications', 'configurateur-camera'];
+    $static_pages = ['boutique', 'contact', 'recherche'];
+    if (module_actif('applications')) {
+        $static_pages[] = 'applications';
+    }
+    if (module_actif('configurateur_camera')) {
+        $static_pages[] = 'configurateur-camera';
+    }
     foreach ($static_pages as $slug) {
         $xml_content .= "  <url>\n";
         $xml_content .= "    <loc>" . $base . $slug . "/</loc>\n";

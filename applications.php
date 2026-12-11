@@ -2,7 +2,8 @@
 
 	session_start();
 	include("include.php");
-		
+	module_exiger('applications');
+	
 	$requete = "SELECT * FROM `site_menu` WHERE `id` = '22'";
     //echo $requete;
     $resultat = executeRequete($requete);

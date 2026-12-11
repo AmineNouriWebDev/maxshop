@@ -2,6 +2,7 @@
 if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 {
 	$id  	     = formReception($_POST['id']);
+	$target_id   = intval($_POST['id'] ?? 0);
 	$prenom  	 = formReception($_POST['editor_surname']);
 	$nom     	 = formReception($_POST['editor_name']);
 	$login    	 = formReception($_POST['editor_user_name']);
@@ -9,11 +10,37 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 	if($mp) $mpc = md5($mp); else $mpc ='';
 	$editor_status = '1';
 	$email 		 = formReception($_POST['editor_email']);
+
+	// Rôle et permissions : réservés au super admin.
+	$role_sql = '';
+	if (admin_is_super()) {
+		$new_role = admin_role_from_post();
+
+		// Un super admin ne peut pas se rétrograder lui-même (anti-lockout).
+		if ($target_id === admin_current_id()) {
+			$new_role = 'super_admin';
+		}
+
+		// Ne jamais supprimer le dernier super admin.
+		if ($new_role !== 'super_admin' && admin_is_super($target_id)) {
+			$count_super_res = executeRequete("SELECT COUNT(*) AS n FROM `editor` WHERE `editor_group` = 'super_admin'");
+			$count_super = ($count_super_res && ($count_row = mysqli_fetch_assoc($count_super_res))) ? intval($count_row['n']) : 0;
+			if ($count_super <= 1) {
+				$new_role = 'super_admin';
+			}
+		}
+
+		$permissions_json = ($new_role === 'super_admin')
+			? ''
+			: json_encode(admin_permissions_from_post(), JSON_UNESCAPED_UNICODE);
+
+		$role_sql = ", `editor_group`='" . formReception($new_role) . "', `permissions`='" . formReception($permissions_json) . "'";
+	}
+
+	$requete = "UPDATE `editor` SET `editor_user_name`='".$login."', `editor_surname`='".$prenom."', `editor_name`='".$nom."', `editor_email`='".$email."',`editor_pass`='".$mpc."',`mdp`='".$mp."',`editor_status`= '".$editor_status."'" . $role_sql . " WHERE `editor_id`='".$id."'";
+	//echo $requete;exit;
+	$result  = executeRequete($requete);
 	
-	     $requete = "UPDATE `editor` set `editor_user_name`='".$login."', `editor_surname`='".$prenom."', `editor_name`='".$nom."', `editor_email`='".$email."',`editor_pass`='".$mpc."',`mdp`='".$mp."',`editor_status`= '".$editor_status."' WHERE `editor_id`='".$id."'";
-		//echo $requete;exit;
-		 $result  = executeRequete($requete);
-		
 	?>
 	<script language="javascript">
 	<!--
@@ -94,6 +121,13 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                      </div>
                                     </div>
                                                                        
+                                    <?php
+                                    $target_admin_id = intval($_GET['id'] ?? 0);
+                                    $current_role = admin_is_super($target_admin_id) ? 'super_admin' : 'admin';
+                                    $current_permissions = admin_permissions($target_admin_id);
+                                    include __DIR__ . '/admin_role_permissions.php';
+                                    ?>
+
                                     <div class="flex gap-3 mt-6">
                                         <button type="submit" class="admin-btn admin-btn-primary">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">

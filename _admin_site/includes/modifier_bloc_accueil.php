@@ -35,9 +35,10 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 	$ordre 		        = formReception($_POST['ordre']);
 	$etat 	            = formReception($_POST['etat']);
 	$datec              = timestampTD(date("d/m/Y H:i:s"));
+	$options            = bloc_options_from_post();
 		
 	$requete = "UPDATE `bloc_accueil` SET `titre`='".$titre."',`type_section`='".$type_section."',`contenu`='".$contenu."',`num_col`='".$num_col."', `num_rows`='".$num_rows."', `ancre`='".$ancre."',`lien`='".$lien."', `icone`='".$icone."', `badge_titre`='".$badge_titre."', `ordre`='".$ordre."',
-	`affichage_titre`='".$affichage_titre."',`affichage_accueil`='".$affichage_accueil."',`etat`='".$etat."' WHERE `id`='".$id."'";
+	`affichage_titre`='".$affichage_titre."',`affichage_accueil`='".$affichage_accueil."',`etat`='".$etat."',`options`='".$options."' WHERE `id`='".$id."'";
 	$resultat = executeRequete($requete);
 	
 	if (isset($_FILES['photo']) && $_FILES['photo']['type'] != '') {
@@ -325,6 +326,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                      </div>
                                     </div>
                                     <?php } ?>
+                                    <?php $bloc_id = intval($_GET['id'] ?? 0); include __DIR__ . '/bloc_options_fields.php'; ?>
                                     <div class="row">
                                      <div class="col-md-6">
                                        <div class="admin-form-group">

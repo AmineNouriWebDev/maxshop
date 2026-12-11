@@ -1,22 +1,43 @@
 <?php
 if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
 {
-	if (isset($_POST['editor_name'])) 		{$editor_name=$_POST['editor_name'];}
-	if (isset($_POST['editor_surname'])) 	{$editor_surname=$_POST['editor_surname'];}
-	if (isset($_POST['editor_user_name'])) 	{$editor_user_name=$_POST['editor_user_name'];}
-	if (isset($_POST['editor_pass']) && $_POST['editor_pass'] != '') 		{$editor_pass=md5($_POST['editor_pass']); $mdp = $_POST['editor_pass']; }
-	if (isset($_POST['editor_email'])) 		{$editor_email=$_POST['editor_email'];}
-	if (isset($_POST['editor_boutique'])) 		{$editor_boutique=$_POST['editor_boutique'];}
-	
+	$editor_name      = formReception($_POST['editor_name'] ?? '');
+	$editor_surname   = formReception($_POST['editor_surname'] ?? '');
+	$editor_user_name = formReception($_POST['editor_user_name'] ?? '');
+	$editor_email     = formReception($_POST['editor_email'] ?? '');
+
+	$editor_pass = '';
+	$mdp = '';
+	if (!empty($_POST['editor_pass'])) {
+		$editor_pass = md5($_POST['editor_pass']);
+		$mdp = formReception($_POST['editor_pass']);
+	}
+
+	// Rôle et permissions : réservés au super admin.
+	$editor_group = 'admin';
+	$permissions_json = '';
+	if (admin_is_super()) {
+		$editor_group = admin_role_from_post();
+		if ($editor_group !== 'super_admin') {
+			$permissions_json = json_encode(admin_permissions_from_post(), JSON_UNESCAPED_UNICODE);
+		}
+	}
+	$editor_group     = formReception($editor_group);
+	$permissions_json = formReception($permissions_json);
+
 	$strSQL = "SELECT * FROM editor WHERE editor_user_name='$editor_user_name'";
-		$result = executeRequete($strSQL); 
-		if (mysqli_num_rows($result)==0) {
-		    $editor_status = '1';
-			$strSQL = "INSERT INTO editor (editor_group,editor_name,editor_surname,editor_user_name,editor_pass,editor_email,mdp,editor_status) VALUES ('$editor_group', '$editor_name', '$editor_surname', '$editor_user_name', '$editor_pass', '$editor_email', '$mdp','$editor_status')";
-			$result = executeRequete($strSQL) or die("Can not insert supervisor ".mysqli_error());
-			$message = 'Editeur Ajouté.';
-		}	
-	phpToastRedirect($message, 'index.php?r=admins', 'success');
+	$result = executeRequete($strSQL);
+	if (mysqli_num_rows($result)==0) {
+		$editor_status = '1';
+		$strSQL = "INSERT INTO editor (editor_group,permissions,editor_name,editor_surname,editor_user_name,editor_pass,editor_email,mdp,editor_status) VALUES ('$editor_group','$permissions_json', '$editor_name', '$editor_surname', '$editor_user_name', '$editor_pass', '$editor_email', '$mdp','$editor_status')";
+		$result = executeRequete($strSQL) or die("Can not insert supervisor ".mysqli_error());
+		$message = 'Administrateur ajouté.';
+		$toast_type = 'success';
+	} else {
+		$message = 'Ce login existe déjà.';
+		$toast_type = 'error';
+	}
+	phpToastRedirect($message, 'index.php?r=admins', $toast_type);
 }
 ?>    
  <div class="row">
@@ -89,6 +110,13 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                                      </div>
                                     </div>
                                                                        
+                                    <?php
+                                    $target_admin_id = 0;
+                                    $current_role = 'admin';
+                                    $current_permissions = [];
+                                    include __DIR__ . '/admin_role_permissions.php';
+                                    ?>
+
                                     <div class="flex gap-3 mt-6">
                                         <button type="submit" class="admin-btn admin-btn-primary">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">

@@ -16,11 +16,12 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajt' )
 	$etat 	            = formReception($_POST['etat']);
 	$datec              = timestampTD(date("d/m/Y H:i:s"));
 	$auteur             = auteur_id();
+	$options            = bloc_options_from_post();
 	
 	$requete = 'INSERT INTO `bloc_accueil` 
-	(`titre`,  `contenu`,  `ancre`, `lien`, `icone`, `affichage_titre`, `affichage_accueil`, `num_col`, `num_rows`, `type_section`, `ordre`, `etat`, `auteur`, `datecreation`) 
+	(`titre`,  `contenu`,  `ancre`, `lien`, `icone`, `affichage_titre`, `affichage_accueil`, `num_col`, `num_rows`, `type_section`, `ordre`, `etat`, `auteur`, `datecreation`, `options`) 
 	VALUES
-	("'. $titre .'", "'. $contenu .'","'. $ancre .'", "'. $lien .'", "'. $icone .'","'. $affichage_titre .'","'. $affichage_accueil .'", "'. $num_col .'", "'. $num_rows .'", "'. $type_section .'",   "'. $ordre .'",  "'. $etat .'","'. $auteur .'", "'. $datec .'")';
+	("'. $titre .'", "'. $contenu .'","'. $ancre .'", "'. $lien .'", "'. $icone .'","'. $affichage_titre .'","'. $affichage_accueil .'", "'. $num_col .'", "'. $num_rows .'", "'. $type_section .'",   "'. $ordre .'",  "'. $etat .'","'. $auteur .'", "'. $datec .'", "'. $options .'")';
 	//echo $requete; exit;
 	$result  = mysqli_query($connexion, $requete);	
 	$idb     = mysqli_insert_id($connexion);
@@ -234,6 +235,9 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajt' )
                                     </div>
                                      </div>
                                     </div>
+
+                                    <?php $bloc_id = 0; include __DIR__ . '/bloc_options_fields.php'; ?>
+
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="admin-form-group">

@@ -16,6 +16,7 @@ function creationPanier(){
       $_SESSION['panier']['qte_prd'] = array();
       $_SESSION['panier']['frais'] = array();
       $_SESSION['panier']['typeCMD'] = array();
+      $_SESSION['panier']['vids'] = array();
       $_SESSION['panier']['verrou'] = false;
    }
    return true;

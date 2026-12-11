@@ -1,5 +1,6 @@
 <?php
 include("include.php");
+module_exiger('configurateur_camera');
 
 $titre = "Configurateur Système de Surveillance";
 $title_page = "Créer votre kit de vidéosurveillance sur mesure | Offipro";

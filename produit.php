@@ -38,6 +38,9 @@ $type= isset($_GET['type']) ? sanitize($_GET['type']) : '';
 			$photo		      = photoProduitsSite($id);		        
 			$caracteristique  = afficheChamp($data['caracteristique']);		        
 			$etatStock		  = afficheChamp($data['etat_stock']);
+			if (isset($data['quantite']) && intval($data['quantite']) <= 0) {
+				$etatStock = '0';
+			}
 			// The database stores the long HTML format in the "caracteristique" column
 			$contenu		  = $caracteristique;
 			$title_page		  = afficheChamp($data['titre_page']);

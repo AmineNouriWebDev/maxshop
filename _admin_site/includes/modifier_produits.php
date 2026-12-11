@@ -269,16 +269,18 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                 if ($vids_raw === '') continue;
                 
                 $vids_arr = explode(',', $vids_raw);
-                $vids_arr = array_map('intval', $vids_arr);
-                sort($vids_arr, SORT_NUMERIC);
+                // We map them to string because color IDs have 'c_' prefix
+                $vids_arr = array_map('trim', $vids_arr);
+                sort($vids_arr, SORT_STRING);
                 $vids = implode(',', $vids_arr);
                 
                 $pv = isset($var['prix_vente']) && $var['prix_vente'] !== '' ? floatval($var['prix_vente']) : 0;
                 $pp = isset($var['prix_promo']) && $var['prix_promo'] !== '' ? floatval($var['prix_promo']) : 0;
+                $qty = isset($var['quantite']) && $var['quantite'] !== '' ? intval($var['quantite']) : 0;
                 $vlabel = isset($var['label']) ? $var['label'] : '';
                 
-                if ($pv > 0 || $pp > 0) {
-                    $all_variations[$vids] = ['pv' => $pv, 'pp' => $pp, 'label' => $vlabel];
+                if ($pv > 0 || $pp > 0 || $qty > 0 || isset($var['quantite'])) {
+                    $all_variations[$vids] = ['pv' => $pv, 'pp' => $pp, 'label' => $vlabel, 'qty' => $qty];
                 }
             }
         }
@@ -293,17 +295,18 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                 
                 // Normalize the key (sort IDs) for consistency
                 $vids_arr = explode(',', $vids);
-                $vids_arr = array_map('intval', $vids_arr);
-                sort($vids_arr, SORT_NUMERIC);
+                $vids_arr = array_map('trim', $vids_arr);
+                sort($vids_arr, SORT_STRING);
                 $vids = implode(',', $vids_arr);
                 
                 // Use fallback only to restore existing data if JS failed
                 if (!isset($all_variations[$vids])) {
                     $pv = isset($fb['pv']) && $fb['pv'] !== '' ? floatval($fb['pv']) : 0;
                     $pp = isset($fb['pp']) && $fb['pp'] !== '' ? floatval($fb['pp']) : 0;
+                    $qty = isset($fb['qty']) && $fb['qty'] !== '' ? intval($fb['qty']) : 0;
                     $vlabel = isset($fb['label']) ? $fb['label'] : '';
-                    if ($pv > 0 || $pp > 0) {
-                        $all_variations[$vids] = ['pv' => $pv, 'pp' => $pp, 'label' => $vlabel];
+                    if ($pv > 0 || $pp > 0 || $qty > 0 || isset($fb['qty'])) {
+                        $all_variations[$vids] = ['pv' => $pv, 'pp' => $pp, 'label' => $vlabel, 'qty' => $qty];
                     }
                 }
             }
@@ -319,10 +322,11 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
             executeRequete("DELETE FROM `produit_variations` WHERE `idproduit` = '$id'");
             foreach ($all_variations as $vids => $var) {
                 $vids_esc = mysqli_real_escape_string($connexion, (string)$vids);
-                $pv_val = ($var['pv'] > 0) ? "'" . floatval($var['pv']) . "'" : 'NULL';
-                $pp_val = ($var['pp'] > 0) ? "'" . floatval($var['pp']) . "'" : 'NULL';
+                $pv_val = ($var['pv'] > 0) ? "'" . floatval($var['pv']) . "'" : '0';
+                $pp_val = ($var['pp'] > 0) ? "'" . floatval($var['pp']) . "'" : '0';
+                $qty_val = "'" . intval($var['qty']) . "'";
                 $vlabel_esc = mysqli_real_escape_string($connexion, $var['label']);
-                $q_var = "INSERT INTO `produit_variations` (`idproduit`,`valeurs_ids`,`label`,`prix_vente`,`prix_promo`) VALUES ('$id','$vids_esc','$vlabel_esc',$pv_val,$pp_val)";
+                $q_var = "INSERT INTO `produit_variations` (`idproduit`,`valeurs_ids`,`label`,`prix_vente`,`prix_promo`,`quantite`) VALUES ('$id','$vids_esc','$vlabel_esc',$pv_val,$pp_val,$qty_val)";
                 mysqli_query($connexion, $q_var);
             }
 
@@ -389,6 +393,12 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                             var postKey = key.replace(/,/g, '_');
                                             if (!variations[postKey]) variations[postKey] = {};
                                             variations[postKey]['prix_promo'] = $(this).val();
+                                        });
+                                        $('#carac-prices-container input[data-field="qty"]').each(function() {
+                                            var key = $(this).attr('data-combo-key');
+                                            var postKey = key.replace(/,/g, '_');
+                                            if (!variations[postKey]) variations[postKey] = {};
+                                            variations[postKey]['quantite'] = $(this).val();
                                         });
                                         $('#variations_json').val(JSON.stringify(variations));
                                         
@@ -774,12 +784,13 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                     // Load existing combination variations for this product
                                     // MUST be defined BEFORE the fallback container HTML below
                                     $existingVariations = [];
-                                    $q_vars = mysqli_query($connexion, "SELECT valeurs_ids, prix_vente, prix_promo, label FROM produit_variations WHERE idproduit='".$_GET['id']."'");
+                                    $q_vars = mysqli_query($connexion, "SELECT valeurs_ids, prix_vente, prix_promo, label, quantite FROM produit_variations WHERE idproduit='".$_GET['id']."'");
                                     while($row_v = mysqli_fetch_assoc($q_vars)) {
                                         $existingVariations[$row_v['valeurs_ids']] = [
                                             'pv'    => $row_v['prix_vente'],
                                             'pp'    => $row_v['prix_promo'],
-                                            'label' => $row_v['label']
+                                            'label' => $row_v['label'],
+                                            'qty'   => $row_v['quantite']
                                         ];
                                     }
                                     ?>
@@ -793,10 +804,12 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                         $pv_safe    = htmlspecialchars($varData['pv']    ?? '', ENT_QUOTES);
                                         $pp_safe    = htmlspecialchars($varData['pp']    ?? '', ENT_QUOTES);
                                         $label_safe = htmlspecialchars($varData['label'] ?? '', ENT_QUOTES);
+                                        $qty_safe   = htmlspecialchars($varData['qty'] ?? '', ENT_QUOTES);
                                     ?>
                                     <input type="hidden" name="var_fallback[<?php echo $fb_idx; ?>][vids]"  value="<?php echo $vids_safe; ?>"  class="var-fallback-field">
                                     <input type="hidden" name="var_fallback[<?php echo $fb_idx; ?>][pv]"    value="<?php echo $pv_safe; ?>"    class="var-fallback-field">
                                     <input type="hidden" name="var_fallback[<?php echo $fb_idx; ?>][pp]"    value="<?php echo $pp_safe; ?>"    class="var-fallback-field">
+                                    <input type="hidden" name="var_fallback[<?php echo $fb_idx; ?>][qty]"   value="<?php echo $qty_safe; ?>"   class="var-fallback-field">
                                     <input type="hidden" name="var_fallback[<?php echo $fb_idx; ?>][label]" value="<?php echo $label_safe; ?>" class="var-fallback-field">
                                     <?php $fb_idx++; } ?>
                                     </div>
@@ -821,6 +834,17 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                             }
                                             caracGroups[idcarac].values.push({ id: valId, text: valText });
                                         });
+
+                                        // Also add colors to groups if any selected
+                                        var checkedColors = $('input[name="couleurs_selected[]"]:checked');
+                                        if (checkedColors.length > 0) {
+                                            caracGroups['color'] = { titre: 'Couleur', values: [] };
+                                            checkedColors.each(function() {
+                                                var valId = 'c_' + $(this).val();
+                                                var valText = $(this).next().next().text().trim();
+                                                caracGroups['color'].values.push({ id: valId, text: valText });
+                                            });
+                                        }
                                     }
 
                                     function cartesianProduct(groups) {
@@ -840,8 +864,11 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                     }
 
                                     function makeCombinationKey(combo) {
-                                        var ids = combo.map(function(item) { return parseInt(item.id); });
-                                        ids.sort(function(a, b) { return a - b; });
+                                        var ids = combo.map(function(item) { return item.id; });
+                                        ids.sort(function(a, b) { 
+                                            // Handle prefixed color IDs (e.g., 'c_1') and numbers
+                                            return a.toString().localeCompare(b.toString()); 
+                                        });
                                         return ids.join(',');
                                     }
 
@@ -876,15 +903,17 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                         });
 
                                         var anySaved = Object.keys(savedVariations).length > 0;
+                                        
+                                        var checkedColors = $('input[name="couleurs_selected[]"]:checked');
 
                                         // 3. If nothing selected but DB has saved variations: wait (AJAX still catching up)
-                                        if (selectedOptions.length === 0 && anySaved && !hasLoadedInitial) {
+                                        if (selectedOptions.length === 0 && checkedColors.length === 0 && anySaved && !hasLoadedInitial) {
                                             container.show().html('<div style="padding:15px; color:#64748b; font-style:italic;"><i class="fa fa-spinner fa-spin"></i> Finalisation des combinaisons...</div>');
                                             return;
                                         }
 
                                         // 4. Handle truly empty selection (user cleared everything, or new product w/ no carac)
-                                        if (selectedOptions.length === 0) {
+                                        if (selectedOptions.length === 0 && checkedColors.length === 0) {
                                             container.hide().empty();
                                             if (!anySaved || hasLoadedInitial) {
                                                 $('#variation_data_loaded').val('1');
@@ -907,10 +936,10 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                         // 6. Render the price table
                                         container.show();
                                         var html = '<div style="background: rgba(0,0,0,0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">';
-                                        html += '<h6 style="font-weight: 600; margin-bottom: 5px; color: var(--color-primary);">Prix par combinaison de caractéristiques</h6>';
-                                        html += '<p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 12px; opacity: 0.8;">Chaque ligne = une configuration précise du produit. Laissez vide pour hériter du prix global.</p>';
-                                        html += '<div style="display: grid; grid-template-columns: minmax(150px, 1fr) 120px; gap: 10px; border-bottom: 2px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-bottom: 10px; font-weight: bold; font-size: 0.85rem;">';
-                                        html += '<div>Combinaison</div><div>Prix vente</div><div style="display:none;">Prix promo</div></div>';
+                                        html += '<h6 style="font-weight: 600; margin-bottom: 5px; color: var(--color-primary);">Stock & Prix par combinaison</h6>';
+                                        html += '<p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 12px; opacity: 0.8;">Chaque ligne = une configuration précise du produit. Le stock sera déduit de ces valeurs.</p>';
+                                        html += '<div style="display: grid; grid-template-columns: minmax(150px, 1fr) 120px 100px; gap: 10px; border-bottom: 2px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-bottom: 10px; font-weight: bold; font-size: 0.85rem;">';
+                                        html += '<div>Combinaison</div><div>Prix vente</div><div>Stock</div><div style="display:none;">Prix promo</div></div>';
 
                                         combinations.forEach(function(combo) {
                                             var key = makeCombinationKey(combo);
@@ -923,11 +952,13 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                             // Priority: current user input > DB saved value > empty
                                             var pv = (currentValues[key] && currentValues[key].pv !== undefined) ? currentValues[key].pv : (saved.pv != null ? saved.pv : '');
                                             var pp = (currentValues[key] && currentValues[key].pp !== undefined) ? currentValues[key].pp : (saved.pp != null ? saved.pp : '');
+                                            var qty = (currentValues[key] && currentValues[key].qty !== undefined) ? currentValues[key].qty : (saved.qty != null ? saved.qty : '');
 
-                                            html += '<div style="display: grid; grid-template-columns: minmax(150px, 1fr) 120px; gap: 10px; margin-bottom: 10px; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 10px;">';
+                                            html += '<div style="display: grid; grid-template-columns: minmax(150px, 1fr) 120px 100px; gap: 10px; margin-bottom: 10px; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 10px;">';
                                             html += '<div style="font-weight: 500; font-size:0.85rem;">' + label + '</div>';
-                                            html += '<div><input type="number" step="0.001" min="0" name="variations[' + postKey + '][prix_vente]" data-combo-key="' + key + '" data-field="pv" class="admin-input" value="' + (pv || '') + '" placeholder="Prix global" style="width: 100%; padding: 6px;"></div>';
-                                            html += '<div style="display:none;"><input type="number" step="0.001" min="0" name="variations[' + postKey + '][prix_promo]" data-combo-key="' + key + '" data-field="pp" class="admin-input" value="' + (pp || '') + '" placeholder="Sans promo" style="width: 100%; padding: 6px;"></div>';
+                                            html += '<div><input type="number" step="0.001" min="0" name="variations[' + postKey + '][prix_vente]" data-combo-key="' + key + '" data-field="pv" class="admin-input" value="' + (pv || '') + '" placeholder="Prix" style="width: 100%; padding: 6px;"></div>';
+                                            html += '<div><input type="number" step="1" min="0" name="variations[' + postKey + '][quantite]" data-combo-key="' + key + '" data-field="qty" class="admin-input" value="' + (qty !== '' ? qty : '0') + '" placeholder="Qté" style="width: 100%; padding: 6px;"></div>';
+                                            html += '<div style="display:none;"><input type="number" step="0.001" min="0" name="variations[' + postKey + '][prix_promo]" data-combo-key="' + key + '" data-field="pp" class="admin-input" value="' + (pp || '') + '" placeholder="Promo" style="width: 100%; padding: 6px;"></div>';
                                             html += '<div style="display:none;">';
                                             html += '<input type="hidden" name="variations[' + postKey + '][valeurs_ids]" value="' + key + '">';
                                             html += '<input type="hidden" name="variations[' + postKey + '][label]" value="' + label.replace(/"/g, '&quot;') + '">';
@@ -984,6 +1015,23 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                             // Safety: re-enable submit after 3s no matter what
                                             enableSubmit();
                                         }, 3000);
+                                        
+                                        // Bind colors checkbox change to rebuild combinations
+                                        $(document).on('change', 'input[name="couleurs_selected[]"]', function() {
+                                            if (hasLoadedInitial) {
+                                                // Check clearing
+                                                var selectedCount = $('#list-carac').find('option:selected').length;
+                                                var checkedColors = $('input[name="couleurs_selected[]"]:checked').length;
+                                                if (selectedCount === 0 && checkedColors === 0) {
+                                                    $('#carac_cleared_confirmed').val('1');
+                                                    $('#var_cleared_confirmed').val('1');
+                                                } else {
+                                                    $('#carac_cleared_confirmed').val('0');
+                                                    $('#var_cleared_confirmed').val('0');
+                                                }
+                                            }
+                                            updateCaracPrices();
+                                        });
                                     }
 
                                     initVariationLogic();

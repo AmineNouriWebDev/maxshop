@@ -250,7 +250,13 @@ if (file_exists("../generate_sitemap.php")) {
 
 			 break;
 
+			 case "stock_manager" :
+			 include("includes/fonctions/fction_produits.php");
+			 include("includes/stock_manager.php");
+			 break;
+
 			 case "pagesIntrouvables" :
+			 admin_require('systeme.observabilite');
 
 			 include("includes/pages_introuvables.php");
 
@@ -332,7 +338,32 @@ if (file_exists("../generate_sitemap.php")) {
 
 			 break; 
 
+			 case "temoignages" :
+
+			 include("includes/fonctions/fction_temoignages.php");
+
+			 include("includes/temoignages.php");
+
+			 break;
+
+			 case "ntemoignage" :
+
+			 include("includes/fonctions/fction_temoignages.php");
+
+			 include("includes/ajouter_temoignage.php");
+
+			 break;
+
+			 case "mtemoignage" :
+
+			 include("includes/fonctions/fction_temoignages.php");
+
+			 include("includes/modifier_temoignage.php");
+
+			 break;
+
 			 case "applications" :
+			 admin_require('structure.applications');
 
 			 include("includes/fonctions/fction_applications.php"); 
 
@@ -341,6 +372,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "mapplications" :
+			 admin_require('structure.applications');
 
 			 include("includes/fonctions/fction_applications.php"); 
 
@@ -349,6 +381,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "napplications" :
+			 admin_require('structure.applications');
 
 			 include("includes/fonctions/fction_applications.php"); 
 
@@ -357,6 +390,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break; 
 
 			 case "icones" :
+			 admin_require('structure.icones');
 
 			 include("includes/fonctions/fction_bloc_accueil.php"); 
 
@@ -365,6 +399,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "micones" :
+			 admin_require('structure.icones');
 
 			 include("includes/fonctions/fction_bloc_accueil.php"); 
 
@@ -373,6 +408,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "nicones" :
+			 admin_require('structure.icones');
 
 			 include("includes/fonctions/fction_bloc_accueil.php"); 
 
@@ -381,6 +417,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break; 
 
 			 case "listeSection" :
+			 admin_require('structure.types_blocs');
 
 			 include("includes/fonctions/fction_bloc_accueil.php"); 
 
@@ -389,6 +426,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "mlisteSection" :
+			 admin_require('structure.types_blocs');
 
 			 include("includes/fonctions/fction_bloc_accueil.php"); 
 
@@ -397,6 +435,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "nlisteSection" :
+			 admin_require('structure.types_blocs');
 
 			 include("includes/fonctions/fction_bloc_accueil.php"); 
 
@@ -437,6 +476,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 			 
 			 case "fichesTechniques" :
+			 admin_require('structure.fiches');
 
 			 include("includes/fonctions/fction_produits.php");  
 
@@ -445,6 +485,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 			 
 			 case "facilitePaiement" :
+			 admin_require('ventes.paiement');
 
 			 include("includes/fonctions/fction_produits.php");  
 
@@ -531,16 +572,19 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "configurateur" : 
+			 admin_require('catalogue.configurateur');
 			 include("includes/fonctions/fction_produits.php"); 
 			 include("includes/configurateur.php");
 			 break;
 
 			 case "nconfigurateur" : 
+			 admin_require('catalogue.configurateur');
 			 include("includes/fonctions/fction_produits.php"); 
 			 include("includes/ajouter_configurateur.php");
 			 break;
 
 			 case "mconfigurateur" : 
+			 admin_require('catalogue.configurateur');
 			 include("includes/fonctions/fction_produits.php"); 
 			 include("includes/modifier_configurateur.php");
 			 break;
@@ -580,6 +624,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "caracteristiques" : 
+			 admin_require('structure.caracteristiques');
 
 			 include("includes/fonctions/fction_produits.php"); 
 
@@ -588,6 +633,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "valeurcaracteristiques" : 
+			 admin_require('structure.caracteristiques');
 
 			 include("includes/fonctions/fction_produits.php"); 
 
@@ -596,6 +642,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "ncaracteristiques" : 
+			 admin_require('structure.caracteristiques');
 
 			 include("includes/fonctions/fction_produits.php"); 
 
@@ -604,6 +651,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "mcaracteristiques" : 
+			 admin_require('structure.caracteristiques');
 
 			 include("includes/fonctions/fction_produits.php"); 
 
@@ -648,6 +696,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "points_forts" : 
+			 admin_require('structure.points_forts');
 
 			 include("includes/fonctions/fction_points_forts.php"); 
 
@@ -656,6 +705,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "npointfort" : 
+			 admin_require('structure.points_forts');
 
 			 include("includes/fonctions/fction_points_forts.php"); 
 
@@ -664,6 +714,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "mpointfort" : 
+			 admin_require('structure.points_forts');
 
 			 include("includes/fonctions/fction_points_forts.php"); 
 
@@ -673,6 +724,7 @@ if (file_exists("../generate_sitemap.php")) {
 
 
 			 case "etat_commandes" :
+			 admin_require('ventes.etats');
 			     
 			 include("includes/fonctions/fction_commandes.php");
 			 
@@ -689,6 +741,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "netatcommande" : 
+			 admin_require('ventes.etats');
 			     
 			 include("includes/fonctions/fction_commandes.php");
 			 
@@ -697,6 +750,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 			 
 			 case "metatcommande" : 
+			 admin_require('ventes.etats');
 			     
 			 include("includes/fonctions/fction_commandes.php");
 			 
@@ -826,12 +880,21 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;			 
 
 			 case "setting" : 
+			 admin_require('systeme.setting');
 
 			 include("includes/setting.php");
 
 			 break;
 
+			 case "modules" :
+			 admin_require('systeme.modules');
+
+			 include("includes/modules.php");
+
+			 break;
+
              case "social_network" : 
+			 admin_require('systeme.social');
 
 			 include("includes/fonctions/fction_social_network.php"); 
 
@@ -840,6 +903,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;  
 
              case "nsocial_network" : 
+			 admin_require('systeme.social');
 
 			 include("includes/fonctions/fction_social_network.php"); 
 
@@ -848,6 +912,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 
 			 case "msocial_network" : 
+			 admin_require('systeme.social');
 
 			 include("includes/fonctions/fction_social_network.php");  
 
@@ -856,6 +921,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break; 
 			 
 			 case "recherches" :
+			 admin_require('systeme.observabilite');
 
 			 include("includes/fonctions/fction_recherches.php");  
 
@@ -904,24 +970,28 @@ if (file_exists("../generate_sitemap.php")) {
 			 break; 
 
 			 case "admins" : 
+			 admin_require('systeme.admins');
 
 			 include("includes/admins.php");
 
 			 break;  
 
              case "nadmin" : 
+			 admin_require('systeme.admins');
 
 			 include("includes/ajouter_admin.php");
 
 			 break;
 
 			 case "madmin" : 
+			 admin_require('systeme.admins');
 
 			 include("includes/modifier_admin.php");
 
 			 break; 
 
              case "templatesemail" :
+			 admin_require('systeme.emails');
 
              include("includes/fonctions/fction_emails.php"); 
 
@@ -930,6 +1000,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;  
 
              case "mtemplatesemail" :
+			 admin_require('systeme.emails');
 
 			 include("includes/fonctions/fction_emails.php"); 
 
@@ -938,6 +1009,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;	
 
 			 case "moyens_paiement" : 
+			 admin_require('ventes.paiement');
 			 
 			 include("includes/fonctions/fction_moyens_paiement.php");
 			 
@@ -946,6 +1018,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 			 
 			 case "nmoyenpaiement" :
+			 admin_require('ventes.paiement');
 			 
 			 include("includes/fonctions/fction_moyens_paiement.php");
 			 
@@ -954,6 +1027,7 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;
 			 
 			 case "mmoyenpaiement" : 
+			 admin_require('ventes.paiement');
 			 
 			 include("includes/fonctions/fction_moyens_paiement.php");
 			 
@@ -986,12 +1060,14 @@ if (file_exists("../generate_sitemap.php")) {
 			 break;	
 			 
 			 case "optimisationSeo" : 
+			 admin_require('systeme.seo');
 			 
 			 include("includes/optimisation_seo.php");
 			 
 			 break;
 
 			 case "theme" :
+			 admin_require('systeme.theme');
 			 include("includes/fonctions/fction_theme.php");
 			 include("includes/theme.php");
 			 break;

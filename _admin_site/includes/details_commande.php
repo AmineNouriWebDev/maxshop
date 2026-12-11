@@ -237,8 +237,27 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajt' )
 	$date       			= date('Y-m-d H:i:s');
 	 if(isset($_POST['notify'])) { $notify  ='1'; } else { $notify  ='0'; }
      
+	$req_old = executeRequete("SELECT etat FROM commandes WHERE id='".$id_commande."'");
+	$data_old = mysqli_fetch_array($req_old);
+	$old_etat = $data_old['etat'];
+	
 	$req     = "UPDATE `commandes` set `etat`='".$etat."' WHERE `id`='".$id_commande."'" ;
 	$res     = executeRequete($req);	
+
+	// Gestion du stock lors de l'annulation d'une commande
+	if ($etat == 4 && $old_etat != 4) {
+		$req_lignes = executeRequete("SELECT id_produit, quantite FROM ligne_commande WHERE idcommande='".$id_commande."'");
+		while($ligne = mysqli_fetch_array($req_lignes)) {
+			executeRequete("UPDATE produits SET quantite = quantite + ".$ligne['quantite']." WHERE id='".$ligne['id_produit']."'");
+		}
+	}
+	// Si on annule l'annulation (ex: on remet "En cours"), on redéduit le stock
+	else if ($old_etat == 4 && $etat != 4) {
+		$req_lignes = executeRequete("SELECT id_produit, quantite FROM ligne_commande WHERE idcommande='".$id_commande."'");
+		while($ligne = mysqli_fetch_array($req_lignes)) {
+			executeRequete("UPDATE produits SET quantite = quantite - ".$ligne['quantite']." WHERE id='".$ligne['id_produit']."'");
+		}
+	}
 
     $req2 = "INSERT INTO `historique_etat_commande`(`idcommande`, `idetat`,`date`, `commentaire`,`notif_client`) VALUES ('". $id_commande ."','". $etat ."','". $date ."','". $commentaire ."','".$notify."')";
     $res2 = executeRequete($req2);

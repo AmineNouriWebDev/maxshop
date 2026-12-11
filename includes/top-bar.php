@@ -18,7 +18,10 @@ if($req_topbar && $row_topbar = mysqli_fetch_assoc($req_topbar)):
                         ?>
                     </span>
 					<div class="text-right mx-xs-auto mx-sm-auto mr-md-0">
-					    <div class="fav-icon"><a href="tel:<?php echo $gsm; ?>" class="phone mobile-call-btn"><i class="fa fa-phone-square"></i><span class="d-none d-md-inline"><?php echo $gsm; ?></span></a></div>
+					    <?php $topbar_phone = site_call_phone(); ?>
+					    <?php if ($topbar_phone !== ''): ?>
+					    <div class="fav-icon"><a href="<?php echo htmlspecialchars(site_phone_href($topbar_phone)); ?>" class="phone mobile-call-btn"><i class="fa fa-phone-square"></i><span class="d-none d-md-inline"><?php echo htmlspecialchars($topbar_phone); ?></span></a></div>
+					    <?php endif; ?>
 					</div>
 			</div>
 	</div>

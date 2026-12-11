@@ -221,40 +221,49 @@
     <div>
       <h3 class="ft-heading">Service clients</h3>
       <div class="ft-contact">
-        <?php 
-          $footer_phone = !empty($gsm) ? $gsm : $tel;
-          if (!empty($footer_phone)): 
+        <?php
+          // Coordonnées centralisées : voir includes/site-info.php
+          $footer_phone   = site_phone();
+          $footer_whatsapp = site_whatsapp();
+          $footer_email   = site_email();
+          $footer_address = site_full_address();
+          $footer_map     = site_map_link();
         ?>
-          <a href="tel:<?php echo $footer_phone; ?>" class="ft-contact-item">
+        <?php if ($footer_phone !== ''): ?>
+          <a href="<?php echo htmlspecialchars(site_phone_href($footer_phone)); ?>" class="ft-contact-item">
             <span class="ft-contact-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.76 16z"/></svg>
             </span>
             <?php echo htmlspecialchars($footer_phone); ?>
           </a>
         <?php endif; ?>
-        <?php if (!empty($whatsapp)): ?>
-          <a href="https://wa.me/<?php echo str_replace(' ', '', $whatsapp); ?>" class="ft-contact-item" target="_blank">
+        <?php if ($footer_whatsapp !== ''): ?>
+          <a href="<?php echo htmlspecialchars(site_whatsapp_link('Bonjour, je vous contacte depuis votre site.')); ?>" class="ft-contact-item" target="_blank" rel="noopener">
             <span class="ft-contact-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-10.6 8.38 8.38 0 0 1 3.8.9L21 4.5z"/></svg>
             </span>
-            <?php echo htmlspecialchars($whatsapp); ?>
+            <?php echo htmlspecialchars($footer_whatsapp); ?>
           </a>
         <?php endif; ?>
-        <?php if (!empty($email_contact)): ?>
-          <a href="mailto:<?php echo $email_contact; ?>" class="ft-contact-item">
+        <?php if ($footer_email !== ''): ?>
+          <a href="mailto:<?php echo htmlspecialchars($footer_email); ?>" class="ft-contact-item">
             <span class="ft-contact-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
             </span>
-            <?php echo htmlspecialchars($email_contact); ?>
+            <?php echo htmlspecialchars($footer_email); ?>
           </a>
         <?php endif; ?>
-        <?php if (!empty($adresse)): ?>
-          <span class="ft-contact-item">
+        <?php if ($footer_address !== ''): ?>
+          <?php if ($footer_map !== ''): ?>
+            <a href="<?php echo htmlspecialchars($footer_map); ?>" class="ft-contact-item" target="_blank" rel="noopener" title="Voir l'itinéraire">
+          <?php else: ?>
+            <span class="ft-contact-item">
+          <?php endif; ?>
             <span class="ft-contact-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             </span>
-            <?php echo htmlspecialchars($adresse); ?>
-          </span>
+            <?php echo htmlspecialchars($footer_address); ?>
+          <?php echo $footer_map !== '' ? '</a>' : '</span>'; ?>
         <?php endif; ?>
       </div>
     </div>
@@ -292,6 +301,16 @@
   </div>
 
 </footer>
+
+<?php
+// Données structurées locales (SEO) : une seule source, les mêmes coordonnées.
+$site_jsonld = site_jsonld_local_business();
+if (!empty($site_jsonld)):
+?>
+<script type="application/ld+json"><?php
+  echo json_encode($site_jsonld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+?></script>
+<?php endif; ?>
 
 <?php include('includes/popup_display.php'); ?>
 

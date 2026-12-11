@@ -1,0 +1,299 @@
+# Feuille de route — MaxShop / Offipro
+
+**Document vivant.** Il décrit ce qui est fait, ce qui est en cours et ce qui reste.
+Chaque tâche terminée est cochée ici **et** ajoutée au journal en bas de page.
+
+- Dernière mise à jour : **2026-12-11**
+- Version applicative : `2.0.0`
+- Référence audit : [`AUDIT-TECHNIQUE.md`](./AUDIT-TECHNIQUE.md)
+- Référence architecture : [`ARCHITECTURE-CIBLE.md`](./ARCHITECTURE-CIBLE.md)
+- Backlog accueil & config : [`BACKLOG-PAGE-ACCUEIL.md`](./BACKLOG-PAGE-ACCUEIL.md)
+
+---
+
+## Légende
+
+| Statut | Signification |
+|---|---|
+| `TODO` | À faire |
+| `WIP` | En cours |
+| `DONE` | Terminé et vérifié |
+| `BLOQUÉ` | En attente d'une décision ou d'un accès |
+| `REPORTÉ` | Volontairement repoussé |
+
+Priorités : **P0** critique, **P1** élevé, **P2** moyen, **P3** confort.
+
+> Convention : `P<phase>-<numéro>` (ex. `P0-03`). Utiliser cet identifiant dans les
+> commits et les demandes aux modèles IA.
+
+---
+
+## Vue d'ensemble
+
+| Phase | Thème | Objectif | Durée indicative | Statut |
+|---|---|---|---:|---|
+| 0 | Sécuriser & stabiliser | Fermer les failles critiques | 1-2 semaines | `WIP` |
+| 1 | Fondations techniques | Config, BDD, sessions, erreurs | 2-3 semaines | `TODO` |
+| 2 | Rôles & permissions | super admin / admin / client | 1-2 semaines | `TODO` |
+| 3 | White-label & installateur | Nouveau client en < 1 jour | 2-3 semaines | `TODO` |
+| 4 | Design system & front | Cohérence, composants, perf | 3-4 semaines | `TODO` |
+| 5 | Studio visuel super admin | Thèmes, layouts, blocs, preview | 3-4 semaines | `TODO` |
+| 6 | Performance, SEO, observabilité | Vitesse, mesure, fiabilité | 2 semaines | `TODO` |
+| 7 | Évolution SaaS (option) | Multi-tenant, API, front headless | À décider | `REPORTÉ` |
+
+**Chemin critique :** Phase 0 → 1 → 2 → 3. Les phases 4 et 5 peuvent démarrer en
+parallèle une fois la phase 2 terminée. Ne pas commencer la 7 avant d'avoir des
+clients récurrents et un besoin réel.
+
+---
+
+## Phase 0 — Sécuriser & stabiliser (P0)
+
+> Objectif : éliminer les risques immédiats sans changer l'expérience utilisateur.
+
+| ID | Tâche | Priorité | Effort | Statut | Critère d'acceptation |
+|---|---|---|---:|---|---|
+| P0-01 | Retirer/protéger les fichiers de debug et test du webroot | P0 | 0,5 j | `TODO` | `test*.php`, `db_check.php`, `debug_*.txt`, `output.html`, `user_test.html` inaccessibles (403/404) |
+| P0-02 | Désactiver l'affichage des erreurs en prod | P0 | 0,5 j | `TODO` | `display_errors=0`, logs dans `storage/logs`, aucune stack trace publique |
+| P0-03 | Remplacer MD5 par `password_hash` (admin + clients) | P0 | 1-2 j | `TODO` | Nouveaux mots de passe hashés, migration au login, tests manuels OK |
+| P0-04 | Supprimer le stockage en clair des mots de passe | P0 | 1 j | `TODO` | Colonnes `clients.password` et `editor.mdp` vidées puis supprimées après migration |
+| P0-05 | Ajouter CSRF sur les formulaires admin critiques | P0 | 1-2 j | `TODO` | Token vérifié sur login, settings, produits, commandes ; message d'erreur clair |
+| P0-06 | Durcir les sessions | P0 | 1 j | `TODO` | Cookie HttpOnly/SameSite/Secure, `session_regenerate_id` après login, expiration |
+| P0-07 | Supprimer les `die(mysqli_error())` | P0 | 1 j | `TODO` | Erreurs loguées, réponse générique, aucun schéma SQL exposé |
+| P0-08 | Déplacer la génération du sitemap hors de l'admin | P1 | 0,5 j | `TODO` | Plus d'appel dans `_admin_site/index.php`, tâche cron/CLI documentée |
+| P0-09 | Corriger `theme.php?v=time()` | P1 | 0,5 j | `TODO` | Version basée sur `site_theme.updated_at`, cache navigateur actif |
+| P0-10 | Protéger les uploads et CKFinder | P1 | 1-2 j | `TODO` | Types autorisés, taille limitée, exécution PHP bloquée dans `media/` |
+| P0-11 | Rate limiting login + contact | P1 | 1 j | `TODO` | 5 tentatives/15 min, message générique, log des échecs |
+| P0-12 | Purger `pages_introuvables` et `editor_state` | P2 | 0,5 j | `TODO` | Purge planifiée, volume maîtrisé, index présents |
+| P0-13 | Ajouter les en-têtes de sécurité | P1 | 0,5 j | `TODO` | CSP raisonnable, HSTS, X-Frame-Options, Referrer-Policy |
+| P0-14 | Retirer les marques codées en dur | P1 | 1-2 j | `TODO` | Plus de `offipro`/`technoplus`/`maxsolving` dans les vues publiques |
+| P0-15 | Réduire le catalogue et nettoyer les médias orphelins (mode démo) | P1 | 0,5 j | `DONE` | 3 produits/catégorie conservés (+ commandés/similaires), orphelins archivés puis supprimés |
+
+**Definition of Done phase 0 :** un scan manuel des pages publiques et admin ne
+révèle ni erreur PHP, ni secret, ni fichier de debug ; un pentest léger de base
+(CSRF, XSS, SQLi évidente) est négatif.
+
+---
+
+## Phase 1 — Fondations techniques (P1)
+
+> Objectif : un socle propre pour que les prochaines fonctionnalités soient simples.
+
+| ID | Tâche | Priorité | Effort | Statut | Critère d'acceptation |
+|---|---|---|---:|---|---|
+| P1-01 | Créer `.env.example` + chargement `.env` | P0 | 0,5 j | `TODO` | Aucun secret dans le code, `APP_URL`/`DB_*` documentés |
+| P1-02 | Créer `src/` + autoload simple (sans Composer obligatoire) | P1 | 1 j | `TODO` | `src/Core/Config.php` chargé, aucune régression |
+| P1-03 | Service `Database` PDO + helpers préparés | P0 | 2-3 j | `TODO` | Connexion PDO, `selectOne/selectAll/execute`, tests de fumée |
+| P1-04 | Service `SiteConfig` typé et validé | P1 | 2 j | `TODO` | Lecture/écriture groupée, validation, cache invalidé |
+| P1-05 | Migrations versionnées (`database/migrations`) | P1 | 2 j | `TODO` | Table `schema_migrations`, scripts idempotents |
+| P1-06 | Supprimer les `ALTER TABLE` runtime | P1 | 0,5 j | `TODO` | `setting.php` n'altère plus le schéma |
+| P1-07 | Passer les tables clés en InnoDB + index | P1 | 1-2 j | `TODO` | `clients`, `site_configuration`, `produits`, `categories_blog` migrés |
+| P1-08 | Service de log applicatif | P1 | 1 j | `TODO` | Logs par niveau dans `storage/logs`, rotation simple |
+| P1-09 | Helper CSRF/session centralisé | P1 | 0,5 j | `TODO` | Une seule API utilisée partout |
+| P1-10 | Script `scripts/context.sh` pour les modèles IA | P2 | 0,5 j | `DONE` | Génère arbre + schéma + fichiers ciblés |
+| P1-11 | Dédoublonner la configuration générale (téléphone, e-mail, adresse) | P1 | 1 j | `DONE` | `includes/site-info.php` (source unique), champs Paramètres regroupés, aperçu, migration `000003` |
+
+**Definition of Done phase 1 :** nouvelle page de test qui utilise `Database`,
+`SiteConfig`, `Csrf` et `Logger` sans inclure l'ancien `connec.php`.
+
+---
+
+## Phase 2 — Rôles & permissions (P2)
+
+> Objectif : trois profils réels, avec des garde-fous. Base du super admin.
+
+| ID | Tâche | Priorité | Effort | Statut | Critère d'acceptation |
+|---|---|---|---:|---|---|
+| P2-01 | Modèle RBAC (`roles`, `permissions`, `role_permissions`) | P0 | 1-2 j | `TODO` | Seed des 4 rôles et des permissions de départ |
+| P2-02 | Migration des comptes `editor` vers `admin_users` | P0 | 2 j | `TODO` | Login inchangé pour l'utilisateur, `role_id` renseigné |
+| P2-03 | Middleware `requirePermission()` | P0 | 1 j | `TODO` | Routes admin protégées, test avec un rôle limité |
+| P2-04 | Filtrer le menu admin selon les permissions | P1 | 1 j | `TODO` | Un admin ne voit pas thèmes/rôles/secrets |
+| P2-05 | Espace super admin (layout dédié) | P1 | 2 j | `TODO` | Accès réservé, menu distinct, badge visuel |
+| P2-06 | Journal d'audit (`activity_log`) | P1 | 1-2 j | `TODO` | Login, settings, suppression, thème, rôles journalisés |
+| P2-07 | Gestion des admins (CRUD + rôles) | P1 | 2 j | `TODO` | Créer/désactiver un admin, changer son rôle |
+| P2-08 | 2FA TOTP super admin (option) | P2 | 2 j | `TODO` | Activation, codes de secours, désactivation |
+| P2-09 | Séparer les secrets (super admin uniquement) | P0 | 1 j | `TODO` | Clés API masquées pour les admins |
+
+**Definition of Done phase 2 :** un admin standard ne peut ni changer le thème,
+ni voir les clés API, ni gérer les rôles ; toutes ses actions sensibles sont loguées.
+
+---
+
+## Phase 3 — White-label & installateur (P3)
+
+> Objectif : ouvrir un nouveau client en moins d'une journée, sans duplication manuelle.
+
+| ID | Tâche | Priorité | Effort | Statut | Critère d'acceptation |
+|---|---|---|---:|---|---|
+| P3-01 | `database/schema.sql` complet et à jour | P0 | 1-2 j | `TODO` | Import sur base vide sans erreur |
+| P3-02 | `database/seed.sql` (données minimales + démo) | P0 | 1-2 j | `TODO` | Site vierge fonctionnel / site démo cohérent |
+| P3-03 | Assistant `install/` multi-étapes | P0 | 3-4 j | `TODO` | Prérequis, DB, schéma, super admin, profil, verrouillage |
+| P3-04 | Fichier de verrouillage `install.lock` | P0 | 0,5 j | `TODO` | Installateur inaccessible après installation |
+| P3-05 | Profil de site JSON (export/import) | P1 | 2-3 j | `TODO` | Branding + thème + menus + blocs exportés sans secrets |
+| P3-06 | Presets métier (e-commerce, catalogue, services) | P1 | 2 j | `WIP` | Fichier `config/presets.php` créé (7 presets) ; reste menus/pages/blocs |
+| P3-07 | Onboarding admin (checklist) | P2 | 1 j | `TODO` | Logo, contact, paiement, SEO, premier produit |
+| P3-08 | Sauvegarde/restauration documentée | P1 | 1 j | `TODO` | Script `backup.sh` + test de restauration |
+| P3-09 | Procédure `INSTALLATION-CLIENT.md` | P1 | 0,5 j | `TODO` | Checklist complète et testée |
+| P3-10 | Retirer les domaines codés en dur | P0 | 1 j | `TODO` | Tout passe par `APP_URL`/config |
+| P3-11 | Modules optionnels par site (`site_modules`) + écran admin | P0 | 1-2 j | `DONE` | Configurateurs/diagnostic désactivés par défaut, 404 propre, gestion depuis l'admin |
+| P3-12 | Presets métier par type de commerce (`config/presets.php`) | P1 | 0,5 j | `WIP` | 7 presets prêts ; reste à les brancher dans l'installateur |
+| P3-13 | Super admin choisit les modules à l'installation | P0 | 1 j | `TODO` | L'installateur applique les modules du preset choisi |
+
+**Definition of Done phase 3 :** depuis un dépôt vierge et une base vide, une
+personne suit la doc et obtient un site fonctionnel avec super admin en < 1 jour.
+
+---
+
+## Phase 4 — Design system & front (P4)
+
+> Objectif : cohérence visuelle, composants réutilisables, performance.
+
+| ID | Tâche | Priorité | Effort | Statut | Critère d'acceptation |
+|---|---|---|---:|---|---|
+| P4-01 | Inventaire des pages et de leur stack (Bootstrap/Tailwind) | P1 | 0,5 j | `TODO` | Tableau page → stack → priorité de migration |
+| P4-02 | Composants PHP : `button`, `card`, `alert`, `nav`, `form` | P1 | 2 j | `TODO` | Utilisés sur 2 pages pilotes |
+| P4-03 | Layout front unique (header/footer) | P1 | 2 j | `TODO` | Pages pilotes sans duplication |
+| P4-04 | Migrer accueil + produit + catégorie | P1 | 3-4 j | `TODO` | Rendu identique ou meilleur, tests visuels |
+| P4-05 | Migrer panier + checkout | P1 | 3-4 j | `TODO` | Parcours d'achat validé de bout en bout |
+| P4-06 | Supprimer Bootstrap 4 des pages migrées | P2 | 2 j | `TODO` | Plus de dépendance Bootstrap sur ces pages |
+| P4-07 | Îlots interactifs légers (Alpine/HTMX) | P2 | 2-3 j | `TODO` | Recherche live, panier, comparateur sans jQuery lourd |
+| P4-08 | Pipeline images (WebP/AVIF + tailles) | P1 | 2-3 j | `TODO` | Images servies optimisées, lazy loading systématique |
+| P4-09 | Accessibilité (contrastes, focus, labels) | P2 | 2 j | `TODO` | Audit automatisé + corrections critiques |
+| P4-10 | Audit Core Web Vitals | P2 | 1 j | `TODO` | LCP/CLS/INP documentés et améliorés |
+| P4-11 | Backlog page d'accueil : documenter blocs, footer, config | P2 | 0,5 j | `DONE` | `docs/BACKLOG-PAGE-ACCUEIL.md` créé et lié à la roadmap |
+| P4-12 | Retirer « Contactez-nous » du navbar (déjà présent dans le footer) | P2 | 0,5 j | `DONE` | Navbar desktop + drawer sans lien contact, footer conservé |
+| P4-13 | Adresse physique dans le footer + Google Maps sur la page contact | P1 | 1 j | `DONE` | Footer/contact branchés sur `site-info.php`, carte responsive, itinéraire, adresse factice masquée |
+| P4-14 | Bloc « Témoignages clients » (admin CRUD + front) | P1 | 2 j | `DONE` | Table `temoignages`, consentement, bloc type 11, CRUD admin, module |
+| P4-15 | Bloc « Messages WhatsApp de satisfaction » | P2 | 1-2 j | `DONE` | Type 12, capture + lightbox, seed inactif, module `temoignages` |
+
+**Definition of Done phase 4 :** le parcours accueil → catégorie → produit → panier
+→ checkout est cohérent, responsive, accessible et sans Bootstrap sur les pages migrées.
+
+---
+
+## Phase 5 — Studio visuel super admin (P5)
+
+> Objectif : vous permettre de modifier l'apparence et la structure sans coder.
+
+| ID | Tâche | Priorité | Effort | Statut | Critère d'acceptation |
+|---|---|---|---:|---|---|
+| P5-01 | Fusionner `site_theme` + `configuration_du_style` | P1 | 1-2 j | `TODO` | Un seul modèle de thème documenté |
+| P5-02 | Éditeur de thème avec aperçu live | P1 | 3 j | `TODO` | Couleurs/typo/radius appliqués en preview |
+| P5-03 | Brouillon / publication + historique | P1 | 2-3 j | `TODO` | Publier, revenir à une version antérieure |
+| P5-04 | Gestion des layouts (header/footer/grille) | P2 | 3 j | `TODO` | Choix de variantes sans code |
+| P5-05 | Bibliothèque de blocs réutilisables | P2 | 3-4 j | `TODO` | Ajouter/ordonner/masquer des blocs |
+| P5-06 | Gestion de menus avancée | P2 | 2 j | `TODO` | Multi-emplacements, méga-menu, visibilité |
+| P5-07 | Feature flags par site | P2 | 1-2 j | `TODO` | Activer/désactiver un module sans déploiement |
+| P5-08 | Import/export de profil visuel | P2 | 1-2 j | `TODO` | JSON validé, réutilisable entre clients |
+| P5-09 | Mode maintenance & page personnalisée | P2 | 1 j | `TODO` | Activation depuis le studio |
+| P5-10 | Options avancées des blocs d'accueil (variante, fond, espacement, tri, visibilité mobile, aperçu) | P1 | 2 j | `DONE` (v1) | Colonne JSON `options`, helpers `bloc_option*()`, champs admin, CSS `hp-opt-*`, appliqué aux types 99/9/8/1/4/6/10/11/12 |
+| P5-11 | Duplication / réorganisation des blocs avec aperçu | P2 | 1-2 j | `TODO` | Dupliquer un bloc, glisser-déposer, prévisualiser |
+| P5-12 | Nouveaux blocs d'accueil « tendance » (FAQ, onglets produits, bento, chiffres clés, marques, compte à rebours) | P1 | 2-3 j | `DONE` (v1) | Types 13–18 en base, options JSON dédiées, champs admin conditionnels, rendu front + CSS/JS testé |
+
+**Definition of Done phase 5 :** vous créez un nouveau look complet (couleurs,
+typo, header, sections d'accueil) et le publiez sans toucher au code.
+
+---
+
+## Phase 6 — Performance, SEO, observabilité (P6)
+
+| ID | Tâche | Priorité | Effort | Statut | Critère d'acceptation |
+|---|---|---|---:|---|---|
+| P6-01 | Sortir `media/` de Git + stockage externe/CDN | P1 | 2-3 j | `TODO` | Dépôt < 100 Mo, médias servis par CDN |
+| P6-02 | Cache navigateur versionné + compression | P1 | 1 j | `TODO` | Assets `?v=hash`, gzip/brotli |
+| P6-03 | OPcache + cache config | P1 | 0,5 j | `TODO` | Activé en prod, mesuré |
+| P6-04 | Sitemap/robots automatisés | P1 | 0,5 j | `TODO` | Cron quotidien, pas d'impact admin |
+| P6-05 | Canonical, OpenGraph, Twitter cards | P2 | 1-2 j | `TODO` | Toutes les pages publiques |
+| P6-06 | Surveillance uptime + erreurs | P1 | 1 j | `TODO` | Alerte e-mail/Telegram |
+| P6-07 | Sauvegardes automatiques testées | P1 | 1 j | `TODO` | Restauration vérifiée mensuellement |
+| P6-08 | Tableau de bord KPI admin | P2 | 2 j | `TODO` | CA, commandes, stock, conversion |
+| P6-09 | Consentement cookies / RGPD | P1 | 1 j | `TODO` | Analytics conditionné au consentement |
+
+---
+
+## Phase 7 — Évolution SaaS (option, P7) — `REPORTÉ`
+
+> À ne lancer que si le modèle commercial le justifie.
+
+| ID | Tâche | Statut |
+|---|---|---|
+| P7-01 | API JSON `/api/v1` (produits, catégories, panier, commandes) | `REPORTÉ` |
+| P7-02 | Front headless React/Next (option) | `REPORTÉ` |
+| P7-03 | Multi-tenant (`tenant_id`, résolution par domaine) | `REPORTÉ` |
+| P7-04 | Facturation/abonnements SaaS | `REPORTÉ` |
+| P7-05 | Marketplace de thèmes/profils | `REPORTÉ` |
+
+---
+
+## Quick wins (à faire cette semaine)
+
+- [ ] Supprimer/protéger les fichiers de test et debug (`P0-01`)
+- [ ] `display_errors=0` + logs (`P0-02`)
+- [ ] Remplacer MD5 par `password_hash` (`P0-03`, `P0-04`)
+- [ ] CSRF sur login/settings/produits (`P0-05`)
+- [ ] Cookies de session durcis (`P0-06`)
+- [ ] Sitemap hors admin (`P0-08`)
+- [ ] `theme.php` cache versionné (`P0-09`)
+- [ ] Purger `pages_introuvables` (`P0-12`)
+- [ ] `.env.example` + doc d'installation (`P1-01`, `P3-09`)
+- [x] Dédoublonner téléphone / e-mail / adresse (`P1-11`)
+- [x] Vraie adresse dans le footer + carte Google Maps sur contact (`P4-13`)
+- [x] Bloc témoignages clients (`P4-14`)
+
+---
+
+## Journal des réalisations
+
+> Ajouter une ligne à chaque tâche terminée. Format : date, ID, description,
+> fichiers touchés, commit, vérification.
+
+| Date | ID | Réalisation | Fichiers | Commit | Vérifié par |
+|---|---|---|---|---|---|
+| 2026-12-11 | — | Audit technique complet et feuille de route créés | `docs/*` | — | Revue manuelle |
+| 2026-12-11 | P1-10 | Script de contexte pour IA (détection PHP via Docker) | `scripts/context.sh` | — | Exécution réelle |
+| 2026-12-11 | P0-15 | Outil d'audit médias (référencés/orphelins, archive tar + manifeste) | `scripts/media-audit.php`, `scripts/lib/media-refs.php` | — | 3 passages, 0 orphelin restant |
+| 2026-12-11 | P0-15 | Slim catalogue : 790 → 240 produits (3/catégorie), 550 retirés, archive SQL + images | `scripts/catalog-slim.php` | — | Pages `/`, `/boutique/`, produit en 200 |
+| 2026-12-11 | P0-15 | Nettoyage médias : 648 fichiers orphelins archivés (252,6 Mo), médias 794 → 411 Mo | `storage/media-archive/*` | — | Audit final : 0 orphelin |
+| 2026-12-11 | P3-11 | Modules optionnels par site (`site_modules`, `module_actif`/`module_exiger`), écran admin, 404 propre | `includes/modules.php`, `_admin_site/includes/modules.php`, `_admin_site/includes/left.php`, `database/migrations/*`, `configurateur-camera.php`, `applications.php`, `includes/header-tw.php`, `generate_sitemap.php` | — | 200/404 selon état, 12 modules rendus |
+| 2026-12-11 | P3-12 | 7 presets métier (high-tech, mode, maison, beauté, alimentation, services, générique) | `config/presets.php`, `docs/MODULES-ET-PRESETS.md` | — | `php -l` OK |
+| 2026-12-11 | P4-11 | Backlog détaillé page d'accueil, blocs, footer et config générale | `docs/BACKLOG-PAGE-ACCUEIL.md`, `docs/README.md`, `docs/ROADMAP.md` | — | Revue manuelle |
+| 2026-12-11 | P4-12 | Lien « Contactez-nous » retiré du navbar (déjà présent dans le footer) | Données `site_menu` id 7 (`affichage_menu=0`, `affichage_footer=1`) | — | Accueil : 0 lien navbar, footer OK, page 200 |
+| 2026-12-11 | P1-11 | Source unique des coordonnées (`site_phone`, `site_email`, `site_address`, `site_whatsapp`, `site_map_*`), JSON-LD local, champs Paramètres regroupés + aperçu | `includes/site-info.php`, `include.php`, `_admin_site/includes/include.php`, `includes/footer-tw.php`, `includes/contact.php`, `includes/header-tw.php`, `includes/top-bar.php`, `includes/categ-contact-accueil.php`, `_admin_site/includes/setting.php`, migrations `000003` | — | `php -l` OK, `/` et `/contact/` 200, aucune erreur |
+| 2026-12-11 | P4-13 | Footer + page contact reliés à la carte Google Maps, lien itinéraire, adresse factice masquée | `includes/site-info.php`, `includes/footer-tw.php`, `includes/contact.php` | — | Carte + itinéraire présents, JSON-LD `Store` valide |
+| 2026-12-11 | P5-10 | Options d'affichage des blocs en JSON : fond, image, espacement, titre, colonnes, limite, disposition, visibilité | Migration `000002`, `fction_bloc_accueil.php`, `bloc_options_fields.php`, `ajouter_bloc_accueil.php`, `modifier_bloc_accueil.php`, `contenu-home-tw.php` | — | Enregistrement JSON testé, rendu inchangé par défaut |
+| 2026-12-11 | P4-14 | Module témoignages clients : table, CRUD admin, bloc type 11, module activable | Migration `000004`, `fction_temoignages.php`, `temoignages.php`, `ajouter_temoignage.php`, `modifier_temoignage.php`, `contenu-home-tw.php`, `includes/modules.php`, `left.php`, `index.php` | — | Admin 200, rendu temporaire testé, seed inactif |
+| 2026-12-11 | P4-15 | Avis WhatsApp : type 12, capture + lightbox, seed de démo inactif, migration module `000005` | Migration `000004`/`000005`, `contenu-home-tw.php`, admin témoignages | — | Rendu temporaire testé puis remis inactif |
+| 2026-12-11 | P4-13 | Footer legacy (`includes/footer.php`) branché sur `site_phone()`/`site_email()` | `includes/footer.php` | — | `php -l` OK |
+| 2026-12-11 | P5-10 | Options pilotes appliquées aux blocs 45 (`bg=soft`, `padding=lg`) et 46 (`bg=alt`) ; classes `hp-opt-*` vérifiées sur le front | `bloc_accueil.options` (données) | — | Rendu temporaire : `hp-opt-bg-soft`, `hp-opt-bg-alt`, `hp-opt-pad-lg` présents, 0 erreur |
+| 2026-12-11 | P5-12 | Nouveaux blocs d'accueil : 13 FAQ accordéon, 14 Produits en onglets, 15 Bento, 16 Chiffres clés animés, 17 Marques, 18 Compte à rebours. Options JSON dédiées, champs admin conditionnels, carte produit réutilisable | Migration `000006`, `fction_bloc_accueil.php`, `bloc_options_fields.php`, `contenu-home-tw.php`, `includes/home-product-card.php`, `docs/BACKLOG-PAGE-ACCUEIL.md` | — | `php -l` OK, blocs 47–52 rendus en 200, 0 erreur, puis remis inactifs ; JSON-LD `FAQPage` présent |
+| 2026-12-11 | P2-04 | Matrice de visibilité des menus super admin / admin, inventaire des routes et réorganisation cible | `docs/SUPER-ADMIN-MENUS.md`, `docs/README.md` | — | Revue manuelle, décisions à valider |
+
+*(Ajouter les lignes au fur et à mesure.)*
+
+---
+
+## Backlog d'idées (non planifiées)
+
+- Chatbot support entraîné sur la FAQ.
+- Recommandations produits (IA locale ou API gratuite).
+- Génération automatique de fiches produit à partir d'une photo.
+- Multi-devises / multi-langues.
+- Programme de fidélité.
+- Abonnements récurrents.
+- Application mobile (PWA renforcée).
+- Place de marché multi-vendeurs.
+- Connecteur WhatsApp Business API.
+- Tableau de bord logistique.
+
+> Toute idée doit d'abord être qualifiée (valeur, effort, risque) avant d'entrer
+> dans une phase.
+
+---
+
+## Rituel de mise à jour
+
+1. Choisir **une** tâche du chemin critique.
+2. Écrire le contexte dans `AI-WORKFLOW.md` (fichiers, schéma, critère).
+3. Implémenter, tester, commiter (`feat:`, `fix:`, `chore:` + ID).
+4. Cocher la tâche, remplir le journal.
+5. Mettre à jour la date en haut du document.

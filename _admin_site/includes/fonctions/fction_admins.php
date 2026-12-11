@@ -1,6 +1,19 @@
 <?php
 function supprimerAdmin($id){
-$requete = 'SELECT * FROM `editor`';
+	$id = intval($id);
+	if (!admin_is_super()) {
+		phpToastRedirect("Seul un super administrateur peut supprimer un compte.", 'index.php?r=admins', 'error');
+		return false;
+	}
+	if (admin_is_super($id)) {
+		$res_super = executeRequete("SELECT COUNT(*) AS n FROM `editor` WHERE `editor_group` = 'super_admin'");
+		$row_super = $res_super ? mysqli_fetch_assoc($res_super) : null;
+		if (!$row_super || intval($row_super['n']) <= 1) {
+			phpToastRedirect("Impossible de supprimer le dernier super administrateur.", 'index.php?r=admins', 'error');
+			return false;
+		}
+	}
+	$requete = 'SELECT * FROM `editor`';
 	$res = executeRequete($requete);
 	$nb = mysqli_num_rows($res);
 	if($nb==1){
