@@ -74,7 +74,7 @@
             									if (etatStockProduits($id_p) == '1'){   ?>
                                                     <p class="avaibility m-0" style="color:#20d34a;font-size:14px;text-transform:uppercase"><i class="fa fa-circle"></i> En Stock</p>
         								        <?php }else{ ?>
-                                                    <p class="avaibility m-0" style="color:#6b6b6b;font-size:14px;text-transform:uppercase"><i class="fa fa-circle rupture"></i> En Rupture</p>
+                                                    <p class="avaibility m-0" style="color:#6b6b6b;font-size:14px;text-transform:uppercase"><i class="fa fa-circle rupture"></i> Épuisé</p>
         								        <?php } 
         										if(prixPromoProduits($id_p) != '0.000') {  ?>
             									<p class="product-price "> <?php echo prixPromoProduits($id_p); ?> DT  <span style="text-decoration:line-through;color:#aaa;font-size: 22px;"> <?php echo prixVenteProduits($id_p); ?> DT</span> </p>
@@ -89,7 +89,7 @@
         										<?php if (etatStockProduits($id_p) == '1'){  ?>
                                                  <button data-toggle="tooltip" data-placement="top"  onclick="addToCart(<?php echo afficheChamp($id_p); ?>, '1')" id="AddCart" class="btn btn-primary-outline" title="Ajouter au panier"><img src="dist/img/cart.png" alt="" class="img-fluid" width="15px"> Ajouter au panier</button>
         								        <?php }else{ ?>
-                                                    <button data-toggle="tooltip" data-placement="top"  onclick="addToCart(<?php echo afficheChamp($id_p); ?>, '1')" id="AddCart" style="background: unset;opacity: 0.5;" class="btn btn-primary-outline" disabled title="En rupture"><img src="dist/img/cart.png" alt="" class="img-fluid" width="15px"> Ajouter au panier</button>
+                                                    <button data-toggle="tooltip" data-placement="top"  onclick="addToCart(<?php echo afficheChamp($id_p); ?>, '1')" id="AddCart" style="background: unset;opacity: 0.5;" class="btn btn-primary-outline" disabled title="Épuisé"><img src="dist/img/cart.png" alt="" class="img-fluid" width="15px"> Ajouter au panier</button>
         								        <?php } ?>		
         										</div>
         										<div class="cart" data-toggle="tooltip" data-placement="top" title="Détails produit">
@@ -136,7 +136,7 @@
             									if (etatStockProduits($id_p1) == '1'){   ?>
                                                     <p class="avaibility m-0" style="color:#20d34a;font-size:14px;text-transform:uppercase"><i class="fa fa-circle"></i> En Stock</p>
         								        <?php }else{ ?>
-                                                    <p class="avaibility m-0" style="color:#6b6b6b;font-size:14px;text-transform:uppercase"><i class="fa fa-circle rupture"></i> En Rupture</p>
+                                                    <p class="avaibility m-0" style="color:#6b6b6b;font-size:14px;text-transform:uppercase"><i class="fa fa-circle rupture"></i> Épuisé</p>
         								        <?php } 
         										if(prixPromoProduits($id_p1) != '0.000') {  ?>
             									<p class="product-price "> <?php echo prixPromoProduits($id_p1); ?> DT  <span style="text-decoration:line-through;color:#aaa;font-size: 22px;"> <?php echo prixVenteProduits($id_p1); ?> DT</span> </p>
@@ -151,7 +151,7 @@
         										<?php if (etatStockProduits($id_p1) == '1'){  ?>
                                                  <button data-toggle="tooltip" data-placement="top"  onclick="addToCart(<?php echo afficheChamp($id_p1); ?>, '1')" id="AddCart" class="btn btn-primary-outline" title="Ajouter au panier"><img src="dist/img/cart.png" alt="" class="img-fluid" width="15px"> Ajouter au panier</button>
         								        <?php }else{ ?>
-                                                    <button data-toggle="tooltip" data-placement="top"  onclick="addToCart(<?php echo afficheChamp($id_p1); ?>, '1')" id="AddCart" style="background: unset;opacity: 0.5;" class="btn btn-primary-outline" disabled title="En rupture"><img src="dist/img/cart.png" width="15px" alt="" class="img-fluid"> Ajouter au panier</button>
+                                                    <button data-toggle="tooltip" data-placement="top"  onclick="addToCart(<?php echo afficheChamp($id_p1); ?>, '1')" id="AddCart" style="background: unset;opacity: 0.5;" class="btn btn-primary-outline" disabled title="Épuisé"><img src="dist/img/cart.png" width="15px" alt="" class="img-fluid"> Ajouter au panier</button>
         								        <?php } ?>		
         										</div>
         										<div class="cart" data-toggle="tooltip" data-placement="top" title="Détails produit">

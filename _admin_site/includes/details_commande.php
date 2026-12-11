@@ -248,14 +248,26 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajt' )
 	if ($etat == 4 && $old_etat != 4) {
 		$req_lignes = executeRequete("SELECT id_produit, quantite FROM ligne_commande WHERE idcommande='".$id_commande."'");
 		while($ligne = mysqli_fetch_array($req_lignes)) {
-			executeRequete("UPDATE produits SET quantite = quantite + ".$ligne['quantite']." WHERE id='".$ligne['id_produit']."'");
+			$idpLigne = intval($ligne['id_produit']);
+			$qteLigne = intval($ligne['quantite']);
+			$resOldLigne = executeRequete("SELECT quantite FROM produits WHERE id = $idpLigne");
+			$ancLigne = ($resOldLigne && ($rOldLigne = mysqli_fetch_assoc($resOldLigne))) ? max(0, intval($rOldLigne['quantite'])) : 0;
+			executeRequete("UPDATE produits SET quantite = quantite + $qteLigne WHERE id = $idpLigne");
+			stock_enregistrer_mouvement($connexion, $idpLigne, null, $ancLigne, $ancLigne + $qteLigne, 'annulation_commande', 'Commande #' . $id_commande, auteur_name(auteur_id()));
+			stock_synchroniser_etat($connexion, $idpLigne);
 		}
 	}
 	// Si on annule l'annulation (ex: on remet "En cours"), on redéduit le stock
 	else if ($old_etat == 4 && $etat != 4) {
 		$req_lignes = executeRequete("SELECT id_produit, quantite FROM ligne_commande WHERE idcommande='".$id_commande."'");
 		while($ligne = mysqli_fetch_array($req_lignes)) {
-			executeRequete("UPDATE produits SET quantite = quantite - ".$ligne['quantite']." WHERE id='".$ligne['id_produit']."'");
+			$idpLigne = intval($ligne['id_produit']);
+			$qteLigne = intval($ligne['quantite']);
+			$resOldLigne = executeRequete("SELECT quantite FROM produits WHERE id = $idpLigne");
+			$ancLigne = ($resOldLigne && ($rOldLigne = mysqli_fetch_assoc($resOldLigne))) ? max(0, intval($rOldLigne['quantite'])) : 0;
+			executeRequete("UPDATE produits SET quantite = GREATEST(0, quantite - $qteLigne) WHERE id = $idpLigne");
+			stock_enregistrer_mouvement($connexion, $idpLigne, null, $ancLigne, max(0, $ancLigne - $qteLigne), 'reprise_commande', 'Commande #' . $id_commande, auteur_name(auteur_id()));
+			stock_synchroniser_etat($connexion, $idpLigne);
 		}
 	}
 

@@ -7,8 +7,8 @@
  * catégories figure dans la chaîne de la catégorie choisie
  * (elle-même + ses parentes) : une sous-catégorie hérite ainsi des
  * caractéristiques de sa catégorie parente.
- * Une caractéristique sans aucune affectation reste proposée
- * partout (comportement historique).
+ * L'affectation est obligatoire : une caractéristique non affectée
+ * à une catégorie n'est proposée nulle part.
  *
  * Réponse JSON : { status, idcategorie, chaine: [ids], nb,
  *                  caracteristiques: [{id, titre, assignee}] }
@@ -46,25 +46,29 @@ if ($resTable && mysqli_num_rows($resTable) > 0) {
 }
 
 $caracteristiques = [];
-if (!$hasTable || $idcategorie <= 0) {
-    $sql = "SELECT id, titre FROM caracteristiques WHERE etat = '1' ORDER BY titre ASC";
+if (!$hasTable) {
+    // Migration 000009 non appliquée : aucune caractéristique affectée.
+    $caracteristiques = [];
+} elseif ($idcategorie <= 0) {
+    // Aucune catégorie choisie : toutes les caractéristiques affectées à au moins une catégorie.
+    $sql = "SELECT id, titre FROM caracteristiques WHERE etat = '1'
+              AND EXISTS (SELECT 1 FROM caracteristiques_categories cc WHERE cc.idcaracteristique = caracteristiques.id)
+            ORDER BY titre ASC";
     $res = executeRequete($sql);
     if ($res) {
         while ($row = mysqli_fetch_assoc($res)) {
-            $caracteristiques[] = ['id' => intval($row['id']), 'titre' => (string) $row['titre'], 'assignee' => false];
+            $caracteristiques[] = ['id' => intval($row['id']), 'titre' => (string) $row['titre'], 'assignee' => true];
         }
     }
 } else {
+    // Affectation obligatoire : seules les caractéristiques rattachées à la
+    // catégorie choisie ou à l'une de ses parentes sont proposées.
     $idsIn = implode(',', array_map('intval', $chaine));
-    $sql = "SELECT c.id, c.titre,
-                   EXISTS (SELECT 1 FROM caracteristiques_categories cc WHERE cc.idcaracteristique = c.id) AS assignee
+    $sql = "SELECT c.id, c.titre, 1 AS assignee
             FROM caracteristiques c
             WHERE c.etat = '1'
-              AND (
-                    NOT EXISTS (SELECT 1 FROM caracteristiques_categories cc2 WHERE cc2.idcaracteristique = c.id)
-                    OR EXISTS (SELECT 1 FROM caracteristiques_categories cc3
-                               WHERE cc3.idcaracteristique = c.id AND cc3.idcategorie IN ($idsIn))
-                  )
+              AND EXISTS (SELECT 1 FROM caracteristiques_categories cc3
+                          WHERE cc3.idcaracteristique = c.id AND cc3.idcategorie IN ($idsIn))
             ORDER BY c.titre ASC";
     $res = executeRequete($sql);
     if ($res) {
@@ -72,7 +76,7 @@ if (!$hasTable || $idcategorie <= 0) {
             $caracteristiques[] = [
                 'id' => intval($row['id']),
                 'titre' => (string) $row['titre'],
-                'assignee' => intval($row['assignee']) === 1,
+                'assignee' => true,
             ];
         }
     }

@@ -125,17 +125,25 @@ if(isset($_POST['action']) && $_POST['action']=="cmd_express" ){
             ('". $id_cmd ."', '". $_SESSION['panier']['idcart'][$i] ."', '". $_SESSION['panier']['qte_prd'][$i] ."', '". $_SESSION['panier']['price'][$i] ."', '". $_SESSION['panier']['promo'][$i] ."', '". $totalProduit ."',  '".$etat."')";
             $resultat_ligne = executeRequete($requete_ligne);
 
-            $quantite_produit = quantiteProduits($_SESSION['panier']['idcart'][$i])-$_SESSION['panier']['qte_prd'][$i];
-			if($quantite_produit < 0) $quantite_produit = 0;
-
-            $requete2 = 'UPDATE `produits` set `quantite`="'. $quantite_produit .'" WHERE `id`="'.$_SESSION['panier']['idcart'][$i].'"';
+            $cnxStock = ouvrirCnx();
+            $pidStock = intval($_SESSION['panier']['idcart'][$i]);
+            $qteStock = intval($_SESSION['panier']['qte_prd'][$i]);
+            $ancienneQteStock = max(0, intval(quantiteProduits($pidStock)));
+            $quantite_produit = max(0, $ancienneQteStock - $qteStock);
+            $requete2 = 'UPDATE `produits` set `quantite`="'. $quantite_produit .'" WHERE `id`="'.$pidStock.'"';
             $result2  = executeRequete($requete2);
-			
-			if (!empty($_SESSION['panier']['vids'][$i])) {
-			    $vids_esc = mysqli_real_escape_string(ouvrirCnx(), $_SESSION['panier']['vids'][$i]);
-			    $reqVarUpdate = "UPDATE `produit_variations` set `quantite` = `quantite` - ".$_SESSION['panier']['qte_prd'][$i]." WHERE `idproduit`='".$_SESSION['panier']['idcart'][$i]."' AND `valeurs_ids`='".$vids_esc."'";
-			    executeRequete($reqVarUpdate);
-			}
+            stock_enregistrer_mouvement($cnxStock, $pidStock, null, $ancienneQteStock, $quantite_produit, 'commande_express', 'Commande #'.$id_cmd, 'client');
+            if (!empty($_SESSION['panier']['vids'][$i])) {
+                $vids_esc = mysqli_real_escape_string($cnxStock, $_SESSION['panier']['vids'][$i]);
+                $resVarStock = mysqli_query($cnxStock, "SELECT id, quantite FROM produit_variations WHERE idproduit = $pidStock AND valeurs_ids = '$vids_esc' LIMIT 1");
+                $rowVarStock = $resVarStock ? mysqli_fetch_assoc($resVarStock) : null;
+                $reqVarUpdate = "UPDATE `produit_variations` set `quantite` = GREATEST(0, quantite - $qteStock) WHERE `idproduit`='$pidStock' AND `valeurs_ids`='".$vids_esc."'";
+                executeRequete($reqVarUpdate);
+                if ($rowVarStock) {
+                    stock_enregistrer_mouvement($cnxStock, $pidStock, intval($rowVarStock['id']), max(0, intval($rowVarStock['quantite'])), max(0, intval($rowVarStock['quantite']) - $qteStock), 'commande_express', 'Commande #'.$id_cmd, 'client');
+                }
+            }
+            stock_synchroniser_etat($cnxStock, $pidStock);
         } 
     }
 

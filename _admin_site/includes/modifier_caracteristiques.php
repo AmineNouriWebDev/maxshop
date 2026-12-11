@@ -37,6 +37,7 @@ if (!function_exists('carac_categories_liees')) {
         return $ids;
     }
 }
+$caracErreur = '';
 if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 {
 	$id  	             = formReception($_POST['id']);
@@ -44,11 +45,15 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 	$ordre 		         = ordreCaracteristiques(intval($_POST['id'])); // champ Ordre retire du formulaire
 	$etat 		         = formReception($_POST['etat']);	
 	
+	$caracLinkedCats = (isset($_POST['categories']) && is_array($_POST['categories'])) ? array_values(array_unique(array_map('intval', $_POST['categories']))) : [];
+	if (empty($caracLinkedCats)) {
+		$caracErreur = 'Veuillez affecter cette caractéristique à au moins une catégorie.';
+	} else {
 	$link    		     = nett(formReception($_POST['titre']));
 		$requete = "UPDATE `caracteristiques` set `titre`='".$titre."' ,`link`='".$link."' ,`ordre`='".$ordre."',`etat`='".$etat."' WHERE `id`='".$id."'";
 		
 		$result  = executeRequete($requete);
-		carac_sauver_categories(intval($id), isset($_POST['categories']) ? $_POST['categories'] : []);
+		carac_sauver_categories(intval($id), $caracLinkedCats);
 
 
 	?>
@@ -59,19 +64,25 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 	</script>
 	<?php
 	//echo $strSQL
+	}
 }
-$caracLinkedCats = carac_categories_liees(isset($_GET['id']) ? intval($_GET['id']) : 0);
+if (empty($caracErreur)) {
+    $caracLinkedCats = carac_categories_liees(isset($_GET['id']) ? intval($_GET['id']) : 0);
+}
 ?>
                 <div class="row">
                     <div class="col-12">
                         <div class="card">
                             <div class="card-body">
                                 <h4 class="card-title">Modifier une caractéristique </h4>
-                                <form method="POST" enctype="multipart/form-data" novalidate="novalidate">
+                                <?php if (!empty($caracErreur)): ?><div style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:.9rem;"><?php echo htmlspecialchars($caracErreur, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?>
+                                
+                                <script>function verifierCategoriesCaracteristique(f){if(!f.querySelector('input[name="categories[]"]:checked')){alert('Veuillez affecter cette caractéristique à au moins une catégorie.');return false;}return true;}</script>
+                                <form method="POST" enctype="multipart/form-data" novalidate="novalidate" onsubmit="return verifierCategoriesCaracteristique(this)">
                                     <div class="form-group">
                                         <h5>Titre <span class="text-danger">*</span></h5>
                                         <div class="controls">
-                                            <input type="text" name="titre" value="<?php echo titreCaracteristiques($_GET['id']);?>" class="form-control" required data-validation-required-message="Ce champ est obligatoire"> </div>
+                                            <input type="text" name="titre" value="<?php echo htmlspecialchars(!empty($caracErreur) && isset($_POST['titre']) ? (string) $_POST['titre'] : titreCaracteristiques($_GET['id']), ENT_QUOTES, 'UTF-8'); ?>" class="form-control" required data-validation-required-message="Ce champ est obligatoire"> </div>
                                     </div>         
 									
 
@@ -98,7 +109,7 @@ $caracLinkedCats = carac_categories_liees(isset($_GET['id']) ? intval($_GET['id'
                                         }
                                         ?>
                                         </div>
-                                        <small style="color:#64748b;">Aucune catégorie cochée = caractéristique proposée partout. Une sous-catégorie hérite des caractéristiques de sa catégorie parente.</small>
+                                        <small style="color:#64748b;"><strong>Affectation obligatoire :</strong> cochez au moins une catégorie. Une sous-catégorie hérite des caractéristiques de sa catégorie parente.</small>
                                       </div>
                                      </div>
                                     </div>

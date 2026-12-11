@@ -38,6 +38,9 @@ if (!function_exists('carac_categories_liees')) {
     }
 }
 $caracLinkedCats = [];
+$caracErreur = '';
+$caracTitreSaisi = '';
+$caracEtatSaisi = '1';
 if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
 {
 	$titre  	  = formReception($_POST['titre']);
@@ -46,13 +49,19 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
 	
 	$link    	  = nett(formReception($_POST['titre']));
 
+	$caracTitreSaisi = isset($_POST['titre']) ? (string) $_POST['titre'] : '';
+	$caracEtatSaisi = isset($_POST['etat']) ? (string) $_POST['etat'] : '1';
+	$caracLinkedCats = (isset($_POST['categories']) && is_array($_POST['categories'])) ? array_values(array_unique(array_map('intval', $_POST['categories']))) : [];
+	if (empty($caracLinkedCats)) {
+		$caracErreur = 'Veuillez affecter cette caractéristique à au moins une catégorie.';
+	} else {
 	$datec        = timestampTD(date("d/m/Y H:i:s"));
 	$auteur       = auteur_id();
 	
 		$requete  = 'INSERT INTO `caracteristiques` ( `titre`,`link`, `ordre`, `etat`, `auteur`, `datecreation`) VALUES ("'. $titre .'", "'. $link .'","'. $ordre .'", "'. $etat .'","'. $auteur .'","'. $datec .'")';
 		
 		$result   = executeRequete($requete);
-		if (isset($GLOBALS['connexion']) && $GLOBALS['connexion']) { carac_sauver_categories(intval(mysqli_insert_id($GLOBALS['connexion'])), isset($_POST['categories']) ? $_POST['categories'] : []); }
+		if (isset($GLOBALS['connexion']) && $GLOBALS['connexion']) { carac_sauver_categories(intval(mysqli_insert_id($GLOBALS['connexion'])), $caracLinkedCats); }
 		$caracLinkedCats = [];
 
 
@@ -64,6 +73,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
 	</script>
 	<?php
 	//echo $strSQL
+	}
 }
 ?>
                 <div class="row">
@@ -71,12 +81,15 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                         <div class="card">
                             <div class="card-body">
                                 <h4 class="card-title">Ajouter une caractéristique </h4>
+                                <?php if (!empty($caracErreur)): ?><div style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:.9rem;"><?php echo htmlspecialchars($caracErreur, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?>
+                                
 								
-                                <form method="POST" enctype="multipart/form-data" novalidate="novalidate">
+                                <script>function verifierCategoriesCaracteristique(f){if(!f.querySelector('input[name="categories[]"]:checked')){alert('Veuillez affecter cette caractéristique à au moins une catégorie.');return false;}return true;}</script>
+                                <form method="POST" enctype="multipart/form-data" novalidate="novalidate" onsubmit="return verifierCategoriesCaracteristique(this)">
                                     <div class="form-group">
                                         <h5>Titre <span class="text-danger">*</span></h5>
                                         <div class="controls">
-                                            <input type="text" name="titre" value="" class="form-control" required data-validation-required-message="Ce champ est obligatoire"> </div>
+                                            <input type="text" name="titre" value="<?php echo htmlspecialchars($caracTitreSaisi, ENT_QUOTES, 'UTF-8'); ?>" class="form-control" required data-validation-required-message="Ce champ est obligatoire"> </div>
                                     </div>    
 									
 
@@ -103,7 +116,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                                         }
                                         ?>
                                         </div>
-                                        <small style="color:#64748b;">Aucune catégorie cochée = caractéristique proposée partout. Une sous-catégorie hérite des caractéristiques de sa catégorie parente.</small>
+                                        <small style="color:#64748b;"><strong>Affectation obligatoire :</strong> cochez au moins une catégorie. Une sous-catégorie hérite des caractéristiques de sa catégorie parente.</small>
                                       </div>
                                      </div>
                                     </div>
@@ -113,8 +126,8 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                                         <h5>Etat</h5>
                                         <div class="controls">
                                             <select name="etat" id="select" class="form-control">
-                                                <option value="1" selected="selected">Actif</option>
-                                                <option value="0">Inactif</option>
+                                                <option value="1" <?php echo ($caracEtatSaisi === '1') ? 'selected' : ''; ?>>Actif</option>
+                                                <option value="0" <?php echo ($caracEtatSaisi === '0') ? 'selected' : ''; ?>>Inactif</option>
                                             </select>
                                         </div>
                                     </div>

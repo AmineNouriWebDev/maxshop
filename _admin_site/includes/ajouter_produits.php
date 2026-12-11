@@ -16,8 +16,8 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
     $idprt               = idparentCategBlog($categorie);
 	$prix_vente	         = formReception($_POST['prix_vente']);
 	$prix_promo	         = formReception($_POST['prix_promo']);
-	$quantite	         = formReception($_POST['quantite']);
-	$etat_stock	         = formReception($_POST['etat_stock']);
+	$quantite	         = max(0, intval(formReception($_POST['quantite'] ?? 0)));
+	$etat_stock	         = (intval($quantite) > 0) ? '1' : '0'; // calcule automatiquement, resynchronise apres les variations
 	$marque 	         = formReception($_POST['marque']);
 	$type        	     = isset($_POST['type']) ? formReception($_POST['type']) : 'E';
 	$afficher_accueil  	 = 0;
@@ -85,6 +85,11 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
         }
 	}
 
+    // Stock initial (creation) : journalise, ensuite modifiable uniquement dans le gestionnaire de stock
+    if (intval($quantite) > 0) {
+        stock_enregistrer_mouvement($connexion, $idp, null, 0, intval($quantite), 'creation', '', auteur_name(auteur_id()));
+    }
+
     // Caractéristiques — enregistrer les valeurs sélectionnées
 	$valeurs = isset($_POST['valeurs']) ? $_POST['valeurs'] : [];
     foreach ($valeurs as $valId) {
@@ -119,8 +124,13 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
             $qty_val = ($qty !== null) ? "'$qty'" : "'0'";
             $vids_esc = mysqli_real_escape_string($connexion, $vids);
             mysqli_query($connexion, "INSERT INTO `produit_variations` (`idproduit`,`valeurs_ids`,`label`,`prix_vente`,`prix_promo`,`quantite`) VALUES ('$idp','$vids_esc','$vlabel',$pv_val,$pp_val,$qty_val)");
+            if ($qty !== null && intval($qty) > 0) {
+                stock_enregistrer_mouvement($connexion, $idp, intval(mysqli_insert_id($connexion)), 0, intval($qty), 'creation_variation', $vlabel, auteur_name(auteur_id()));
+            }
         }
     }
+
+    stock_synchroniser_etat($connexion, $idp);
 
     // Couleurs & Multi Uploads WebP
     $couleurs_selected = isset($_POST['couleurs_selected']) ? $_POST['couleurs_selected'] : [];
@@ -522,8 +532,9 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                 								<div class="controls">
                 								    <select name="caracteristiques[]" class="select2 form-control custom-select" id="mySelect2" onChange="getCaracteristique()" multiple>
                 								     <?php		
-                                                    $req5 = "SELECT * FROM `caracteristiques` WHERE `etat`='1' ORDER BY `id`";	
-                                                    $res5=executeRequete($req5);
+                                                    $req5 = "SELECT * FROM `caracteristiques` WHERE `etat`='1' AND EXISTS (SELECT 1 FROM caracteristiques_categories cc WHERE cc.idcaracteristique = caracteristiques.id) ORDER BY `id`";
+                                                    $res5 = mysqli_query($connexion, $req5);
+                                                    if (!$res5) { $res5 = executeRequete("SELECT * FROM `caracteristiques` WHERE `etat`='1' ORDER BY `id`"); }
                                                     while ($data5 = mysqli_fetch_array($res5))
                                                     {		
                                                       $idc=afficheChamp($data5['id']);
@@ -774,22 +785,8 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                                     <div class="admin-form-group">
                                         <label> Quantité </label>
                                         <div class="controls">
-                                            <input type="text" name="quantite" value="" class="admin-input"> </div>
-                                    </div>
-									<div class="admin-form-group">
-                                        <label class="control-label">Etat stock</label>
-                                        <div class="form-check">
-                                            <label class="custom-control custom-radio">
-                                                <input id="radio1" name="etat_stock" type="radio" checked="" value="1" class="custom-control-input">
-                                                <span class="custom-control-indicator"></span>
-                                                <span class="custom-control-description">En Stock</span>
-                                            </label>
-                                            <label class="custom-control custom-radio">
-                                                <input id="radio2" name="etat_stock" type="radio" value="0" class="custom-control-input">
-                                                <span class="custom-control-indicator"></span>
-                                                <span class="custom-control-description">En Rupture</span>
-                                            </label>
-                                        </div>
+                                            <input type="text" name="quantite" value="" class="admin-input" min="0">
+                                            <small style="display:block;margin-top:5px;color:#64748b;">Stock initial : il se règle ensuite uniquement dans le Gestionnaire de stock (mouvements journalisés). L’état En stock / Épuisé est automatique.</small> </div>
                                     </div>
                                     <div class="row">
                                      <div class="col-md-6">

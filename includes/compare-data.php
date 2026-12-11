@@ -66,7 +66,7 @@ foreach ($ids as $id) {
         'image'        => photoProduitsSite($id),
         'prix'         => $prix_affiche . ' DT',
         'prix_old'     => (floatval($prod['prix_promo']) > 0) ? ($prod['prix_vente'] . ' DT') : '',
-        'stock'        => etatStockProduits($id) == '1' ? 'En Stock' : 'Rupture',
+        'stock'        => etatStockProduits($id) == '1' ? 'En Stock' : 'Épuisé',
         'in_stock'     => etatStockProduits($id) == '1',
         'brand_logo'   => $brand_logo,
         'specs'        => $specs,

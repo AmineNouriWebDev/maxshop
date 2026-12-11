@@ -124,8 +124,8 @@ function renderGridCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
     $prix_html .= '</div>';
 
     $btn_cart_disabled = !$in_stock ? 'disabled' : '';
-    $btn_cart_text = $in_stock ? 'Ajouter' : 'Rupture';
-    $btn_cart_title = $in_stock ? 'Ajouter au panier' : 'Rupture de stock';
+    $btn_cart_text = $in_stock ? 'Ajouter' : 'Épuisé';
+    $btn_cart_title = $in_stock ? 'Ajouter au panier' : 'Stock épuisé';
 
     $titre_js = htmlspecialchars(json_encode($titre), ENT_QUOTES);
     $photo_js = htmlspecialchars(json_encode($photo), ENT_QUOTES);
@@ -217,7 +217,7 @@ function renderListCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
             <i class="fa fa-shopping-cart"></i>
         </button>';
     } else {
-        $btn_cart = '<button disabled title="En rupture"
+        $btn_cart = '<button disabled title="Épuisé"
             style="width:38px;height:38px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#d1d5db;cursor:not-allowed;flex-shrink:0;opacity:0.6;">
             <i class="fa fa-shopping-cart"></i>
         </button>';

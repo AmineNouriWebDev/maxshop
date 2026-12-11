@@ -54,8 +54,7 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
     $categorie           = intval($_POST['categorie']);
     $prix_vente          = (float)str_replace(',', '.', formReception($_POST['prix_vente']));
     $prix_promo          = (float)str_replace(',', '.', formReception($_POST['prix_promo']));
-    $quantite            = intval($_POST['quantite']);
-    $etat_stock          = intval($_POST['etat_stock']);
+    // Stock : quantite et etat_stock ne sont plus modifies ici (gestionnaire de stock uniquement).
     $marque              = intval($_POST['marque']);
     $duree               = formReception($_POST['duree']);
     $afficher_accueil    = intval($_POST['afficher_accueil']);
@@ -94,14 +93,12 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                 `court_contenu` = '$court_contenu', 
                 `categorie` = '$categorie', 
                 `prix_vente` = '$prix_vente', 
-                `prix_promo` = '$prix_promo', 
-                `nbr_vod` = '$nbr_vod', 
-                `nbr_chaine_hd` = '$nbr_chaine_hd', 
-                `delai` = '$duree', 
-                `afficher_accueil` = '$afficher_accueil', 
-                `quantite` = '$quantite', 
-                `marque` = '$marque', 
-                `etat_stock` = '$etat_stock', 
+                `prix_promo` = '$prix_promo',
+                `nbr_vod` = '$nbr_vod',
+                `nbr_chaine_hd` = '$nbr_chaine_hd',
+                `delai` = '$duree',
+                `afficher_accueil` = '$afficher_accueil',
+                `marque` = '$marque',
                 `type` = '$type', 
                 `caracteristique` = '$contenu', 
                 `ordre` = '$ordre', 
@@ -147,9 +144,88 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
         }
     }
 
-    // Main Photos to WebP
-	if (isset($_FILES['photos'])) {
-	    $first_image_replaced = false;
+    // Galerie unifiée : l'ordre est défini par glisser-déposer sur la page
+    // (photos_order = JSON [{t:main} | {t:sec,id} | {t:new,i}]).
+    // La reconstruction ci-dessous garantit que l'ordre affiche dans
+    // l'administration est exactement celui de la page produit publique :
+    // 1re image = produits.photo (principale), suivantes = images_produit dans l'ordre.
+    $first_image_replaced = false;
+    $photosOrder = (isset($_POST['photos_order']) && $_POST['photos_order'] !== '') ? json_decode($_POST['photos_order'], true) : null;
+    if (is_array($photosOrder)) {
+        $resOldMain = executeRequete("SELECT photo FROM produits WHERE id = '$id'");
+        $oldMain = ($resOldMain && ($rOldMain = mysqli_fetch_assoc($resOldMain))) ? (string) $rOldMain['photo'] : '';
+        $oldSecs = [];
+        $resOldSecs = executeRequete("SELECT id, image FROM images_produit WHERE id_produit = '$id' ORDER BY id ASC");
+        if ($resOldSecs) {
+            while ($rOldSec = mysqli_fetch_assoc($resOldSecs)) {
+                $oldSecs[intval($rOldSec['id'])] = (string) $rOldSec['image'];
+            }
+        }
+
+        // Convertir les nouveaux fichiers dans l'ordre du champ d'upload
+        $uploadedNames = [];
+        if (isset($_FILES['photos'])) {
+            $file_count = count($_FILES['photos']['name']);
+            for ($i = 0; $i < $file_count; $i++) {
+                if ($_FILES['photos']['error'][$i] == 0 && $_FILES['photos']['size'][$i] > 0) {
+                    $tmp_name = $_FILES['photos']['tmp_name'][$i];
+                    $orig_name = pathinfo($_FILES['photos']['name'][$i], PATHINFO_FILENAME);
+                    $base_name = preg_replace('/[^A-Za-z0-9\-]/', '', $id . "-produits-" . time() . "-" . $i . "-" . $orig_name);
+                    $dest_base = "../media/products/" . $base_name;
+                    $webp_name = convertAndSaveWebP($tmp_name, $dest_base);
+                    if ($webp_name) {
+                        $uploadedNames[] = $webp_name;
+                    } else {
+                        $ext = pathinfo($_FILES['photos']['name'][$i], PATHINFO_EXTENSION);
+                        copy($tmp_name, $dest_base . "." . $ext);
+                        $uploadedNames[] = $base_name . "." . $ext;
+                    }
+                }
+            }
+        }
+
+        $finalImages = [];
+        $usedUploads = [];
+        foreach ($photosOrder as $tok) {
+            if (!is_array($tok) || !isset($tok['t'])) {
+                continue;
+            }
+            if ($tok['t'] === 'main' && $oldMain !== '') {
+                $finalImages[] = $oldMain;
+            } elseif ($tok['t'] === 'sec' && isset($oldSecs[intval($tok['id'] ?? 0)])) {
+                $finalImages[] = $oldSecs[intval($tok['id'])];
+            } elseif ($tok['t'] === 'new' && isset($uploadedNames[intval($tok['i'] ?? -1)])) {
+                $finalImages[] = $uploadedNames[intval($tok['i'])];
+                $usedUploads[intval($tok['i'])] = true;
+            }
+        }
+        // Fichiers envoyes sans passer par la galerie JS : ajoutes a la fin
+        foreach ($uploadedNames as $idxUp => $nameUp) {
+            if (!isset($usedUploads[$idxUp])) {
+                $finalImages[] = $nameUp;
+            }
+        }
+
+        // Supprimer les fichiers retires de la galerie
+        foreach (array_merge([$oldMain], array_values($oldSecs)) as $oldFile) {
+            if ($oldFile !== '' && !in_array($oldFile, $finalImages, true)) {
+                $oldPath = "../media/products/" . $oldFile;
+                if (file_exists($oldPath)) {
+                    unlink($oldPath);
+                }
+            }
+        }
+
+        executeRequete("DELETE FROM images_produit WHERE id_produit = '$id'");
+        $mainEsc = mysqli_real_escape_string($connexion, $finalImages[0] ?? '');
+        executeRequete("UPDATE produits SET photo = '$mainEsc' WHERE id = '$id'");
+        foreach (array_slice($finalImages, 1) as $imgName) {
+            $imgEsc = mysqli_real_escape_string($connexion, $imgName);
+            mysqli_query($connexion, "INSERT INTO images_produit (id_produit, image) VALUES ('$id', '$imgEsc')");
+        }
+        $first_image_replaced = !empty($finalImages);
+    } elseif (isset($_FILES['photos'])) {
+        // Repli historique (sans galerie JS) : 1re image = principale, suivantes ajoutees
 	    $file_count = count($_FILES['photos']['name']);
         for($i = 0; $i < $file_count; $i++) {
             if($_FILES['photos']['error'][$i] == 0 && $_FILES['photos']['size'][$i] > 0) {
@@ -317,6 +393,16 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
         $existing_vars_count = ($rv = mysqli_fetch_assoc($existing_vars_q)) ? intval($rv['cnt']) : 0;
         $var_cleared = isset($_POST['var_cleared_confirmed']) && $_POST['var_cleared_confirmed'] == '1';
         
+        // Stock des variations : conserve tel quel (modification uniquement
+        // depuis le gestionnaire de stock, avec journalisation).
+        $existingQtyByVids = [];
+        $resExVar = mysqli_query($connexion, "SELECT valeurs_ids, quantite FROM produit_variations WHERE idproduit = '$id'");
+        if ($resExVar) {
+            while ($rExVar = mysqli_fetch_assoc($resExVar)) {
+                $existingQtyByVids[(string) $rExVar['valeurs_ids']] = max(0, intval($rExVar['quantite']));
+            }
+        }
+
         // Only update variations if we have new data OR user explicitly cleared them
         if (!empty($all_variations) || $var_cleared || $existing_vars_count == 0) {
             executeRequete("DELETE FROM `produit_variations` WHERE `idproduit` = '$id'");
@@ -324,7 +410,7 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                 $vids_esc = mysqli_real_escape_string($connexion, (string)$vids);
                 $pv_val = ($var['pv'] > 0) ? "'" . floatval($var['pv']) . "'" : '0';
                 $pp_val = ($var['pp'] > 0) ? "'" . floatval($var['pp']) . "'" : '0';
-                $qty_val = "'" . intval($var['qty']) . "'";
+                $qty_val = "'" . (isset($existingQtyByVids[(string) $vids]) ? $existingQtyByVids[(string) $vids] : 0) . "'";
                 $vlabel_esc = mysqli_real_escape_string($connexion, $var['label']);
                 $q_var = "INSERT INTO `produit_variations` (`idproduit`,`valeurs_ids`,`label`,`prix_vente`,`prix_promo`,`quantite`) VALUES ('$id','$vids_esc','$vlabel_esc',$pv_val,$pp_val,$qty_val)";
                 mysqli_query($connexion, $q_var);
@@ -341,6 +427,8 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
             }
         }
     }
+
+    stock_synchroniser_etat($connexion, $id);
 
     // ── Badges de garantie (Mise à jour) ────────────────────────────
     executeRequete("DELETE FROM `produits_badges` WHERE `id_produit` = '$id'");
@@ -630,53 +718,141 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                         document.addEventListener("DOMContentLoaded", toggleColorUploads);
                                         </script>
                                       </div>
-                                    </div>
                                     
                                     <div class="row">
                                      <div class="col-md-12">
                                       <div class="admin-form-group">
-                                        <label>Images du produit (Principale et Secondaires)</label>
-                                        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; padding: 10px 0;">
-                                            <?php 
-                                            // Photo Principale
-                                            $main_photo = ApercuProduits($_GET['id']);
-                                            if(!empty($main_photo)) {
-                                                $main_url = "../media/products/".$main_photo;
-                                            ?>
-                                            <div style="position:relative; width: 110px; height: 110px; border: 2px solid var(--color-primary); border-radius: 8px; padding: 2px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-                                                <img src="<?php echo $main_url; ?>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">
-                                                <span style="position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: var(--color-primary); color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: bold; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Principale</span>
-                                                <a href="index.php?r=mproduits&id=<?php echo $_GET['id']; ?>&start=<?php echo $_GET['start'] ?? 0; ?>&action=del_main_img" 
-                                                   onclick="return confirm('Voulez-vous vraiment supprimer la photo principale ?');" 
-                                                   style="position: absolute; top: -12px; right: -12px; background: #ef4444; color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.3); border: 2px solid #fff; z-index: 10;">&times;</a>
-                                            </div>
-                                            <?php } ?>
-
+                                        <label>Images du produit (glisser-déposer pour réorganiser)</label>
+                                        <div id="editGallery" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;padding:10px 0;">
                                             <?php
-                                            // Photos Secondaires
-                                            $q_sec = executeRequete("SELECT * FROM images_produit WHERE id_produit='".intval($_GET['id'])."' ORDER BY id ASC");
-                                            while($r_sec = mysqli_fetch_assoc($q_sec)) {
-                                                $sec_url = "../media/products/".$r_sec['image'];
+                                            $main_photo_edit = ApercuProduits($_GET['id']);
+                                            if (!empty($main_photo_edit)) {
                                             ?>
-                                            <div style="position:relative; width: 110px; height: 110px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 2px; background: #fff;">
-                                                <img src="<?php echo $sec_url; ?>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">
-                                                <a href="index.php?r=mproduits&id=<?php echo $_GET['id']; ?>&start=<?php echo $_GET['start'] ?? 0; ?>&action=del_sec_img&img_id=<?php echo $r_sec['id']; ?>" 
-                                                   onclick="return confirm('Supprimer cette image secondaire ?');" 
-                                                   style="position: absolute; top: -12px; right: -12px; background: #ef4444; color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.3); border: 2px solid #fff; z-index: 10;">&times;</a>
-                                            </div>
+                                            <div class="edit-gallery-card" data-kind="main" data-name="<?php echo htmlspecialchars($main_photo_edit, ENT_QUOTES, 'UTF-8'); ?>" data-url="../media/products/<?php echo htmlspecialchars($main_photo_edit, ENT_QUOTES, 'UTF-8'); ?>"><img src="../media/products/<?php echo htmlspecialchars($main_photo_edit, ENT_QUOTES, 'UTF-8'); ?>" alt=""></div>
+                                            <?php } ?>
+                                            <?php
+                                            $q_sec_edit = executeRequete("SELECT * FROM images_produit WHERE id_produit='".intval($_GET['id'])."' ORDER BY id ASC");
+                                            while ($r_sec_edit = mysqli_fetch_assoc($q_sec_edit)) {
+                                            ?>
+                                            <div class="edit-gallery-card" data-kind="sec" data-id="<?php echo intval($r_sec_edit['id']); ?>" data-name="<?php echo htmlspecialchars($r_sec_edit['image'], ENT_QUOTES, 'UTF-8'); ?>" data-url="../media/products/<?php echo htmlspecialchars($r_sec_edit['image'], ENT_QUOTES, 'UTF-8'); ?>"><img src="../media/products/<?php echo htmlspecialchars($r_sec_edit['image'], ENT_QUOTES, 'UTF-8'); ?>" alt=""></div>
                                             <?php } ?>
                                         </div>
+                                        <input type="hidden" name="photos_order" id="photosOrderInput" value="">
                                         <div class="controls">
                                             <label style="font-size: 0.85rem; font-weight: 600; color: inherit; margin-bottom: 8px; display: block;">
                                                 <i class="fa fa-cloud-upload" style="margin-right: 5px; color: var(--color-primary);"></i>
                                                 Ajouter de nouvelles photos
                                             </label>
-                                            <input type="file" name="photos[]" multiple class="admin-input" accept="image/jpeg, image/png, image/webp"> 
-                                            <small style="display: block; margin-top: 5px; color: var(--color-text-muted); opacity: 0.8;">La première sélectionnée remplacera l'image principale, les autres seront ajoutées aux images secondaires. Elles seront optimisées (WebP).</small>
+                                            <input type="file" name="photos[]" id="photosProduitEditInput" multiple class="admin-input" accept="image/jpeg, image/png, image/webp">
+                                            <small style="display: block; margin-top: 5px; color: var(--color-text-muted); opacity: 0.8;">Les nouvelles images apparaissent dans la galerie ci-dessus : glissez les miniatures pour définir l'ordre (la première sera l'image principale affichée sur la page produit), × pour retirer. Elles seront optimisées (WebP) à l'enregistrement.</small>
                                         </div>
                                     </div>
                                      </div>
                                     </div>
+<script>
+// Galerie unifiée de la page de modification : principale + secondaires + nouveaux
+// fichiers, réordonnables par glisser-déposer. L'ordre final est envoyé dans
+// photos_order et reconstruit côté serveur (1re image = principale).
+(function () {
+    var strip = document.getElementById('editGallery');
+    var input = document.getElementById('photosProduitEditInput');
+    var hidden = document.getElementById('photosOrderInput');
+    if (!strip || !input || !hidden) { return; }
+    var items = [];
+    var newFiles = [];
+    strip.querySelectorAll('.edit-gallery-card').forEach(function (c) {
+        items.push({
+            kind: c.getAttribute('data-kind'),
+            id: c.getAttribute('data-id') ? parseInt(c.getAttribute('data-id'), 10) : null,
+            fileIdx: null,
+            url: c.getAttribute('data-url'),
+            name: c.getAttribute('data-name') || ''
+        });
+    });
+    function syncInputFiles() {
+        var dt = new DataTransfer();
+        newFiles.forEach(function (f) { dt.items.add(f); });
+        input.files = dt.files;
+    }
+    function serialize() {
+        hidden.value = JSON.stringify(items.map(function (it) {
+            if (it.kind === 'main') { return { t: 'main' }; }
+            if (it.kind === 'sec') { return { t: 'sec', id: it.id }; }
+            return { t: 'new', i: it.fileIdx };
+        }));
+    }
+    function removeItem(idx) {
+        var it = items[idx];
+        if (it.kind === 'new') {
+            newFiles.splice(it.fileIdx, 1);
+            items.forEach(function (o) {
+                if (o.kind === 'new' && o.fileIdx > it.fileIdx) { o.fileIdx--; }
+            });
+        }
+        items.splice(idx, 1);
+        render();
+    }
+    function render() {
+        strip.innerHTML = '';
+        items.forEach(function (it, idx) {
+            var card = document.createElement('div');
+            card.className = 'edit-gallery-card';
+            card.draggable = true;
+            card.title = it.name;
+            card.style.cssText = 'position:relative;width:112px;height:112px;border:' + (idx === 0 ? '2px solid var(--color-primary)' : '1px solid #cbd5e1') + ';border-radius:8px;overflow:hidden;background:#fff;cursor:grab;';
+            var img = document.createElement('img');
+            img.src = it.url;
+            img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;';
+            card.appendChild(img);
+            var num = document.createElement('span');
+            num.textContent = String(idx + 1);
+            num.style.cssText = 'position:absolute;top:4px;left:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:10px;padding:0 5px;pointer-events:none;';
+            card.appendChild(num);
+            if (idx === 0) {
+                var badge = document.createElement('span');
+                badge.textContent = 'Principale';
+                badge.style.cssText = 'position:absolute;left:0;bottom:0;background:var(--color-primary,#5a31f4);color:#fff;font-size:10px;padding:2px 6px;border-radius:0 8px 0 0;pointer-events:none;';
+                card.appendChild(badge);
+            }
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = '\u00d7';
+            btn.title = 'Retirer cette image';
+            btn.style.cssText = 'position:absolute;top:4px;right:4px;width:22px;height:22px;border:none;border-radius:50%;background:rgba(220,38,38,.92);color:#fff;font-size:15px;line-height:1;cursor:pointer;z-index:2;';
+            btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); removeItem(idx); });
+            card.appendChild(btn);
+            card.addEventListener('dragstart', function (e) {
+                e.dataTransfer.setData('text/plain', String(idx));
+                e.dataTransfer.effectAllowed = 'move';
+                card.style.opacity = '.5';
+            });
+            card.addEventListener('dragend', function () { card.style.opacity = ''; });
+            card.addEventListener('dragover', function (e) { e.preventDefault(); card.style.outline = '2px dashed var(--color-primary,#5a31f4)'; });
+            card.addEventListener('dragleave', function () { card.style.outline = ''; });
+            card.addEventListener('drop', function (e) {
+                e.preventDefault();
+                card.style.outline = '';
+                var from = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                if (isNaN(from) || from === idx || from < 0 || from >= items.length) { return; }
+                var moved = items.splice(from, 1)[0];
+                items.splice(idx, 0, moved);
+                render();
+            });
+            strip.appendChild(card);
+        });
+        syncInputFiles();
+        serialize();
+    }
+    input.addEventListener('change', function () {
+        Array.prototype.forEach.call(input.files, function (f) {
+            items.push({ kind: 'new', id: null, fileIdx: newFiles.length, url: URL.createObjectURL(f), name: f.name });
+            newFiles.push(f);
+        });
+        render();
+    });
+    render();
+})();
+</script>
                                     
 									<div class="row">
 										<div class="col-md-6">
@@ -746,8 +922,9 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                 								<div class="controls">
                 								    <select name="caracteristiques[]" class="select2 form-control custom-select" id="mySelect2" onChange="getCaracteristique()" multiple>
                 								     <?php		
-                                                    $req5 = "SELECT * FROM `caracteristiques` WHERE `etat`='1' ORDER BY `id`";	
-                                                    $res5=executeRequete($req5);
+                                                    $req5 = "SELECT c.* FROM `caracteristiques` c WHERE c.etat='1' AND (EXISTS (SELECT 1 FROM caracteristiques_categories cc WHERE cc.idcaracteristique = c.id) OR c.id IN (SELECT DISTINCT idcarac FROM caracteristique_prod WHERE idproduit = " . intval($_GET['id']) . ")) ORDER BY `id`";
+                                                    $res5 = mysqli_query($connexion, $req5);
+                                                    if (!$res5) { $res5 = executeRequete("SELECT * FROM `caracteristiques` WHERE `etat`='1' ORDER BY `id`"); }
                                                     while ($data5 = mysqli_fetch_array($res5))
                                                     {		
                                                       $idc=afficheChamp($data5['id']);
@@ -936,10 +1113,10 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                         // 6. Render the price table
                                         container.show();
                                         var html = '<div style="background: rgba(0,0,0,0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">';
-                                        html += '<h6 style="font-weight: 600; margin-bottom: 5px; color: var(--color-primary);">Stock & Prix par combinaison</h6>';
-                                        html += '<p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 12px; opacity: 0.8;">Chaque ligne = une configuration précise du produit. Le stock sera déduit de ces valeurs.</p>';
+                                        html += '<h6 style="font-weight: 600; margin-bottom: 5px; color: var(--color-primary);">Prix par combinaison</h6>';
+                                        html += '<p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 12px; opacity: 0.8;">Chaque ligne = une configuration précise du produit. Le stock de chaque combinaison se gère dans le Gestionnaire de stock.</p>';
                                         html += '<div style="display: grid; grid-template-columns: minmax(150px, 1fr) 120px 100px; gap: 10px; border-bottom: 2px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-bottom: 10px; font-weight: bold; font-size: 0.85rem;">';
-                                        html += '<div>Combinaison</div><div>Prix vente</div><div>Stock</div><div style="display:none;">Prix promo</div></div>';
+                                        html += '<div>Combinaison</div><div>Prix vente</div><div>Stock (lecture seule)</div><div style="display:none;">Prix promo</div></div>';
 
                                         combinations.forEach(function(combo) {
                                             var key = makeCombinationKey(combo);
@@ -957,7 +1134,7 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                             html += '<div style="display: grid; grid-template-columns: minmax(150px, 1fr) 120px 100px; gap: 10px; margin-bottom: 10px; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 10px;">';
                                             html += '<div style="font-weight: 500; font-size:0.85rem;">' + label + '</div>';
                                             html += '<div><input type="number" step="0.001" min="0" name="variations[' + postKey + '][prix_vente]" data-combo-key="' + key + '" data-field="pv" class="admin-input" value="' + (pv || '') + '" placeholder="Prix" style="width: 100%; padding: 6px;"></div>';
-                                            html += '<div><input type="number" step="1" min="0" name="variations[' + postKey + '][quantite]" data-combo-key="' + key + '" data-field="qty" class="admin-input" value="' + (qty !== '' ? qty : '0') + '" placeholder="Qté" style="width: 100%; padding: 6px;"></div>';
+                                            html += '<div><span style="font-weight:600;">' + (qty !== '' ? qty : '0') + '</span><input type="hidden" name="variations[' + postKey + '][quantite]" data-combo-key="' + key + '" data-field="qty" value="' + (qty !== '' ? qty : '0') + '"></div>';
                                             html += '<div style="display:none;"><input type="number" step="0.001" min="0" name="variations[' + postKey + '][prix_promo]" data-combo-key="' + key + '" data-field="pp" class="admin-input" value="' + (pp || '') + '" placeholder="Promo" style="width: 100%; padding: 6px;"></div>';
                                             html += '<div style="display:none;">';
                                             html += '<input type="hidden" name="variations[' + postKey + '][valeurs_ids]" value="' + key + '">';
@@ -1098,27 +1275,22 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
                                         </div>
                                     </div>
 									
-                                    <div class="admin-form-group">
-                                        <label> Quantité </label>
-                                        <div class="controls">
-                                            <input type="text" name="quantite" value="<?php echo quantiteProduits($_GET['id']); ?>" class="admin-input"> </div>
-                                    </div>
-									<div class="admin-form-group">
-                                        <label class="control-label">Etat stock</label>
-                                        <div class="form-check">
-                                            <label class="custom-control custom-radio">
-                                                <input id="radio1" name="etat_stock" type="radio" <?php if( etatStockProduits($_GET['id']) == '1' ) echo "checked"; ?> value="1" class="custom-control-input">
-                                                <span class="custom-control-indicator"></span>
-                                                <span class="custom-control-description">En Stock</span>
-                                            </label>
-                                            <label class="custom-control custom-radio">
-                                                <input id="radio2" name="etat_stock" type="radio" <?php if( etatStockProduits($_GET['id']) == '0' ) echo "checked"; ?> value="0" class="custom-control-input">
-                                                <span class="custom-control-indicator"></span>
-                                                <span class="custom-control-description">En Rupture</span>
-                                            </label>
+<div class="admin-form-group">
+                                        <label>Stock</label>
+                                        <div class="controls" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                                            <?php
+                                            $qteGlobaleEdit = max(0, intval(quantiteProduits($_GET['id'])));
+                                            $resQVarsEdit = mysqli_query($connexion, "SELECT COALESCE(SUM(quantite),0) AS tot FROM produit_variations WHERE idproduit = " . intval($_GET['id']));
+                                            $qteVarsEdit = $resQVarsEdit ? max(0, intval(mysqli_fetch_assoc($resQVarsEdit)['tot'])) : 0;
+                                            $qteTotaleEdit = $qteGlobaleEdit + $qteVarsEdit;
+                                            ?>
+                                            <span style="font-weight:600;">En stock : <?= $qteTotaleEdit ?> unité(s)</span>
+                                            <span style="color:var(--color-text-muted);font-size:.82rem;">(global <?= $qteGlobaleEdit ?> · variations <?= $qteVarsEdit ?>) — <?= ($qteTotaleEdit > 0) ? 'En stock' : '<span style="color:#dc2626;font-weight:600;">Épuisé</span>' ?></span>
+                                            <a href="index.php?r=stock_manager&amp;produit=<?= intval($_GET['id']) ?>" class="admin-btn admin-btn-primary btn-sm"><i class="fa fa-cubes"></i> Gérer le stock</a>
+                                            <small style="display:block;width:100%;color:var(--color-text-muted);">Le stock se modifie uniquement depuis le gestionnaire de stock, afin de conserver la traçabilité des mouvements.</small>
                                         </div>
                                     </div>
-                                    <div class="row">
+                                                                        <div class="row">
                                      <div class="col-md-6">
                                       <div class="admin-form-group">
                                         <label>Ancre</label>

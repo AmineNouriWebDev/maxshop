@@ -1,32 +1,5 @@
 <?php
-// ─── Handle AJAX update for a single product global stock ───────────────────
-if(isset($_POST['action']) && $_POST['action'] == 'update_stock_ajax') {
-    header('Content-Type: application/json; charset=utf-8');
-    $id = intval($_POST['produit_id']);
-    $qty = intval($_POST['quantite']);
-    if($id > 0) {
-        executeRequete("UPDATE `produits` SET `quantite`='$qty' WHERE `id`='$id'");
-        echo json_encode(['ok' => true, 'qty' => $qty]);
-    } else {
-        echo json_encode(['ok' => false, 'err' => 'id invalide']);
-    }
-    exit;
-}
-
-// ─── Handle AJAX update for a single variation stock ────────────────────────
-if(isset($_POST['action']) && $_POST['action'] == 'update_variation_stock_ajax') {
-    header('Content-Type: application/json; charset=utf-8');
-    $var_id = intval($_POST['variation_id']);
-    $qty    = intval($_POST['quantite']);
-    if($var_id > 0) {
-        executeRequete("UPDATE `produit_variations` SET `quantite`='$qty' WHERE `id`='$var_id'");
-        echo json_encode(['ok' => true, 'qty' => $qty]);
-    } else {
-        echo json_encode(['ok' => false, 'err' => 'id invalide']);
-    }
-    exit;
-}
-
+// Les modifications de stock passent uniquement par ajax_stock.php (journalisees).
 // ─── Pagination & search params ─────────────────────────────────────────────
 $page     = max(1, intval($_GET['page'] ?? 1));
 $per_page = 25;
@@ -34,6 +7,7 @@ $offset   = ($page - 1) * $per_page;
 $search   = trim($_GET['search'] ?? '');
 $filter   = $_GET['filter'] ?? 'all';
 $categ    = intval($_GET['categ'] ?? 0);
+$produit_filtre = intval($_GET['produit'] ?? 0);
 
 // ─── Build WHERE clause ─────────────────────────────────────────────────────
 $where_parts = ['1'];
@@ -45,6 +19,7 @@ $qty_expr = "(p.quantite + COALESCE((SELECT SUM(v.quantite) FROM produit_variati
 if($filter === 'low')  $where_parts[] = "$qty_expr > 0 AND $qty_expr < 5";
 if($filter === 'out')  $where_parts[] = "$qty_expr <= 0";
 if($categ > 0)         $where_parts[] = "p.categorie = $categ";
+if($produit_filtre > 0) $where_parts[] = "p.id = $produit_filtre";
 $where = implode(' AND ', $where_parts);
 
 // ─── Total count ─────────────────────────────────────────────────────────────
@@ -95,6 +70,7 @@ function stockUrl($params = []) {
         'search' => $_GET['search'] ?? '',
         'filter' => $_GET['filter'] ?? '',
         'categ'  => $_GET['categ']  ?? '',
+        'produit' => $_GET['produit'] ?? '',
         'page'   => $_GET['page']   ?? ''
     ]);
     $merged = array_merge($base, $current, $params);
@@ -166,7 +142,7 @@ function stockUrl($params = []) {
     <div style="padding:.75rem 1.25rem; display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; border-bottom:1px solid var(--border-color,#e2e8f0);">
         <a href="<?= stockUrl(['filter'=>'all','page'=>1]) ?>" class="sm-filter-btn sm-filter-all <?= ($filter==='all') ? 'active' : '' ?>">Tous</a>
         <a href="<?= stockUrl(['filter'=>'low','page'=>1]) ?>" class="sm-filter-btn sm-filter-low <?= ($filter==='low') ? 'active' : '' ?>">⚠️ Stock faible (&lt;5)</a>
-        <a href="<?= stockUrl(['filter'=>'out','page'=>1]) ?>" class="sm-filter-btn sm-filter-out <?= ($filter==='out') ? 'active' : '' ?>">🔴 Rupture</a>
+        <a href="<?= stockUrl(['filter'=>'out','page'=>1]) ?>" class="sm-filter-btn sm-filter-out <?= ($filter==='out') ? 'active' : '' ?>">🔴 Épuisé</a>
 
         <select onchange="location='<?= stockUrl(['categ'=>'','page'=>1]) ?>&categ='+this.value" class="admin-input" style="padding:.35rem .7rem; font-size:.82rem; width:auto; max-width:230px;">
             <option value="0" <?= $categ==0 ? 'selected':'' ?>>— Toutes les catégories</option>
@@ -215,7 +191,7 @@ function stockUrl($params = []) {
             }
 
             // Badge état stock
-            if($total_qty <= 0)     { $badge_class = 'sm-badge-out';  $badge_text = '🔴 Rupture'; }
+            if($total_qty <= 0)     { $badge_class = 'sm-badge-out';  $badge_text = '🔴 Épuisé'; }
             elseif($total_qty < 5)  { $badge_class = 'sm-badge-low';  $badge_text = '⚠️ Faible';  }
             else                    { $badge_class = 'sm-badge-ok';   $badge_text = '✅ En stock'; }
         ?>
@@ -263,11 +239,14 @@ function stockUrl($params = []) {
             <!-- Stock global inline edit -->
             <td>
                 <div style="display:flex; gap:6px; align-items:center;">
+                    <button type="button" class="sm-save-btn" style="background:#64748b;padding:.3rem .55rem;" onclick="stepStock(<?= $pid ?>, -1)" title="Retirer 1">−</button>
                     <input type="number" class="sm-qty-input" value="<?= $qty ?>" min="0" id="qty-<?= $pid ?>" onchange="saveProductStock(<?= $pid ?>, this)">
+                    <button type="button" class="sm-save-btn" style="background:#64748b;padding:.3rem .55rem;" onclick="stepStock(<?= $pid ?>, 1)" title="Ajouter 1">+</button>
                     <button class="sm-save-btn" onclick="saveProductStock(<?= $pid ?>, document.getElementById('qty-<?= $pid ?>'), this)" id="btn-<?= $pid ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" style="width:13px;height:13px;"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" /></svg>
                     </button>
                 </div>
+                <input type="text" id="motif-<?= $pid ?>" placeholder="Motif (optionnel, journalisé)" style="margin-top:5px;width:190px;padding:.25rem .5rem;font-size:.75rem;border:1px solid var(--border-color,#e2e8f0);border-radius:6px;" maxlength="255">
             </td>
 
             <!-- Lien modifier -->
@@ -284,6 +263,47 @@ function stockUrl($params = []) {
         </tbody>
     </table>
     </div>
+    </div>
+
+    <!-- HISTORIQUE DES MOUVEMENTS -->
+    <?php
+    $sm_where_hist = ($produit_filtre > 0) ? "WHERE sm.idproduit = $produit_filtre" : "";
+    $res_mouv = mysqli_query($connexion, "SELECT sm.*, p.titre AS produit_titre, v.label AS variation_label FROM stock_mouvements sm LEFT JOIN produits p ON p.id = sm.idproduit LEFT JOIN produit_variations v ON v.id = sm.idvariation $sm_where_hist ORDER BY sm.id DESC LIMIT 50");
+    $sm_sources = [
+        'creation' => 'Création', 'creation_variation' => 'Création (variation)',
+        'ajustement' => 'Ajustement stock', 'ajustement_variation' => 'Ajustement variation',
+        'commande' => 'Commande', 'commande_express' => 'Commande express',
+        'annulation_commande' => 'Annulation de commande', 'reprise_commande' => 'Reprise de commande',
+    ];
+    ?>
+    <div style="border-top:1.5px solid var(--border-color,#e2e8f0);padding:1rem 1.25rem;">
+        <div style="font-weight:700;font-size:.95rem;margin-bottom:.6rem;">
+            📜 Historique récent des mouvements de stock
+            <?php if($produit_filtre > 0): ?>
+                <a href="<?= stockUrl(['produit'=>'','page'=>1]) ?>" style="font-size:.78rem;font-weight:400;text-decoration:underline;">(voir tous les produits)</a>
+            <?php endif; ?>
+        </div>
+        <div class="table-responsive" style="overflow-x:auto;">
+        <table class="admin-table" style="width:100%;font-size:.82rem;">
+            <thead><tr><th>Date</th><th>Produit</th><th>Variation</th><th>Stock</th><th>Delta</th><th>Source</th><th>Motif</th><th>Par</th></tr></thead>
+            <tbody>
+            <?php if($res_mouv && mysqli_num_rows($res_mouv) > 0): while($mouv = mysqli_fetch_assoc($res_mouv)): ?>
+                <tr>
+                    <td style="white-space:nowrap;"><?= date('d/m/Y H:i', strtotime($mouv['datecreation'])) ?></td>
+                    <td><?= htmlspecialchars($mouv['produit_titre'] ?? ('#'.$mouv['idproduit'])) ?></td>
+                    <td><?= htmlspecialchars($mouv['variation_label'] ?? '—') ?></td>
+                    <td style="white-space:nowrap;"><?= intval($mouv['ancienne_quantite']) ?> → <strong><?= intval($mouv['nouvelle_quantite']) ?></strong></td>
+                    <td style="color:<?= $mouv['delta'] > 0 ? '#059669' : ($mouv['delta'] < 0 ? '#dc2626' : '#64748b') ?>;font-weight:700;"><?= ($mouv['delta'] > 0 ? '+' : '') . intval($mouv['delta']) ?></td>
+                    <td><?= htmlspecialchars($sm_sources[$mouv['source']] ?? str_replace('_', ' ', $mouv['source'])) ?></td>
+                    <td><?= htmlspecialchars($mouv['motif'] ?? '') ?></td>
+                    <td><?= htmlspecialchars($mouv['auteur'] ?? '') ?></td>
+                </tr>
+            <?php endwhile; else: ?>
+                <tr><td colspan="8" style="text-align:center;padding:1rem;color:#64748b;">Aucun mouvement enregistré pour le moment. Les ajustements, créations et commandes à venir apparaîtront ici.</td></tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+        </div>
     </div>
 
     <!-- PAGINATION -->
@@ -322,7 +342,11 @@ var STOCK_AJAX_URL = 'ajax_stock.php'; // Fichier dédié AJAX — retourne uniq
 
 function saveProductStock(pid, input, btnEl) {
     var qty = parseInt(input.value);
-    if(isNaN(qty) || qty < 0) return;
+    if(isNaN(qty)) return;
+    qty = Math.max(0, qty);
+    input.value = qty;
+    var motifEl = document.getElementById('motif-' + pid);
+    var motif = motifEl ? motifEl.value.trim() : '';
     var btn = btnEl || document.getElementById('btn-' + pid);
     var svgCheck = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" style="width:13px;height:13px;"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd" /></svg>';
 
@@ -332,7 +356,7 @@ function saveProductStock(pid, input, btnEl) {
         url: STOCK_AJAX_URL,
         type: 'POST',
         dataType: 'json',
-        data: { action: 'update_stock_ajax', produit_id: pid, quantite: qty },
+        data: { action: 'update_stock_ajax', produit_id: pid, quantite: qty, motif: motif },
         success: function(resp) {
             if(resp && resp.ok) {
                 if(btn) {
@@ -362,7 +386,9 @@ function saveProductStock(pid, input, btnEl) {
 
 function saveVariationStock(varId, input) {
     var qty = parseInt(input.value);
-    if(isNaN(qty) || qty < 0) return;
+    if(isNaN(qty)) return;
+    qty = Math.max(0, qty);
+    input.value = qty;
     var stat = document.getElementById('vstat-' + varId);
     $.ajax({
         url: STOCK_AJAX_URL,
@@ -380,6 +406,15 @@ function saveVariationStock(varId, input) {
             }
         }
     });
+}
+
+function stepStock(pid, delta) {
+    var input = document.getElementById('qty-' + pid);
+    if (!input) { return; }
+    var cur = parseInt(input.value, 10);
+    if (isNaN(cur)) { cur = 0; }
+    input.value = Math.max(0, cur + delta);
+    saveProductStock(pid, input);
 }
 
 function toggleVariations(pid) {

@@ -92,7 +92,7 @@ while ($row = mysqli_fetch_assoc($empRecords)) {
     $price_display = "";
 
     // Check if product has combination-based variable prices
-    $varCheck = executeRequete("SELECT COUNT(*) as cnt, MIN(NULLIF(prix_vente,0)) as min_pv FROM produit_variations WHERE idproduit='" . intval($row['id']) . "'");
+    $varCheck = executeRequete("SELECT COUNT(*) as cnt, MIN(NULLIF(prix_vente,0)) as min_pv, COALESCE(SUM(quantite),0) as total_var_qty FROM produit_variations WHERE idproduit='" . intval($row['id']) . "'");
     $varData = mysqli_fetch_assoc($varCheck);
     $hasVariations = ($varData && intval($varData['cnt']) > 0);
     $variableBadge = $hasVariations
@@ -120,11 +120,12 @@ while ($row = mysqli_fetch_assoc($empRecords)) {
     // Photo
     $photo_html = photoProduits($row['id']);
 
-    // Stock Toggle Button Logic
-    $stock_status = intval(etatStockProduits($row['id']));
-    $stock_btn_color = ($stock_status === 1) ? '#10B981' : '#EF4444';
-    $stock_btn_text = ($stock_status === 1) ? 'En stock' : 'En rupture';
-    $stock_btn = '<button onclick="toggleStock('.$row['id'].', this)" data-status="'.$stock_status.'" type="button" class="admin-btn btn-sm" style="padding:0.4rem 0.6rem; width: 85px; font-weight:600; font-size:0.75rem; color:#fff; background-color:'.$stock_btn_color.'; border:none; border-radius:0.375rem; transition:background-color 0.2s;" data-tippy-content="Modifier l\'état du stock">'.$stock_btn_text.'</button>';
+    // Stock : lecture seule ici — la modification se fait uniquement dans le
+    // gestionnaire de stock (traçabilité). Le badge affiche la quantité totale.
+    $totalStockRow = max(0, intval($row['quantite'] ?? 0)) + ($varData ? max(0, intval($varData['total_var_qty'] ?? 0)) : 0);
+    $stock_btn_color = ($totalStockRow > 0) ? '#10B981' : '#EF4444';
+    $stock_btn_text = ($totalStockRow > 0) ? ($totalStockRow . ' en stock') : 'Épuisé';
+    $stock_btn = '<a href="index.php?r=stock_manager&produit='.$row['id'].'" class="admin-btn btn-sm" style="padding:0.4rem 0.6rem; width: 85px; font-weight:600; font-size:0.75rem; color:#fff; background-color:'.$stock_btn_color.'; border:none; border-radius:0.375rem; transition:background-color 0.2s; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;" data-tippy-content="Gérer le stock dans le gestionnaire de stock">'.$stock_btn_text.'</a>';
 
     $data[] = array(
         "" => '<input type="checkbox" class="sub_chk" data-id="'.$row['id'].'" style="position:relative;left:0;opacity:1">',

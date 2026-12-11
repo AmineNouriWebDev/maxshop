@@ -198,7 +198,45 @@ function etatStockProduits($id)
 	if ($total_stock <= 0) {
 		return '0';
 	}
-	return isset($data['etat_stock']) ? afficheChamp($data['etat_stock']) : '';
+	// Disponibilité toujours dérivée des quantités réelles (source de vérité),
+	// jamais du drapeau manuel etat_stock qui peut être désynchronisé.
+	return '1';
+}
+function stock_enregistrer_mouvement($connexion, $idproduit, $idvariation, $ancienne_quantite, $nouvelle_quantite, $source, $motif = '', $auteur = '')
+{
+	if (!$connexion) {
+		return;
+	}
+	static $table_ok = null;
+	if ($table_ok === null) {
+		$chk = mysqli_query($connexion, "SHOW TABLES LIKE 'stock_mouvements'");
+		$table_ok = ($chk && mysqli_num_rows($chk) > 0);
+	}
+	if (!$table_ok) {
+		return;
+	}
+	$idproduit = intval($idproduit);
+	if ($idproduit <= 0) {
+		return;
+	}
+	$ancienne_quantite = max(0, intval($ancienne_quantite));
+	$nouvelle_quantite = max(0, intval($nouvelle_quantite));
+	$delta = $nouvelle_quantite - $ancienne_quantite;
+	if ($delta === 0) {
+		return;
+	}
+	$idvar_sql = ($idvariation === null || intval($idvariation) <= 0) ? 'NULL' : intval($idvariation);
+	$source_esc = mysqli_real_escape_string($connexion, (string) $source);
+	$motif_esc = mysqli_real_escape_string($connexion, (string) $motif);
+	$auteur_esc = mysqli_real_escape_string($connexion, (string) $auteur);
+	mysqli_query($connexion, "INSERT INTO stock_mouvements (`idproduit`, `idvariation`, `ancienne_quantite`, `nouvelle_quantite`, `delta`, `source`, `motif`, `auteur`, `datecreation`) VALUES ($idproduit, $idvar_sql, $ancienne_quantite, $nouvelle_quantite, $delta, '$source_esc', '$motif_esc', '$auteur_esc', NOW())");
+}
+function stock_synchroniser_etat($connexion, $idproduit)
+{
+	if (!$connexion || intval($idproduit) <= 0) {
+		return;
+	}
+	mysqli_query($connexion, "UPDATE produits SET etat_stock = IF(quantite + COALESCE((SELECT SUM(quantite) FROM produit_variations WHERE idproduit = produits.id), 0) > 0, '1', '0') WHERE id = " . intval($idproduit));
 }
 function afficheAccueilProduits($id) 
 {

@@ -51,7 +51,7 @@
                                                     $catsCarac = [];
                                                     $resCatsCarac = mysqli_query($connexion, "SELECT cb.titre FROM caracteristiques_categories cc JOIN categories_blog cb ON cb.id = cc.idcategorie WHERE cc.idcaracteristique = " . intval($data['id']) . " ORDER BY cb.ordre ASC, cb.titre ASC");
                                                     if ($resCatsCarac) { while ($rowCatsCarac = mysqli_fetch_assoc($resCatsCarac)) { $catsCarac[] = trim((string) $rowCatsCarac['titre']); } }
-                                                    echo !empty($catsCarac) ? htmlspecialchars(implode(', ', $catsCarac), ENT_QUOTES, 'UTF-8') : '<span style="color:#64748b;">Toutes (non assignée)</span>';
+                                                    echo !empty($catsCarac) ? htmlspecialchars(implode(', ', $catsCarac), ENT_QUOTES, 'UTF-8') : '<span style="color:#dc2626;font-weight:600;">⚠️ Non assignée</span>';
                                                 ?></td>
                                                 <td><?php echo auteur_name($data['auteur']); ?><br/><?php echo timestampTDtodate($data['datecreation']); ?></td>
                                                 <td class="text-nowrap">

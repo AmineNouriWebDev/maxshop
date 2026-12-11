@@ -37,7 +37,7 @@
 
                                     <?php
                                     /* Extra generic images */
-                                    $req_gen = "SELECT id FROM `images_produit` WHERE `id_produit` = '" . $id . "'";
+                                    $req_gen = "SELECT id FROM `images_produit` WHERE `id_produit` = '" . $id . "' ORDER BY id ASC";
                                     $res_gen = executeRequete($req_gen);
                                     while ($dgen = mysqli_fetch_array($res_gen)) {
                                         $gSrc = imagesproduitSite($dgen['id']);
@@ -182,7 +182,7 @@
                                 <?php if ($etatStock == '1') { ?>
                                     <p class="avaibility"><i class="fa fa-circle"></i> En Stock</p>
                                 <?php } else { ?>
-                                    <p class="avaibility"><i class="fa fa-circle rupture"></i> En Rupture</p>
+                                    <p class="avaibility"><i class="fa fa-circle rupture"></i> Épuisé</p>
                                 <?php } ?>
 
                                 <!-- Desktop Price moved to the right column context (below) -->
@@ -485,7 +485,7 @@
                                                     buyBtn.innerHTML = '<i class="fa fa-times me-2"></i> RUPTURE DE STOCK';
                                                     buyBtn.classList.remove('btn-primary-tw');
                                                     buyBtn.classList.add('btn-secondary-tw');
-                                                    if (availP) availP.innerHTML = '<i class="fa fa-circle rupture"></i> En Rupture';
+                                                    if (availP) availP.innerHTML = '<i class="fa fa-circle rupture"></i> Épuisé';
                                                 } else {
                                                     buyBtn.disabled = false;
                                                     buyBtn.innerHTML = '<i class="fa fa-shopping-bag me-2"></i> ACHETER';
@@ -514,7 +514,7 @@
                                                 buyBtn.innerHTML = '<i class="fa fa-times me-2"></i> RUPTURE DE STOCK';
                                                 buyBtn.classList.remove('btn-primary-tw');
                                                 buyBtn.classList.add('btn-secondary-tw');
-                                                if (availP) availP.innerHTML = '<i class="fa fa-circle rupture"></i> En Rupture';
+                                                if (availP) availP.innerHTML = '<i class="fa fa-circle rupture"></i> Épuisé';
                                                 <?php } ?>
                                             }
                                         }
@@ -1525,7 +1525,7 @@ if ($sim_count > 0):
                                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                                             <path d="M16 10a4 4 0 0 1-8 0" />
                                         </svg>
-                                        <?php echo ($sp_stock ? 'Ajouter' : 'Rupture'); ?>
+                                        <?php echo ($sp_stock ? 'Ajouter' : 'Épuisé'); ?>
                                     </button>
 
                                     <button class="hp-btn-compare-mobile compare-ol"
