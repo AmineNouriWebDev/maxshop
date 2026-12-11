@@ -35,7 +35,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
 			$base_name = str_replace([' ', 'é', 'è', 'à', 'ù', 'ç'], ['-', 'e', 'e', 'a', 'u', 'c'], $base_name);
 			$dest_base = "../media/blog/" . $base_name;
 			
-			$webp_filename = convertAndSaveWebP($_FILES['photo']['tmp_name'], $dest_base);
+			$webp_filename = convertAndSaveSquareWebP($_FILES['photo']['tmp_name'], $dest_base);
 			if ($webp_filename) {
 				$photo = $webp_filename;
 			} else {
@@ -82,7 +82,8 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                                       <div class="admin-form-group">
                                         <label>Image</label>
                                         <div class="controls">
-                                            <input type="file" name="photo" class="admin-input"> 
+                                            <input type="file" name="photo" class="admin-input">
+                                            <small style="display:block;margin-top:5px;color:#64748b;">L’image sera automatiquement cadrée en carré (256×256) — adaptée aux icônes du menu vertical du site.</small> 
                                         </div>
                                     </div>
                                      </div>

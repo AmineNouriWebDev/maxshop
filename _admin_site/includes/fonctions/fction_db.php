@@ -258,6 +258,55 @@ if (!function_exists('convertAndSaveWebP')) {
         return false;
     }
 }
+// Cadrage carré (256x256) pour les images de catégories utilisées comme icônes
+// dans le menu vertical du site : recadrage centré puis redimensionnement.
+if (!function_exists('convertAndSaveSquareWebP')) {
+    function convertAndSaveSquareWebP($source, $destination_base, $size = 256) {
+        $info = @getimagesize($source);
+        if ($info === false) return false;
+        $mime = $info['mime'];
+        $image = false;
+        if ($mime == 'image/jpeg' && function_exists('imagecreatefromjpeg')) $image = @imagecreatefromjpeg($source);
+        elseif ($mime == 'image/png' && function_exists('imagecreatefrompng')) {
+            $image = @imagecreatefrompng($source);
+            if($image) {
+                imagepalettetotruecolor($image);
+                imagealphablending($image, true);
+                imagesavealpha($image, true);
+            }
+        } elseif ($mime == 'image/webp' && function_exists('imagecreatefromwebp')) $image = @imagecreatefromwebp($source);
+        elseif ($mime == 'image/gif' && function_exists('imagecreatefromgif')) $image = @imagecreatefromgif($source);
+        if ($image === false) return false;
+
+        $largeur = imagesx($image);
+        $hauteur = imagesy($image);
+        $cote = min($largeur, $hauteur);
+        $x = (int) (($largeur - $cote) / 2);
+        $y = (int) (($hauteur - $cote) / 2);
+        $dest = imagecreatetruecolor($size, $size);
+        imagealphablending($dest, false);
+        imagesavealpha($dest, true);
+        $transparent = imagecolorallocatealpha($dest, 0, 0, 0, 127);
+        imagefilledrectangle($dest, 0, 0, $size, $size, $transparent);
+        imagecopyresampled($dest, $image, 0, 0, $x, $y, $size, $size, $cote, $cote);
+        imagedestroy($image);
+
+        if (function_exists('imagewebp')) {
+            $final_dest = $destination_base . '.webp';
+            imagewebp($dest, $final_dest, 85);
+            imagedestroy($dest);
+            return basename($final_dest);
+        }
+        if (function_exists('imagepng')) {
+            $final_dest = $destination_base . '.png';
+            imagepng($dest, $final_dest, 6);
+            imagedestroy($dest);
+            return basename($final_dest);
+        }
+        imagedestroy($dest);
+        return false;
+    }
+}
 
 // Generate PWA Icons (192 and 512)
 if (!function_exists('generatePwaIcons')) {

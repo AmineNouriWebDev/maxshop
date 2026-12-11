@@ -98,7 +98,6 @@ document.addEventListener('click', function (e) {
 <?php endif; ?>
 <?php if ($navLayout === 'vertical'): ?>
 <aside class="site-side-nav" aria-label="Navigation latérale">
-  <a href="<?php echo lienAccueil(); ?>" class="side-nav-logo"><img src="media/site/<?php echo $logo; ?>" alt="Shop"></a>
   <div class="side-nav-heading">Catégories</div>
   <?php foreach ($nav_categories as $catV): ?>
     <a href="<?php echo lienCategories($catV['link']); ?>" class="side-nav-link lvl0"><span class="side-nav-icon"><?php if (!empty($catV['image'])): ?><img src="media/blog/<?php echo htmlspecialchars($catV['image'], ENT_QUOTES, 'UTF-8'); ?>" alt=""><?php else: ?><span class="side-nav-initial"><?php echo htmlspecialchars(mb_strtoupper(mb_substr(trim((string) $catV['titre']), 0, 1))); ?></span><?php endif; ?></span><span class="side-nav-label"><?php echo htmlspecialchars($catV['titre']); ?></span></a>
@@ -112,11 +111,11 @@ document.addEventListener('click', function (e) {
   <?php if (!empty($nav_pages)): ?>
   <div class="side-nav-heading">Pages</div>
   <?php foreach ($nav_pages as $pageV): ?>
-    <a href="<?php echo (link_externePage($pageV['id']) != '') ? link_externePage($pageV['id']) : lienContenu($pageV['id']); ?>" class="side-nav-link lvl0"><span class="side-nav-icon"><span class="side-nav-initial"><?php echo htmlspecialchars(mb_strtoupper(mb_substr(trim(titrePage($pageV['id'])), 0, 1))); ?></span></span><span class="side-nav-label"><?php echo titrePage($pageV['id']); ?></span></a>
+    <a href="<?php echo (link_externePage($pageV['id']) != '') ? link_externePage($pageV['id']) : lienContenu($pageV['id']); ?>" class="side-nav-link lvl0 page-link"><span class="side-nav-icon"><span class="side-nav-initial"><?php echo htmlspecialchars(mb_strtoupper(mb_substr(trim(titrePage($pageV['id'])), 0, 1))); ?></span></span><span class="side-nav-label"><?php echo titrePage($pageV['id']); ?></span></a>
   <?php endforeach; ?>
   <?php endif; ?>
   <button type="button" class="side-nav-toggle" onclick="toggleSideNavCollapsed()" title="Réduire / agrandir le menu">
-    <i class="fa fa-chevron-left side-nav-toggle-icon"></i><span class="side-nav-label">Réduire le menu</span>
+    <i class="fa fa-chevron-left side-nav-toggle-icon"></i>
   </button>
 </aside>
 <?php endif; ?>
@@ -645,7 +644,7 @@ document.addEventListener('click', function (e) {
   .side-nav-icon img { width: 27px; height: 27px; object-fit: cover; border-radius: 50%; border: 1.5px solid var(--shop-border); background: #fff; }
   .side-nav-initial { width: 27px; height: 27px; border-radius: 50%; background: color-mix(in srgb, var(--shop-primary) 14%, transparent); color: var(--shop-primary); display: inline-flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 800; }
   .side-nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--shop-text-muted); opacity: .55; }
-  .side-nav-toggle { margin-top: auto; display: flex; align-items: center; gap: 10px; width: 100%; padding: .6rem; border: 1.5px solid var(--shop-border); border-radius: .65rem; background: color-mix(in srgb, var(--shop-primary) 7%, transparent); color: var(--shop-primary); font-weight: 700; font-size: .83rem; cursor: pointer; font-family: inherit; transition: all 150ms ease; position: sticky; bottom: 0; }
+  .side-nav-toggle { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: .6rem; border: 1.5px solid var(--shop-border); border-radius: .65rem; background: color-mix(in srgb, var(--shop-primary) 7%, transparent); color: var(--shop-primary); font-weight: 700; font-size: .83rem; cursor: pointer; font-family: inherit; transition: all 150ms ease; position: sticky; bottom: 0; }
   .side-nav-toggle:hover { background: color-mix(in srgb, var(--shop-primary) 13%, transparent); }
   .side-nav-toggle-icon { transition: transform 200ms ease; flex-shrink: 0; }
   .side-nav-link:hover { background: color-mix(in srgb, var(--shop-primary) 9%, transparent); color: var(--shop-primary); text-decoration: none; }
@@ -662,6 +661,7 @@ document.addEventListener('click', function (e) {
     body.nav-mode-vertical.nav-collapsed .side-nav-label { display: none; }
     body.nav-mode-vertical.nav-collapsed .side-nav-link.lvl1,
     body.nav-mode-vertical.nav-collapsed .side-nav-link.lvl2 { display: none; }
+    body.nav-mode-vertical.nav-collapsed .side-nav-link.page-link { display: none; }
     body.nav-mode-vertical.nav-collapsed .side-nav-link { justify-content: center; padding: .5rem; }
     body.nav-mode-vertical.nav-collapsed .side-nav-toggle { justify-content: center; }
     body.nav-mode-vertical.nav-collapsed .side-nav-toggle-icon { transform: rotate(180deg); }
