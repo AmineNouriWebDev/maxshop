@@ -26,7 +26,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
 	$nbr_chaine_hd       = 0;
 	$remarque  	         = formReception($_POST['remarque']);
 	$video	             = formReception($_POST['video']);
-	$ordre 		         = formReception($_POST['ordre']);
+	$ordre 		         = (isset($_POST['ordre']) && $_POST['ordre'] !== '') ? formReception($_POST['ordre']) : afficheMaxOrdre('produits', 1);
 	$etat 		         = formReception($_POST['etat']);
 	$titre_page          = FormChampSpeciaux(formReception($_POST['titre_page']));
 	$keywords 	         = formReception($_POST['keywords']);
@@ -370,13 +370,89 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                                       <div class="admin-form-group">
                                         <label>Image Principale du produit</label>
                                         <div class="controls">
-                                            <input type="file" name="photos[]" multiple class="admin-input" accept="image/jpeg, image/png, image/webp"> 
-                                            <small style="display: block; margin-top: 5px; color: #64748b;">La première sélectionnée sera l'image principale, les autres seront des images secondaires. Elles seront optimisées (WebP).</small>
+                                            <input type="file" name="photos[]" id="photosProduitInput" multiple class="admin-input" accept="image/jpeg, image/png, image/webp">
+                                            <small style="display: block; margin-top: 5px; color: #64748b;">Vous pouvez sélectionner plusieurs images. Glissez les miniatures pour définir l'ordre d'affichage : la première sera l'image principale, les autres seront des images secondaires. Elles seront optimisées (WebP).</small>
+                                            <div id="photosPreview" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"></div>
                                         </div>
                                     </div>
                                      </div>
                                     </div>
                                     
+
+<script>
+// Aperçu des images du produit : miniatures, suppression (x) et glisser-déposer pour l'ordre.
+// La file JS est la source de verite : l'input est resynchronise a chaque changement,
+// donc l'ordre affiche est celui envoye au serveur (1re image = principale).
+(function () {
+    var input = document.getElementById('photosProduitInput');
+    var preview = document.getElementById('photosPreview');
+    if (!input || !preview) { return; }
+    var queue = [];
+    function syncInput() {
+        var dt = new DataTransfer();
+        queue.forEach(function (f) { dt.items.add(f); });
+        input.files = dt.files;
+    }
+    function render() {
+        preview.innerHTML = '';
+        queue.forEach(function (file, idx) {
+            var card = document.createElement('div');
+            card.draggable = true;
+            card.title = file.name;
+            card.style.cssText = 'position:relative;width:112px;border:1px solid var(--color-border,#ddd);border-radius:8px;overflow:hidden;background:#fff;cursor:grab;';
+            var img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.alt = file.name;
+            img.style.cssText = 'width:112px;height:90px;object-fit:cover;display:block;pointer-events:none;';
+            card.appendChild(img);
+            if (idx === 0) {
+                var badge = document.createElement('span');
+                badge.textContent = 'Principale';
+                badge.style.cssText = 'position:absolute;left:0;bottom:24px;background:var(--color-primary,#5a31f4);color:#fff;font-size:10px;padding:2px 6px;border-radius:0 8px 8px 0;pointer-events:none;';
+                card.appendChild(badge);
+            }
+            var name = document.createElement('div');
+            name.textContent = file.name;
+            name.style.cssText = 'font-size:10px;color:#64748b;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;';
+            card.appendChild(name);
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = '\u00d7';
+            btn.title = 'Retirer cette image';
+            btn.style.cssText = 'position:absolute;top:4px;right:4px;width:22px;height:22px;border:none;border-radius:50%;background:rgba(220,38,38,.92);color:#fff;font-size:15px;line-height:1;cursor:pointer;z-index:2;';
+            btn.addEventListener('click', function (e) {
+                e.preventDefault(); e.stopPropagation();
+                queue.splice(idx, 1);
+                syncInput(); render();
+            });
+            card.appendChild(btn);
+            card.addEventListener('dragstart', function (e) {
+                e.dataTransfer.setData('text/plain', String(idx));
+                e.dataTransfer.effectAllowed = 'move';
+                card.style.opacity = '.5';
+            });
+            card.addEventListener('dragend', function () { card.style.opacity = ''; });
+            card.addEventListener('dragover', function (e) { e.preventDefault(); card.style.outline = '2px dashed var(--color-primary,#5a31f4)'; });
+            card.addEventListener('dragleave', function () { card.style.outline = ''; });
+            card.addEventListener('drop', function (e) {
+                e.preventDefault();
+                card.style.outline = '';
+                var from = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                if (isNaN(from) || from === idx || from < 0 || from >= queue.length) { return; }
+                var moved = queue.splice(from, 1)[0];
+                queue.splice(idx, 0, moved);
+                syncInput(); render();
+            });
+            preview.appendChild(card);
+        });
+    }
+    input.addEventListener('change', function () {
+        Array.prototype.forEach.call(input.files, function (f) { queue.push(f); });
+        syncInput();
+        render();
+    });
+})();
+</script>
 									<div class="row">
 										<div class="col-md-6">
 											<div class="admin-form-group">
@@ -431,6 +507,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
         	                                        } 
         	                                     ?> 
 												</select>
+												<div id="marqueProduitHint" style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.35rem;"></div>
 											</div>
 											</div>
 										</div>
@@ -457,6 +534,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                                                     }
                                                      ?>
                 								    </select>
+                								    <div id="caracCategorieHint" style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.35rem;"></div>
                 								</div>
                 							</div>
         							    </div>
@@ -713,27 +791,6 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajout' )
                                             </label>
                                         </div>
                                     </div>
-                                    <div class="row">
-                                     <div class="col-md-6">
-                                      <div class="admin-form-group">
-                                        <label>Ancre</label>
-                                        <div class="controls">
-                                            <input type="text" name="ancre" value="" class="admin-input"> 
-                                        </div>
-                                    </div>
-                                     </div>
-                                    </div>
-                                    <div class="row">
-                                     <div class="col-md-2">
-                                      <div class="admin-form-group">
-                                        <label>Ordre</label>
-                                        <div class="controls">
-                                            <input type="text" name="ordre" value="<?php echo afficheMaxOrdre('produits',1); ?>" class="admin-input"> 
-                                        </div>
-                                    </div>
-                                     </div>
-                                    </div>
-                                    
                                     <div class="row">
                                      <div class="col-md-6">
                                        <div class="admin-form-group">

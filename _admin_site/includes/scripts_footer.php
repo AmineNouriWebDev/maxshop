@@ -334,6 +334,80 @@
         });
     </script>
     <script>
+    // Produit (ajout / modification) : la marque et les caractéristiques
+    // proposées suivent la catégorie choisie (marques de la catégorie
+    // parente ; caractéristiques affectées à la catégorie ou à ses parentes).
+    jQuery(document).ready(function() {
+        var $catP = jQuery('#select1[name="categorie"]');
+        var $marqueP = jQuery('#select2[name="marque"]');
+        if (!$catP.length || !$marqueP.length) { return; }
+
+        function chargerMarquesProduit(idcategorie) {
+            var prev = $marqueP.val();
+            jQuery.ajax({
+                url: 'ajax_marques_par_categorie.php', type: 'GET',
+                data: { idcategorie: idcategorie }, dataType: 'json',
+                success: function(resp) {
+                    if (!resp || resp.status !== 'success') { return; }
+                    var html = '<option value="0">-- Sélectionner --</option>';
+                    jQuery.each(resp.marques, function(i, m) {
+                        html += '<option value="' + m.id + '">' + jQuery('<span>').text(m.raison).html() + '</option>';
+                    });
+                    $marqueP.html(html);
+                    if (prev && prev !== '0' && $marqueP.find('option[value="' + prev + '"]').length) { $marqueP.val(prev); }
+                    var hint = document.getElementById('marqueProduitHint');
+                    if (hint) {
+                        var lien = '<a href="index.php?r=categoriesMarques&id=' + (resp.idcategorie_root || idcategorie) + '">Gérer les liaisons</a>';
+                        if (idcategorie <= 0) { hint.textContent = ''; }
+                        else if (resp.source === 'liaison') { hint.innerHTML = resp.nb + ' marque(s) de la catégorie parente. ' + lien; }
+                        else if (resp.source === 'produits') { hint.innerHTML = 'Aucune liaison définie pour la catégorie parente : marques déjà utilisées dans ses produits. ' + lien; }
+                        else { hint.textContent = 'Aucune marque rattachée à cette catégorie : toutes les marques actives sont proposées.'; }
+                    }
+                }
+            });
+        }
+
+        function chargerCaracsProduit(idcategorie) {
+            var $caracP = jQuery('#mySelect2');
+            if (!$caracP.length) { return; }
+            jQuery.ajax({
+                url: 'ajax_caracteristiques_par_categorie.php', type: 'GET',
+                data: { idcategorie: idcategorie }, dataType: 'json',
+                success: function(resp) {
+                    if (!resp || resp.status !== 'success') { return; }
+                    var html = '';
+                    jQuery.each(resp.caracteristiques, function(i, c) {
+                        html += '<option value="' + c.id + '">' + jQuery('<span>').text(c.titre).html() + '</option>';
+                    });
+                    if ($caracP.data('select2')) { $caracP.select2('destroy'); }
+                    $caracP.html(html);
+                    $caracP.select2({ placeholder: '-- Sélectionnez --' });
+                    var $list = jQuery('#list-carac');
+                    if ($list.length) {
+                        if ($list.data('select2')) { $list.select2('destroy'); }
+                        $list.html('');
+                        $list.select2({ placeholder: '-- Sélectionnez --' });
+                    }
+                    if (typeof getCaracteristique === 'function') { getCaracteristique(); }
+                    var hintC = document.getElementById('caracCategorieHint');
+                    if (hintC) {
+                        hintC.textContent = idcategorie > 0
+                            ? resp.nb + ' caractéristique(s) applicable(s) à cette catégorie (les siennes et celles de ses catégories parentes).'
+                            : '';
+                    }
+                }
+            });
+        }
+
+        $catP.on('change', function() {
+            var idc = parseInt($catP.val(), 10) || 0;
+            $marqueP.val('0');
+            chargerMarquesProduit(idc);
+            chargerCaracsProduit(idc);
+        });
+    });
+    </script>
+    <script>
     // Date Picker
     jQuery('.mydatepicker, #datepicker').datepicker({
     format: 'dd/mm/yyyy',
@@ -570,7 +644,7 @@
                                         $marqueSel.html(html);
                                         var hint = '';
                                         if (idcategorie > 0) {
-                                            var lienLiaisons = ' <a href="index.php?r=categoriesMarques&id=' + idcategorie + '">Gérer les liaisons</a>';
+                                            var lienLiaisons = ' <a href="index.php?r=categoriesMarques&id=' + (resp.idcategorie_root || idcategorie) + '">Gérer les liaisons</a>';
                                             if (resp.source === 'liaison') {
                                                 hint = resp.nb + ' marque(s) liée(s) à cette catégorie.' + lienLiaisons;
                                             } else if (resp.source === 'produits') {

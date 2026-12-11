@@ -2,18 +2,53 @@
                 <!-- Start Page Content -->
                 <!-- ============================================================== -->
                 <!-- Row -->
-<?php 
+<?php
+
+// Affectations caractéristique <-> catégories (migration 000009)
+if (!function_exists('carac_sauver_categories')) {
+    function carac_sauver_categories($idcarac, $idsCat)
+    {
+        global $connexion;
+        if (!$connexion || intval($idcarac) <= 0) { return; }
+        $chk = mysqli_query($connexion, "SHOW TABLES LIKE 'caracteristiques_categories'");
+        if (!$chk || mysqli_num_rows($chk) === 0) { return; }
+        mysqli_query($connexion, "DELETE FROM caracteristiques_categories WHERE idcaracteristique = " . intval($idcarac));
+        foreach (array_unique(array_map('intval', (array) $idsCat)) as $idcat) {
+            if ($idcat > 0) {
+                mysqli_query($connexion, "INSERT IGNORE INTO caracteristiques_categories (`idcaracteristique`, `idcategorie`) VALUES (" . intval($idcarac) . ", $idcat)");
+            }
+        }
+    }
+}
+if (!function_exists('carac_categories_liees')) {
+    function carac_categories_liees($idcarac)
+    {
+        global $connexion;
+        $ids = [];
+        if ($connexion && intval($idcarac) > 0) {
+            $chk = mysqli_query($connexion, "SHOW TABLES LIKE 'caracteristiques_categories'");
+            if ($chk && mysqli_num_rows($chk) > 0) {
+                $res = mysqli_query($connexion, "SELECT idcategorie FROM caracteristiques_categories WHERE idcaracteristique = " . intval($idcarac));
+                if ($res) {
+                    while ($row = mysqli_fetch_assoc($res)) { $ids[] = intval($row['idcategorie']); }
+                }
+            }
+        }
+        return $ids;
+    }
+}
 if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 {
 	$id  	             = formReception($_POST['id']);
 	$titre  	         = formReception($_POST['titre']);
-	$ordre 		         = formReception($_POST['ordre']);
+	$ordre 		         = ordreCaracteristiques(intval($_POST['id'])); // champ Ordre retire du formulaire
 	$etat 		         = formReception($_POST['etat']);	
 	
 	$link    		     = nett(formReception($_POST['titre']));
 		$requete = "UPDATE `caracteristiques` set `titre`='".$titre."' ,`link`='".$link."' ,`ordre`='".$ordre."',`etat`='".$etat."' WHERE `id`='".$id."'";
 		
 		$result  = executeRequete($requete);
+		carac_sauver_categories(intval($id), isset($_POST['categories']) ? $_POST['categories'] : []);
 
 
 	?>
@@ -25,6 +60,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 	<?php
 	//echo $strSQL
 }
+$caracLinkedCats = carac_categories_liees(isset($_GET['id']) ? intval($_GET['id']) : 0);
 ?>
                 <div class="row">
                     <div class="col-12">
@@ -38,17 +74,34 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                             <input type="text" name="titre" value="<?php echo titreCaracteristiques($_GET['id']);?>" class="form-control" required data-validation-required-message="Ce champ est obligatoire"> </div>
                                     </div>         
 									
+
                                     <div class="row">
-                                     <div class="col-md-2">
+                                     <div class="col-md-12">
                                       <div class="form-group">
-                                        <h5>Ordre</h5>
-                                        <div class="controls">
-                                            <input type="text" name="ordre" value="<?php echo ordreCaracteristiques($_GET['id']);?>" class="form-control"> 
+                                        <h5>Catégories concernées</h5>
+                                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px;max-height:240px;overflow-y:auto;border:1px solid #ddd;border-radius:6px;padding:10px 12px;">
+                                        <?php
+                                        $reqCatParent = 'SELECT id, titre FROM `categories_blog` WHERE `etat`="1" AND `idparent`="0" ORDER BY `ordre` ASC, `titre` ASC';
+                                        $resCatParent = executeRequete($reqCatParent);
+                                        while ($catP = mysqli_fetch_assoc($resCatParent)) {
+                                            echo '<label style="display:flex;gap:6px;align-items:center;font-weight:600;"><input type="checkbox" name="categories[]" value="' . intval($catP['id']) . '"' . (in_array(intval($catP['id']), $caracLinkedCats, true) ? ' checked' : '') . '> ' . htmlspecialchars(trim($catP['titre']), ENT_QUOTES, 'UTF-8') . '</label>';
+                                            $reqCatSub = 'SELECT id, titre FROM `categories_blog` WHERE `etat`="1" AND `idparent`="' . intval($catP['id']) . '" ORDER BY `ordre` ASC, `titre` ASC';
+                                            $resCatSub = executeRequete($reqCatSub);
+                                            while ($catS = mysqli_fetch_assoc($resCatSub)) {
+                                                echo '<label style="display:flex;gap:6px;align-items:center;padding-left:14px;"><input type="checkbox" name="categories[]" value="' . intval($catS['id']) . '"' . (in_array(intval($catS['id']), $caracLinkedCats, true) ? ' checked' : '') . '> &#8618; ' . htmlspecialchars(trim($catS['titre']), ENT_QUOTES, 'UTF-8') . '</label>';
+                                                $reqCatGrand = 'SELECT id, titre FROM `categories_blog` WHERE `etat`="1" AND `idparent`="' . intval($catS['id']) . '" ORDER BY `ordre` ASC, `titre` ASC';
+                                                $resCatGrand = executeRequete($reqCatGrand);
+                                                while ($catG = mysqli_fetch_assoc($resCatGrand)) {
+                                                    echo '<label style="display:flex;gap:6px;align-items:center;padding-left:28px;"><input type="checkbox" name="categories[]" value="' . intval($catG['id']) . '"' . (in_array(intval($catG['id']), $caracLinkedCats, true) ? ' checked' : '') . '> &#8618; ' . htmlspecialchars(trim($catG['titre']), ENT_QUOTES, 'UTF-8') . '</label>';
+                                                }
+                                            }
+                                        }
+                                        ?>
                                         </div>
-                                    </div>
+                                        <small style="color:#64748b;">Aucune catégorie cochée = caractéristique proposée partout. Une sous-catégorie hérite des caractéristiques de sa catégorie parente.</small>
+                                      </div>
                                      </div>
                                     </div>
-                                    
                                     <div class="row">
 										<div class="col-md-6">
 											<div class="form-group">

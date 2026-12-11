@@ -5,6 +5,9 @@
  * Source prioritaire : la liaison explicite `categories_marques`
  * (une marque peut appartenir à plusieurs catégories), gérée depuis
  * la page « Associer Marques » (?r=categoriesMarques&id=…).
+ * Les marques sont affectées aux catégories parentes uniquement :
+ * la catégorie sélectionnée est résolue vers sa racine, dont on
+ * renvoie les marques liées (les sous-catégories en héritent).
  * Si aucune liaison n'est définie pour la catégorie (et ses
  * sous-catégories), on retombe sur les marques réellement présentes
  * dans les produits de la catégorie. Si la catégorie n'a ni liaison
@@ -43,9 +46,27 @@ $sqlToutes = "SELECT id, raison FROM marques WHERE etat = '1' ORDER BY raison AS
 if ($idcategorie <= 0) {
     $marques = ajax_marques_liste($sqlToutes);
     $source = 'toutes';
+    $idRoot = 0;
 } else {
-    // Catégorie sélectionnée + ses sous-catégories et petites-enfants
-    // (même hiérarchie que l'écran catégories : parent / sous / petit-enfant).
+    // Les marques sont affectées aux catégories parentes uniquement :
+    // une sous-catégorie hérite des marques de sa racine (catégorie parente).
+    $idRoot = $idcategorie;
+    $garde = 0;
+    while ($garde++ < 10) {
+        $resParent = executeRequete("SELECT idparent FROM categories_blog WHERE id = " . $idRoot);
+        if (!$resParent || mysqli_num_rows($resParent) === 0) {
+            break;
+        }
+        $rowParent = mysqli_fetch_assoc($resParent);
+        $idParent = intval($rowParent['idparent']);
+        if ($idParent <= 0) {
+            break;
+        }
+        $idRoot = $idParent;
+    }
+
+    // Ensemble de la catégorie sélectionnée (pour le repli produits) :
+    // elle-même + ses sous-catégories et petites-enfants.
     $ids = [$idcategorie];
     $resEnfants = executeRequete("SELECT id FROM categories_blog WHERE idparent = " . $idcategorie);
     $enfants = [];
@@ -65,11 +86,11 @@ if ($idcategorie <= 0) {
     }
     $idsIn = implode(',', array_map('intval', array_unique($ids)));
 
-    // 1) Liaisons explicites catégorie <-> marque
+    // 1) Liaisons explicites de la catégorie parente (racine) uniquement
     $marques = ajax_marques_liste(
         "SELECT DISTINCT m.id, m.raison FROM categories_marques cm
          JOIN marques m ON m.id = cm.idmarque
-         WHERE cm.idcategorie IN (" . $idsIn . ") AND m.etat = '1'
+         WHERE cm.idcategorie = " . $idRoot . " AND m.etat = '1'
          ORDER BY m.raison ASC"
     );
     $source = 'liaison';
@@ -96,6 +117,7 @@ if ($idcategorie <= 0) {
 echo json_encode([
     'status' => 'success',
     'idcategorie' => $idcategorie,
+    'idcategorie_root' => isset($idRoot) ? $idRoot : 0,
     'source' => $source,
     'nb' => count($marques),
     'marques' => $marques,

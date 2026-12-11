@@ -32,6 +32,7 @@
                                         <thead>
                                             <tr>
                                                 <th>Caractéristique</th>
+                                                <th>Catégories concernées</th>
                                                 <th>Créée par /Date</th>
                                                 <th class="text-nowrap">Action</th>
                                             </tr>
@@ -46,6 +47,12 @@
 								         ?>
                                             <tr>
                                                 <td><?php echo afficheChamp($data['titre']); ?></td>
+                                                <td><?php
+                                                    $catsCarac = [];
+                                                    $resCatsCarac = mysqli_query($connexion, "SELECT cb.titre FROM caracteristiques_categories cc JOIN categories_blog cb ON cb.id = cc.idcategorie WHERE cc.idcaracteristique = " . intval($data['id']) . " ORDER BY cb.ordre ASC, cb.titre ASC");
+                                                    if ($resCatsCarac) { while ($rowCatsCarac = mysqli_fetch_assoc($resCatsCarac)) { $catsCarac[] = trim((string) $rowCatsCarac['titre']); } }
+                                                    echo !empty($catsCarac) ? htmlspecialchars(implode(', ', $catsCarac), ENT_QUOTES, 'UTF-8') : '<span style="color:#64748b;">Toutes (non assignée)</span>';
+                                                ?></td>
                                                 <td><?php echo auteur_name($data['auteur']); ?><br/><?php echo timestampTDtodate($data['datecreation']); ?></td>
                                                 <td class="text-nowrap">
                                                     <a href="index.php?r=mcaracteristiques&id=<?php echo afficheChamp($data['id']); ?>" data-toggle="tooltip" data-original-title="Modifier"> <i class="fa fa-pencil text-inverse m-r-10"></i> </a>
