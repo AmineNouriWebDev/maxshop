@@ -19,6 +19,28 @@ if (isset($_POST['action_cmd'])) {
 }
 
 $idclient = isset($_GET['id']) ? intval($_GET['id']) : 0;
+
+// KPI + options du filtre par état
+$kpiTotalCmd = 0; $kpiAttenteCmd = 0; $kpiCaCmd = 0; $kpiAujCmd = 0;
+$resKpiCmd = mysqli_query($connexion, "SELECT COUNT(*) AS total, SUM(CASE WHEN etat = 1 THEN 1 ELSE 0 END) AS attente, SUM(CASE WHEN etat <> 4 THEN total ELSE 0 END) AS ca FROM commandes");
+if ($resKpiCmd && ($rowKpiCmd = mysqli_fetch_assoc($resKpiCmd))) {
+    $kpiTotalCmd = intval($rowKpiCmd['total']);
+    $kpiAttenteCmd = intval($rowKpiCmd['attente']);
+    $kpiCaCmd = floatval($rowKpiCmd['ca']);
+}
+$debutJourCmd = strtotime(date('Y-m-d 00:00:00'));
+$finJourCmd = $debutJourCmd + 86400;
+$resKpiAujCmd = mysqli_query($connexion, "SELECT COUNT(*) AS nb FROM commandes WHERE CAST(`date` AS UNSIGNED) BETWEEN $debutJourCmd AND $finJourCmd");
+if ($resKpiAujCmd && ($rowKpiAujCmd = mysqli_fetch_assoc($resKpiAujCmd))) {
+    $kpiAujCmd = intval($rowKpiAujCmd['nb']);
+}
+$etatsFiltreCmd = [];
+$resEtatsFiltreCmd = executeRequete("SELECT id, etat FROM etat_commandes ORDER BY id ASC");
+if ($resEtatsFiltreCmd) {
+    while ($rEtatFiltreCmd = mysqli_fetch_assoc($resEtatsFiltreCmd)) {
+        $etatsFiltreCmd[intval($rEtatFiltreCmd['id'])] = (string) $rEtatFiltreCmd['etat'];
+    }
+}
 ?>
 
 <div class="row">
@@ -44,15 +66,45 @@ $idclient = isset($_GET['id']) ? intval($_GET['id']) : 0;
 						</button>
                     </div>
                 </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:1rem;">
+                    <div style="flex:1;min-width:150px;border:1.5px solid var(--color-border);border-radius:12px;padding:12px 16px;background:var(--color-bg-secondary,rgba(0,0,0,.02));">
+                        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-muted);">Total commandes</div>
+                        <div style="font-size:1.35rem;font-weight:800;"><?php echo $kpiTotalCmd; ?></div>
+                    </div>
+                    <div style="flex:1;min-width:150px;border:1.5px solid #F59E0B;border-radius:12px;padding:12px 16px;background:#FEF3C7;">
+                        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#92400E;">En attente</div>
+                        <div style="font-size:1.35rem;font-weight:800;color:#92400E;"><?php echo $kpiAttenteCmd; ?></div>
+                    </div>
+                    <div style="flex:1;min-width:150px;border:1.5px solid #10B981;border-radius:12px;padding:12px 16px;background:#D1FAE5;">
+                        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#065F46;">Chiffre d’affaires (hors annulées)</div>
+                        <div style="font-size:1.35rem;font-weight:800;color:#065F46;"><?php echo number_format($kpiCaCmd, 3, '.', ''); ?> DT</div>
+                    </div>
+                    <div style="flex:1;min-width:150px;border:1.5px solid var(--color-primary);border-radius:12px;padding:12px 16px;background:rgba(90,49,244,.07);">
+                        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--color-primary);">Aujourd’hui</div>
+                        <div style="font-size:1.35rem;font-weight:800;color:var(--color-primary);"><?php echo $kpiAujCmd; ?></div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:1rem;">
+                    <label for="filterEtatCmd" style="font-weight:600;font-size:.88rem;margin:0;">État :</label>
+                    <select id="filterEtatCmd" class="admin-input admin-select" style="max-width:240px;padding:.45rem .8rem;">
+                        <option value="0">Toutes les commandes</option>
+                        <?php foreach ($etatsFiltreCmd as $idEtatF => $labelEtatF): ?>
+                            <option value="<?php echo intval($idEtatF); ?>"><?php echo htmlspecialchars($labelEtatF); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <span style="font-size:.8rem;color:var(--color-text-muted);">Astuce : cliquez sur le chevron d’une commande pour afficher ses articles, et changez son état directement dans la colonne État.</span>
+                </div>
                 <div class="table-responsive">
                     <input type="hidden" id="idclient_filter" value="<?php echo $idclient; ?>">
                     <table id="tableCmd" class="admin-table">
                         <thead>
                             <tr>
                                 <th ><input type="checkbox" id="checkAllCmd" style="position:relative;left:0;opacity:1"></th>
+                                <th style="width:32px;"></th>
                                 <th >id</th>
                                 <th >N° Commande</th>
                                 <th >Client</th>
+                                <th >Produits commandés</th>
                                 <th >Montant</th>
                                 <th >Etat</th>
                                 <th >Action</th>

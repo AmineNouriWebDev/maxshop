@@ -80,7 +80,7 @@ function navGroupActive($routes, $current) {
             <a href="index.php?r=produits" class="admin-subnav-item<?php echo navActive('produits', $current_route); ?>">Liste des produits</a>
             <a href="index.php?r=nproduits" class="admin-subnav-item<?php echo navActive('nproduits', $current_route); ?>">Ajouter un produit</a>
             <a href="index.php?r=stock_manager" class="admin-subnav-item<?php echo navActive('stock_manager', $current_route); ?>">📦 Gestion des Stocks</a>
-            <a href="index.php?r=demandes_produits" class="admin-subnav-item<?php echo navActive('demandes_produits', $current_route); ?>">Propositions Produits</a>
+            <a href="index.php?r=demandes_produits" class="admin-subnav-item<?php echo navActive('demandes_produits', $current_route); ?>">Propositions Produits <span class="admin-nav-badge" id="badge-demandes" style="display:none;">0</span></a>
             <?php if (admin_can('catalogue.configurateur')): ?>
             <a href="index.php?r=configurateur" class="admin-subnav-item<?php echo navActive('configurateur', $current_route); ?>">🛠️ Kits Configurateur</a>
             <?php endif; ?>

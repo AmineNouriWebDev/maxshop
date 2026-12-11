@@ -163,14 +163,26 @@ if($resLogo && $dataLogo = mysqli_fetch_array($resLogo)) {
             </svg>
         </a>
 
-        <!-- Notifications commandes -->
+        <!-- Notifications commandes + demandes produits -->
+        <?php
+        $nbNotifDemandesInit = 0;
+        if (!empty($GLOBALS['connexion'])) {
+            $chkNotifDem = mysqli_query($GLOBALS['connexion'], "SHOW TABLES LIKE 'demandes_produits'");
+            if ($chkNotifDem && mysqli_num_rows($chkNotifDem) > 0) {
+                $resNbDemNotif = mysqli_query($GLOBALS['connexion'], "SELECT COUNT(*) FROM demandes_produits WHERE traite = 0");
+                if ($resNbDemNotif && ($rowNbDemNotif = mysqli_fetch_row($resNbDemNotif))) {
+                    $nbNotifDemandesInit = intval($rowNbDemNotif[0]);
+                }
+            }
+        }
+        ?>
         <div style="position:relative;">
-            <button type="button" class="admin-topbar-btn" id="notifBtn"
+            <button type="button" class="admin-topbar-btn" id="notifBtn" style="position:relative;"
                     onclick="toggleDropdown('notifDropdown')" data-tippy-content="Notifications">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px;">
                     <path fill-rule="evenodd" d="M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9Zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0Z" clip-rule="evenodd"/>
                 </svg>
-                <span class="notif-dot" id="notifDot" style="display:none;"></span>
+                <span class="notif-dot" id="notifDot" style="display:<?php echo ($nbNotifDemandesInit > 0) ? 'flex' : 'none'; ?>;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;align-items:center;justify-content:center;border:2px solid var(--color-bg,#fff);line-height:1;" title="<?php echo $nbNotifDemandesInit; ?> demande(s) de produit non lue(s)"><?php echo ($nbNotifDemandesInit > 0) ? $nbNotifDemandesInit : ''; ?></span>
             </button>
 
             <!-- Dropdown notifications -->
@@ -185,6 +197,9 @@ if($resLogo && $dataLogo = mysqli_fetch_array($resLogo)) {
                     </div>
                 </div>
                 <div style="border-top:1px solid var(--color-border);padding:0.625rem;">
+                    <a href="index.php?r=demandes_produits&amp;filtre=nouvelles" style="display:block;text-align:center;font-size:0.8125rem;color:#dc2626;font-weight:600;text-decoration:none;padding:0.25rem;">
+                        Voir les demandes de produits →
+                    </a>
                     <a href="index.php?r=commandes" style="display:block;text-align:center;font-size:0.8125rem;color:var(--color-primary);font-weight:600;text-decoration:none;padding:0.25rem;">
                         Voir toutes les commandes →
                     </a>

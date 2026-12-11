@@ -12,18 +12,23 @@ $searchValue = isset($_POST['search']['value']) ? mysqli_real_escape_string(ouvr
 // Map DataTables column index back to DB fields
 $columns_map = array(
     0 => 'id',
-    1 => 'id', // Order ID (usually hidden but used for sorting)
+    1 => 'id',
     2 => 'id', // N° Commande
-    3 => 'client_name', // We'll compute this in the query or use a join
-    4 => 'total',
-    5 => 'etat',
-    6 => 'id'
+    3 => 'client_name',
+    4 => 'id', // Produits (non triable)
+    5 => 'total',
+    6 => 'etat',
+    7 => 'id'
 );
 $columnName = isset($columns_map[$columnIndex]) ? $columns_map[$columnIndex] : 'id';
 
 // For client-specific listing
 $idclient = isset($_POST['idclient']) ? intval($_POST['idclient']) : 0;
 $clientFilter = ($idclient > 0) ? " AND c.idclient = $idclient " : "";
+
+// Filtre par etat (select de la page commandes)
+$etatFilter = isset($_POST['etat']) ? intval($_POST['etat']) : 0;
+$etatFilterSql = ($etatFilter > 0) ? " AND c.etat = $etatFilter " : "";
 
 // Total records without filtering
 $totalSel = executeRequete("SELECT COUNT(*) AS allcount FROM commandes c WHERE 1 $clientFilter");
@@ -40,7 +45,7 @@ if($searchValue != ''){
 }
 
 // Total records with filtering
-$sel = executeRequete("SELECT COUNT(*) AS allcount FROM commandes c LEFT JOIN clients cl ON c.idclient = cl.id WHERE 1 $clientFilter $searchFilter");
+$sel = executeRequete("SELECT COUNT(*) AS allcount FROM commandes c LEFT JOIN clients cl ON c.idclient = cl.id WHERE 1 $clientFilter $etatFilterSql $searchFilter");
 $totalRecordwithFilter = mysqli_fetch_assoc($sel)['allcount'];
 
 // Optimized main query
@@ -50,7 +55,7 @@ $empQuery = "SELECT c.*,
              FROM commandes c 
              LEFT JOIN clients cl ON c.idclient = cl.id
              LEFT JOIN etat_commandes e ON c.etat = e.id
-             WHERE 1 $clientFilter $searchFilter";
+             WHERE 1 $clientFilter $etatFilterSql $searchFilter";
 
 // Sorting
 $empQuery .= " ORDER BY c.$columnName $columnSortOrder ";
@@ -59,6 +64,23 @@ $empQuery .= " ORDER BY c.$columnName $columnSortOrder ";
 if($rowperpage != -1){
     $empQuery .= " LIMIT $rowstr, $rowperpage";
 }
+
+// Options des etats de commande + styles des badges/selects
+$etatsCmdOptions = [];
+$resEtatsCmd = executeRequete("SELECT id, etat FROM etat_commandes ORDER BY id ASC");
+if ($resEtatsCmd) {
+    while ($rEtatCmd = mysqli_fetch_assoc($resEtatsCmd)) {
+        $etatsCmdOptions[intval($rEtatCmd['id'])] = (string) $rEtatCmd['etat'];
+    }
+}
+$etatCmdStyles = [
+    1 => ['#FEF3C7', '#92400E', '#F59E0B'],
+    2 => ['#D1FAE5', '#065F46', '#10B981'],
+    3 => ['#DBEAFE', '#1E40AF', '#3B82F6'],
+    4 => ['#FEE2E2', '#991B1B', '#EF4444'],
+    8 => ['#FEE2E2', '#991B1B', '#EF4444'],
+    9 => ['#D1FAE5', '#065F46', '#059669'],
+];
 
 $empRecords = executeRequete($empQuery);
 $data = array();
@@ -80,27 +102,71 @@ while ($row = mysqli_fetch_assoc($empRecords)) {
         }
     }
 
-    // Status label with badge
-    $status_html = "";
-    $badge_class = "badge-info";
-    switch($row['etat']) {
-        case 1: $badge_class = "badge-primary"; break;
-        case 2: $badge_class = "badge-success"; break;
-        case 3: $badge_class = "badge-info"; break;
-        case 4: 
-        case 8: $badge_class = "badge-danger"; break;
-        case 9: $badge_class = "badge-success"; break;
+    // Lignes de la commande : miniatures + noms (cellule) et détail dépliable
+    $lignesCmd = [];
+    $resLignesCmd = executeRequete("SELECT l.id_produit, l.nom_produit, l.quantite, l.prix, l.prix_promo, l.total, p.photo, p.titre AS produit_titre FROM ligne_commande l LEFT JOIN produits p ON p.id = l.id_produit WHERE l.idcommande = " . intval($row['id']) . " ORDER BY l.id ASC");
+    if ($resLignesCmd) {
+        while ($rLigneCmd = mysqli_fetch_assoc($resLignesCmd)) {
+            $lignesCmd[] = $rLigneCmd;
+        }
     }
-    $status_html = "<span class='badge $badge_class'>" . ($row['etat_label'] ?? "Inconnu") . "</span>";
+    $produits_html = '';
+    $details_html = '<div style="padding:6px 4px;">';
+    if (!empty($lignesCmd)) {
+        $thumbsHtml = '';
+        foreach (array_slice($lignesCmd, 0, 3) as $idxThumb => $lgThumb) {
+            $thumbUrl = !empty($lgThumb['photo']) ? '../media/products/' . $lgThumb['photo'] : '';
+            $thumbNom = !empty($lgThumb['nom_produit']) ? $lgThumb['nom_produit'] : (!empty($lgThumb['produit_titre']) ? $lgThumb['produit_titre'] : ('Produit #' . intval($lgThumb['id_produit'])));
+            if ($thumbUrl !== '') {
+                $thumbsHtml .= '<img src="' . htmlspecialchars($thumbUrl, ENT_QUOTES, 'UTF-8') . '" alt="" title="' . htmlspecialchars($thumbNom, ENT_QUOTES, 'UTF-8') . '" style="width:36px;height:36px;object-fit:cover;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.25);' . ($idxThumb > 0 ? 'margin-left:-10px;' : '') . '">';
+            }
+        }
+        $premierNomCmd = !empty($lignesCmd[0]['nom_produit']) ? $lignesCmd[0]['nom_produit'] : (!empty($lignesCmd[0]['produit_titre']) ? $lignesCmd[0]['produit_titre'] : ('Produit #' . intval($lignesCmd[0]['id_produit'])));
+        $nbArticlesCmd = count($lignesCmd);
+        $produits_html = '<div style="display:flex;align-items:center;gap:8px;min-width:170px;">'
+            . ($thumbsHtml !== '' ? '<div style="display:flex;flex-shrink:0;">' . $thumbsHtml . '</div>' : '')
+            . '<div style="min-width:0;"><div style="font-weight:600;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;" title="' . htmlspecialchars($premierNomCmd, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($premierNomCmd) . '</div>'
+            . ($nbArticlesCmd > 1 ? '<div style="font-size:.75rem;color:var(--color-text-muted);">+' . ($nbArticlesCmd - 1) . ' article(s) — cliquer le chevron</div>' : '')
+            . '</div></div>';
+
+        foreach ($lignesCmd as $lgCmd) {
+            $nomLigneCmd = !empty($lgCmd['nom_produit']) ? $lgCmd['nom_produit'] : (!empty($lgCmd['produit_titre']) ? $lgCmd['produit_titre'] : ('Produit #' . intval($lgCmd['id_produit'])));
+            $prixUnitCmd = (floatval($lgCmd['prix_promo']) > 0) ? floatval($lgCmd['prix_promo']) : floatval($lgCmd['prix']);
+            $details_html .= '<div style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid var(--color-border);">'
+                . (!empty($lgCmd['photo']) ? '<img src="../media/products/' . htmlspecialchars($lgCmd['photo'], ENT_QUOTES, 'UTF-8') . '" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;flex-shrink:0;">' : '<div style="width:44px;height:44px;border-radius:8px;background:var(--color-bg-secondary);display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);flex-shrink:0;"><i class="fa fa-image"></i></div>')
+                . '<div style="flex:1;min-width:0;font-weight:600;font-size:.88rem;">' . htmlspecialchars($nomLigneCmd) . '</div>'
+                . '<div style="color:var(--color-text-muted);font-size:.82rem;white-space:nowrap;">× ' . intval($lgCmd['quantite']) . '</div>'
+                . '<div style="font-size:.82rem;white-space:nowrap;">' . number_format($prixUnitCmd, 3, '.', '') . ' DT</div>'
+                . '<div style="font-weight:700;font-size:.88rem;white-space:nowrap;min-width:80px;text-align:right;">' . number_format(floatval($lgCmd['total']), 3, '.', '') . ' DT</div>'
+                . '</div>';
+        }
+        $details_html .= '</div>';
+    } else {
+        $produits_html = '<span style="color:var(--color-text-muted);font-size:.82rem;">Aucun article</span>';
+        $details_html = '<div style="padding:10px;color:var(--color-text-muted);font-size:.85rem;">Aucun article dans cette commande.</div>';
+    }
+
+    // État : select rapide (changement sans ouvrir le détail, logique stock incluse)
+    $etatIdCmd = intval($row['etat']);
+    $styleEtatCmd = $etatCmdStyles[$etatIdCmd] ?? ['#F3F4F6', '#374151', '#9CA3AF'];
+    $status_html = '<select class="cmd-etat-select" data-id="' . intval($row['id']) . '" data-current="' . $etatIdCmd . '" onchange="changerEtatCommande(this)" style="padding:4px 8px;border-radius:999px;border:1.5px solid ' . $styleEtatCmd[2] . ';background:' . $styleEtatCmd[0] . ';color:' . $styleEtatCmd[1] . ';font-size:.78rem;font-weight:700;cursor:pointer;max-width:190px;">';
+    foreach ($etatsCmdOptions as $idEtatCmd => $labelEtatCmd) {
+        $status_html .= '<option value="' . intval($idEtatCmd) . '"' . ($idEtatCmd === $etatIdCmd ? ' selected' : '') . '>' . htmlspecialchars($labelEtatCmd) . '</option>';
+    }
+    $status_html .= '</select>';
     if($row['cmd_express'] != '') {
-        $status_html .= " | <span class='badge badge-success' style='background:#28a745!important'>Commande express</span>";
+        $status_html .= " <span class='badge badge-success' style='background:#28a745!important'>Commande express</span>";
     }
+    $toggle_html = '<button type="button" class="btn-expand-cmd" data-id="' . intval($row['id']) . '" title="Voir les articles commandés" style="background:none;border:none;cursor:pointer;color:var(--color-primary);font-size:.85rem;padding:4px;"><i class="fa fa-chevron-right cmd-chevron"></i></button>';
 
     $data[] = array(
         "" => '<input type="checkbox" class="sub_chk_cmd" data-id="'.$row['id'].'" style="position:relative;left:0;opacity:1">',
         "id" => $row['id'],
         "num" => "#" . $row['id'] . "<br/>" . timestampTDtodate($row['date']),
         "client" => $client_display,
+        "produits" => $produits_html,
+        "details" => $details_html,
+        "toggle" => $toggle_html,
         "montant" => afficheChamp($row['total']) . " TND",
         "etat" => $status_html,
         "action" => '<div class="action-buttons">
