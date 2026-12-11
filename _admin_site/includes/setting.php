@@ -25,7 +25,8 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 	$columns_to_check = [
 		"confiva_api_key" => "VARCHAR(255)",
 		"configurateur_actif" => "TINYINT(1) DEFAULT 1",
-		"nav_layout" => "VARCHAR(20) NOT NULL DEFAULT 'classique'"
+		"nav_layout" => "VARCHAR(20) NOT NULL DEFAULT 'classique'",
+		"nav_vertical_default" => "VARCHAR(20) NOT NULL DEFAULT 'expanded'"
 	];
 	foreach ($columns_to_check as $col => $sqlType) {
 		$resCol = mysqli_query($connexion, "SHOW COLUMNS FROM `site_configuration` LIKE '$col'");
@@ -67,6 +68,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
     $configurateur_actif    = isset($_POST['configurateur_actif']) ? (int)$_POST['configurateur_actif'] : 1;
     $verification_inscription_active = isset($_POST['verification_inscription_active']) ? (int)$_POST['verification_inscription_active'] : 0;
     $nav_layout = in_array($_POST['nav_layout'] ?? '', ['classique', 'compact', 'burger', 'vertical'], true) ? $_POST['nav_layout'] : 'classique';
+    $nav_vertical_default = in_array($_POST['nav_vertical_default'] ?? '', ['expanded', 'collapsed'], true) ? $_POST['nav_vertical_default'] : 'expanded';
     
 	$cmd_num_sms 		= formReception($_POST['cmd_num_sms']);
 	$cmd_num_whatsapp 	= formReception($_POST['cmd_num_whatsapp']);
@@ -116,7 +118,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
 	`matricule_fiscale` = "'.$matricule_fiscale.'", `rne` = "'.$rne.'", `registre_commerce` = "'.$registre_commerce.'", `banque` = "'.$banque.'",
 	`rib` = "'.$rib.'", `swift` = "'.$swift.'", `code_douane` = "'.$code_douane.'",
 	`google_search_console` = "'.$google_search_console.'", `facebook_pixel` = "'.$facebook_pixel.'", `theme_color` = "'.$theme_color.'", `developer_comment` = "'. mysqli_real_escape_string(ouvrirCnx(), $developer_comment) .'", `verification_inscription_active` = "'.$verification_inscription_active.'",
-    `confiva_api_key` = "'. $confiva_api_key .'", `configurateur_actif` = "'. $configurateur_actif .'", `social_share_token` = "'.$social_share_token.'", `nav_layout` = "'.$nav_layout.'"';
+    `confiva_api_key` = "'. $confiva_api_key .'", `configurateur_actif` = "'. $configurateur_actif .'", `social_share_token` = "'.$social_share_token.'", `nav_layout` = "'.$nav_layout.'", `nav_vertical_default` = "'.$nav_vertical_default.'"';
 
 	$resultat = executeRequete($requete);
 	
@@ -293,6 +295,25 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
                                         <fieldset>
                                             <label class="custom-control custom-radio">
                                                 <input type="radio" value="vertical" name="nav_layout" class="custom-control-input" <?php if($navLayoutActuel == 'vertical') echo "checked"; ?>> <span class="custom-control-indicator"></span> <span class="custom-control-description"><strong>Vertical</strong> — barre latérale fixe à gauche sur grand écran, repli burger sur écran plus étroit</span> </label>
+                                        </fieldset>
+                                      </div>
+                                     </div>
+                                    </div>
+                                    <div class="row">
+                                     <div class="col-md-12">
+                                      <div class="form-group">
+                                        <label>Barre verticale par défaut (mode Vertical uniquement)</label>
+                                        <p class="text-xs text-muted mb-2">
+                                            État initial de la barre latérale sur le site. Le visiteur peut toujours la replier/déplier avec le bouton en bas de la barre (son choix est mémorisé dans son navigateur).
+                                        </p>
+                                        <?php $navVertDefautActuel = (isset($nav_vertical_default) && $nav_vertical_default == 'collapsed') ? 'collapsed' : 'expanded'; ?>
+                                        <fieldset class="controls">
+                                            <label class="custom-control custom-radio">
+                                                <input type="radio" value="expanded" name="nav_vertical_default" class="custom-control-input" <?php if($navVertDefautActuel == 'expanded') echo "checked"; ?>> <span class="custom-control-indicator"></span> <span class="custom-control-description"><strong>Dépliée</strong> — icônes des catégories + libellés</span> </label>
+                                        </fieldset>
+                                        <fieldset>
+                                            <label class="custom-control custom-radio">
+                                                <input type="radio" value="collapsed" name="nav_vertical_default" class="custom-control-input" <?php if($navVertDefautActuel == 'collapsed') echo "checked"; ?>> <span class="custom-control-indicator"></span> <span class="custom-control-description"><strong>Réduite</strong> — icônes seules (barre étroite)</span> </label>
                                         </fieldset>
                                       </div>
                                      </div>

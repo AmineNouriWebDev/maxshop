@@ -59,6 +59,7 @@ while ($page = mysqli_fetch_array($res_pages)) {
 $search_val = (isset($_POST['action']) && $_POST['action'] == 'search') ? htmlspecialchars($_POST['recherche']) : '';
 // Mode d'affichage du menu (Administration > Parametres > nav_layout)
 $navLayout = (isset($nav_layout) && in_array($nav_layout, ['classique', 'compact', 'burger', 'vertical'], true)) ? $nav_layout : 'classique';
+$navVerticalDefault = (isset($nav_vertical_default) && $nav_vertical_default === 'collapsed') ? 'collapsed' : 'expanded';
 ?>
 
 <!-- ═══════════════════════════════════════════════════════════
@@ -67,6 +68,18 @@ $navLayout = (isset($nav_layout) && in_array($nav_layout, ['classique', 'compact
 <?php if ($navLayout !== 'classique'): ?>
 <script>
 document.body.classList.add('nav-mode-<?php echo $navLayout; ?>');
+<?php if ($navLayout === 'vertical'): ?>
+try {
+    var savedSideNav = localStorage.getItem('sideNavCollapsed');
+    if (savedSideNav === '1' || (savedSideNav === null && <?php echo ($navVerticalDefault === 'collapsed') ? 'true' : 'false'; ?>)) {
+        document.body.classList.add('nav-collapsed');
+    }
+} catch (e) {}
+window.toggleSideNavCollapsed = function () {
+    var collapsed = document.body.classList.toggle('nav-collapsed');
+    try { localStorage.setItem('sideNavCollapsed', collapsed ? '1' : '0'); } catch (e) {}
+};
+<?php endif; ?>
 window.shToggleMega = function (btn) {
     var panel = document.getElementById('shMegaPanel');
     if (!panel) { return; }
@@ -88,20 +101,23 @@ document.addEventListener('click', function (e) {
   <a href="<?php echo lienAccueil(); ?>" class="side-nav-logo"><img src="media/site/<?php echo $logo; ?>" alt="Shop"></a>
   <div class="side-nav-heading">Catégories</div>
   <?php foreach ($nav_categories as $catV): ?>
-    <a href="<?php echo lienCategories($catV['link']); ?>" class="side-nav-link lvl0"><?php echo htmlspecialchars($catV['titre']); ?></a>
+    <a href="<?php echo lienCategories($catV['link']); ?>" class="side-nav-link lvl0"><span class="side-nav-icon"><?php if (!empty($catV['image'])): ?><img src="media/blog/<?php echo htmlspecialchars($catV['image'], ENT_QUOTES, 'UTF-8'); ?>" alt=""><?php else: ?><span class="side-nav-initial"><?php echo htmlspecialchars(mb_strtoupper(mb_substr(trim((string) $catV['titre']), 0, 1))); ?></span><?php endif; ?></span><span class="side-nav-label"><?php echo htmlspecialchars($catV['titre']); ?></span></a>
     <?php foreach (($catV['_subs'] ?? []) as $subV): ?>
-      <a href="<?php echo lienCategorieEquipements($subV['link']); ?>" class="side-nav-link lvl1"><?php echo htmlspecialchars($subV['titre']); ?></a>
+      <a href="<?php echo lienCategorieEquipements($subV['link']); ?>" class="side-nav-link lvl1"><span class="side-nav-icon"><?php if (!empty($subV['image'])): ?><img src="media/blog/<?php echo htmlspecialchars($subV['image'], ENT_QUOTES, 'UTF-8'); ?>" alt=""><?php else: ?><span class="side-nav-dot"></span><?php endif; ?></span><span class="side-nav-label"><?php echo htmlspecialchars($subV['titre']); ?></span></a>
       <?php foreach (($subV['_subs'] ?? []) as $grandV): ?>
-        <a href="<?php echo lienCategorieEquipements($grandV['link']); ?>" class="side-nav-link lvl2"><?php echo htmlspecialchars($grandV['titre']); ?></a>
+        <a href="<?php echo lienCategorieEquipements($grandV['link']); ?>" class="side-nav-link lvl2"><span class="side-nav-label"><?php echo htmlspecialchars($grandV['titre']); ?></span></a>
       <?php endforeach; ?>
     <?php endforeach; ?>
   <?php endforeach; ?>
   <?php if (!empty($nav_pages)): ?>
   <div class="side-nav-heading">Pages</div>
   <?php foreach ($nav_pages as $pageV): ?>
-    <a href="<?php echo (link_externePage($pageV['id']) != '') ? link_externePage($pageV['id']) : lienContenu($pageV['id']); ?>" class="side-nav-link lvl0"><?php echo titrePage($pageV['id']); ?></a>
+    <a href="<?php echo (link_externePage($pageV['id']) != '') ? link_externePage($pageV['id']) : lienContenu($pageV['id']); ?>" class="side-nav-link lvl0"><span class="side-nav-icon"><span class="side-nav-initial"><?php echo htmlspecialchars(mb_strtoupper(mb_substr(trim(titrePage($pageV['id'])), 0, 1))); ?></span></span><span class="side-nav-label"><?php echo titrePage($pageV['id']); ?></span></a>
   <?php endforeach; ?>
   <?php endif; ?>
+  <button type="button" class="side-nav-toggle" onclick="toggleSideNavCollapsed()" title="Réduire / agrandir le menu">
+    <i class="fa fa-chevron-left side-nav-toggle-icon"></i><span class="side-nav-label">Réduire le menu</span>
+  </button>
 </aside>
 <?php endif; ?>
 
@@ -584,6 +600,12 @@ document.addEventListener('click', function (e) {
 
 
   /* ── Modes d'affichage du menu (Administration > Paramètres) ── */
+  /* Anti-debordement horizontal global (dropdowns des derniers items, etc.) */
+  @media (min-width: 1024px) {
+    html, body { overflow-x: hidden; overflow-x: clip; }
+  }
+  /* Dropdowns des items en bordure droite : alignes a droite (classe JS) */
+  .sh-nav-item.dropdown-align-right .sh-dropdown { left: auto; right: 0; }
   .sh-burger-mode-btn { display: none; }
   body.nav-mode-burger .sh-burger-mode-btn { display: flex; }
   /* Classique : retour à la ligne (aucun défilement horizontal de la page) */
@@ -618,13 +640,31 @@ document.addEventListener('click', function (e) {
   .side-nav-heading { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--shop-text-muted); margin: 14px 4px 6px; }
   .side-nav-logo { display: block; margin-bottom: 10px; padding: 0 4px; }
   .side-nav-logo img { max-height: 44px; width: auto; max-width: 100%; }
-  .side-nav-link { display: block; padding: .45rem .6rem; border-radius: .55rem; color: var(--shop-text-primary); text-decoration: none; font-size: .88rem; font-weight: 500; transition: all 150ms ease; }
+  .side-nav-link { display: flex; align-items: center; gap: 10px; padding: .45rem .6rem; border-radius: .55rem; color: var(--shop-text-primary); text-decoration: none; font-size: .88rem; font-weight: 500; transition: all 150ms ease; }
+  .side-nav-icon { flex-shrink: 0; width: 27px; height: 27px; display: inline-flex; align-items: center; justify-content: center; }
+  .side-nav-icon img { width: 27px; height: 27px; object-fit: cover; border-radius: 50%; border: 1.5px solid var(--shop-border); background: #fff; }
+  .side-nav-initial { width: 27px; height: 27px; border-radius: 50%; background: color-mix(in srgb, var(--shop-primary) 14%, transparent); color: var(--shop-primary); display: inline-flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 800; }
+  .side-nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--shop-text-muted); opacity: .55; }
+  .side-nav-toggle { margin-top: auto; display: flex; align-items: center; gap: 10px; width: 100%; padding: .6rem; border: 1.5px solid var(--shop-border); border-radius: .65rem; background: color-mix(in srgb, var(--shop-primary) 7%, transparent); color: var(--shop-primary); font-weight: 700; font-size: .83rem; cursor: pointer; font-family: inherit; transition: all 150ms ease; position: sticky; bottom: 0; }
+  .side-nav-toggle:hover { background: color-mix(in srgb, var(--shop-primary) 13%, transparent); }
+  .side-nav-toggle-icon { transition: transform 200ms ease; flex-shrink: 0; }
   .side-nav-link:hover { background: color-mix(in srgb, var(--shop-primary) 9%, transparent); color: var(--shop-primary); text-decoration: none; }
   .side-nav-link.lvl0 { font-weight: 700; }
   .side-nav-link.lvl1 { padding-left: 1.3rem; font-size: .84rem; color: var(--shop-text-secondary); }
   .side-nav-link.lvl2 { padding-left: 2.1rem; font-size: .8rem; color: var(--shop-text-muted); }
   @media (min-width: 1200px) {
     body.nav-mode-vertical { padding-left: 238px; }
+    body.nav-mode-vertical.nav-collapsed { padding-left: 80px; }
+    body.nav-mode-vertical.nav-collapsed .site-side-nav { width: 80px; padding: 18px 10px 20px; align-items: center; }
+    body.nav-mode-vertical.nav-collapsed .side-nav-logo { margin-bottom: 6px; }
+    body.nav-mode-vertical.nav-collapsed .side-nav-logo img { max-height: 34px; }
+    body.nav-mode-vertical.nav-collapsed .side-nav-heading,
+    body.nav-mode-vertical.nav-collapsed .side-nav-label { display: none; }
+    body.nav-mode-vertical.nav-collapsed .side-nav-link.lvl1,
+    body.nav-mode-vertical.nav-collapsed .side-nav-link.lvl2 { display: none; }
+    body.nav-mode-vertical.nav-collapsed .side-nav-link { justify-content: center; padding: .5rem; }
+    body.nav-mode-vertical.nav-collapsed .side-nav-toggle { justify-content: center; }
+    body.nav-mode-vertical.nav-collapsed .side-nav-toggle-icon { transform: rotate(180deg); }
     body.nav-mode-vertical .site-side-nav { display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; width: 238px; z-index: 9000; background: var(--shop-surface); border-right: 1px solid var(--shop-border); overflow-y: auto; padding: 18px 16px 28px; box-shadow: 4px 0 24px rgba(15,23,42,.06); }
     body.nav-mode-vertical .sh-navbar { display: none !important; }
   }
@@ -1075,6 +1115,21 @@ document.addEventListener('click', function (e) {
 
     </div>
   </nav>
+  <script>
+  // Aligner a droite les dropdowns des items proches du bord droit (anti-debordement)
+  (function () {
+      function alignDropdowns() {
+          document.querySelectorAll('.sh-navbar-inner .sh-nav-item').forEach(function (item) {
+              if (!item.querySelector('.sh-dropdown')) { return; }
+              item.classList.remove('dropdown-align-right');
+              var r = item.getBoundingClientRect();
+              if (r.right + 210 > window.innerWidth) { item.classList.add('dropdown-align-right'); }
+          });
+      }
+      alignDropdowns();
+      window.addEventListener('resize', alignDropdowns);
+  })();
+  </script>
 
   <!-- ── MOBILE BAR (LOGO & ICONS) ── -->
   <div class="sh-mobile-bar" style="border-bottom: none; padding-bottom: 0.375rem;">
