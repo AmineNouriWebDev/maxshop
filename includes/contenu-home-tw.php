@@ -1275,7 +1275,9 @@ require_once __DIR__ . '/home-product-card.php';
         #<?php echo $bnr_grid_id; ?> .hp-promo-card:hover img { transform: scale(1.07); }
         <?php endif; ?>
         <?php if ($bnrHover === 'fondu'): ?>
-        #<?php echo $bnr_grid_id; ?> .hp-banner-fondu { position:absolute; left:0; right:0; bottom:0; padding:2.4rem 1.1rem .95rem; background:linear-gradient(to top, rgba(13,11,26,.85), rgba(13,11,26,0)); color:#fff; z-index:6; opacity:0; transform:translateY(26px); transition:all .38s cubic-bezier(.22,1,.36,1); }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-fondu { position:absolute; left:0; right:0; bottom:0; padding:2.6rem 1.1rem .95rem; background:linear-gradient(to top, rgba(13,11,26,.94) 0%, rgba(13,11,26,.78) 38%, rgba(13,11,26,.38) 68%, rgba(13,11,26,0) 100%); color:#fff; z-index:6; opacity:0; transform:translateY(26px); transition:all .38s cubic-bezier(.22,1,.36,1); }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-fondu .hp-banner-titre { text-shadow:0 2px 12px rgba(0,0,0,.65), 0 1px 4px rgba(0,0,0,.7); }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-fondu .hp-banner-txt { text-shadow:0 1px 8px rgba(0,0,0,.65); }
         #<?php echo $bnr_grid_id; ?> .hp-promo-card:hover .hp-banner-fondu { opacity:1; transform:translateY(0); }
         <?php endif; ?>
         <?php if ($bnrHover === 'centre'): ?>
@@ -1284,7 +1286,9 @@ require_once __DIR__ . '/home-product-card.php';
         #<?php echo $bnr_grid_id; ?> .hp-banner-centre .hp-banner-titre { font-size:1.3rem; text-shadow:0 2px 12px rgba(0,0,0,.4); }
         <?php endif; ?>
         <?php if ($bnrHover === 'zoom'): ?>
-        #<?php echo $bnr_grid_id; ?> .hp-banner-zoom { position:absolute; left:1.1rem; bottom:1.1rem; max-width:80%; color:#fff; z-index:6; opacity:0; transform:translateX(-28px); transition:all .45s cubic-bezier(.22,1,.36,1); text-shadow:0 2px 12px rgba(0,0,0,.5); }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-zoom { position:absolute; left:0; bottom:1.1rem; max-width:86%; color:#fff; z-index:6; opacity:0; transform:translateX(-28px); transition:all .45s cubic-bezier(.22,1,.36,1); background:linear-gradient(to right, rgba(13,11,26,.9) 0%, rgba(13,11,26,.68) 58%, rgba(13,11,26,0) 100%); padding:1rem 2.4rem 1rem 1.1rem; border-radius:0 16px 16px 0; text-shadow:0 2px 12px rgba(0,0,0,.6), 0 1px 4px rgba(0,0,0,.65); }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-zoom .hp-banner-titre { text-shadow:0 2px 12px rgba(0,0,0,.65), 0 1px 4px rgba(0,0,0,.7); }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-zoom .hp-banner-txt { text-shadow:0 1px 8px rgba(0,0,0,.65); }
         #<?php echo $bnr_grid_id; ?> .hp-promo-card:hover .hp-banner-zoom { opacity:1; transform:translateX(0); }
         <?php endif; ?>
         <?php if ($bnrHover === 'carte'): ?>
