@@ -108,6 +108,7 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
         <input type="checkbox" name="opt_desktop_hidden" value="1" <?php if ($opt['desktop_hidden'] === '1') echo 'checked'; ?>>
         Masquer sur ordinateur
       </label>
+      <small class="form-text" style="color:#dc2626;">Si les deux cases sont cochées, le bloc ne s’affichera nulle part sur le site.</small>
     </div>
   </div>
 </div>
@@ -308,5 +309,21 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
 
   select.addEventListener('change', syncOptions);
   syncOptions();
+
+  // Garde-fou : les deux cases « masquer » cochées rendent le bloc invisible partout
+  var mobileH = document.querySelector('input[name="opt_mobile_hidden"]');
+  var desktopH = document.querySelector('input[name="opt_desktop_hidden"]');
+  if (mobileH && desktopH && mobileH.closest) {
+    var formBloc = mobileH.closest('form');
+    if (formBloc) {
+      formBloc.addEventListener('submit', function (e) {
+        if (mobileH.checked && desktopH.checked) {
+          if (!confirm('Attention : avec « Masquer sur mobile » ET « Masquer sur ordinateur » cochés, ce bloc ne s’affichera NULLE PART sur le site.\n\nEnregistrer quand même ?')) {
+            e.preventDefault();
+          }
+        }
+      });
+    }
+  }
 })();
 </script>
