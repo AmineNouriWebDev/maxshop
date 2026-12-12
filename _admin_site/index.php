@@ -1072,6 +1072,13 @@ if (file_exists("../generate_sitemap.php")) {
 			 include("includes/optimisation_seo.php");
 			 
 			 break;
+			 case "seoHub" :
+			  admin_require('systeme.seo');
+
+			  include("includes/seo_hub.php");
+
+			  break;
+
 
 			 case "theme" :
 			 admin_require('systeme.theme');

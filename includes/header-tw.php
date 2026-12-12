@@ -120,6 +120,11 @@ document.addEventListener('click', function (e) {
 </aside>
 <?php endif; ?>
 
+<?php if (!empty($gtm_id) && preg_match('/^GTM-[A-Z0-9]+$/i', trim((string) $gtm_id))): ?>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?php echo htmlspecialchars(strtoupper(trim((string) $gtm_id)), ENT_QUOTES); ?>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<?php endif; ?>
+
 <!-- ══ PREMIUM PAGE LOADER ══ -->
 <div id="shop-loader" class="shop-loader-overlay">
   <div class="loader-content">

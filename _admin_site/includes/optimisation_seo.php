@@ -104,6 +104,9 @@ if (isset($_POST['action']) && $_POST['action'] === 'mod') {
                                 </svg>
                                 Optimisations SEO
                             </div>
+                            <div class="admin-card-actions">
+                                <a href="index.php?r=seoHub" class="admin-btn admin-btn-primary btn-sm"><i class="fa fa-line-chart"></i> Suivi, Schema.org &amp; PWA</a>
+                            </div>
                         </div>
                         <div class="admin-card-body">
                 <p class="text-muted" style="font-size:0.9em;">

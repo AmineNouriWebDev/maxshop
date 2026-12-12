@@ -206,3 +206,80 @@ window.submitDemandeProduit = function (form) {
     return false;
 };
 </script>
+
+<?php if ((($pwa_enabled ?? '1') === '1' || ($pwa_enabled ?? 1) === 1)): ?>
+<script>
+// PWA : service worker + invitation à l'installation
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('<?php echo $chemin_absolu; ?>sw.js').catch(function () {});
+    });
+}
+var deferredPwaInstall = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPwaInstall = e;
+    try { if (localStorage.getItem('pwaInstallDismissed') === '1') { return; } } catch (err) {}
+    var bar = document.getElementById('pwaInstallBar');
+    if (bar) { bar.style.display = 'flex'; }
+});
+window.installPwaApp = function () {
+    if (!deferredPwaInstall) { return; }
+    deferredPwaInstall.prompt();
+    deferredPwaInstall.userChoice.then(function () {
+        var bar = document.getElementById('pwaInstallBar');
+        if (bar) { bar.style.display = 'none'; }
+        deferredPwaInstall = null;
+    });
+};
+window.dismissPwaInstall = function () {
+    try { localStorage.setItem('pwaInstallDismissed', '1'); } catch (e) {}
+    var bar = document.getElementById('pwaInstallBar');
+    if (bar) { bar.style.display = 'none'; }
+};
+</script>
+<div id="pwaInstallBar" style="display:none;position:fixed;left:16px;bottom:16px;z-index:9996;align-items:center;gap:10px;background:var(--shop-surface,#fff);color:var(--shop-text-primary,#1e293b);border:1px solid var(--shop-border,#e2e8f0);border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.22);padding:10px 12px 10px 16px;max-width:min(340px,90vw);">
+  <span style="font-size:1.15rem;">📱</span>
+  <span style="flex:1;font-size:.88rem;font-weight:600;">Installer l’application</span>
+  <button type="button" onclick="installPwaApp()" style="background:var(--shop-primary,#5A31F4);color:#fff;border:none;border-radius:999px;padding:.45rem .9rem;font-weight:700;font-size:.82rem;cursor:pointer;">Installer</button>
+  <button type="button" onclick="dismissPwaInstall()" aria-label="Fermer" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;padding:2px 4px;">&times;</button>
+</div>
+<?php endif; ?>
+
+<?php if ((($ga_consent_mode ?? '0') === '1' || ($ga_consent_mode ?? 0) === 1) && (!empty($ga4_id) || !empty($gtm_id) || !empty($facebook_pixel) || !empty($analytics))): ?>
+<div id="consentBanner" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9997;width:min(680px,94vw);background:var(--shop-surface,#fff);color:var(--shop-text-primary,#1e293b);border:1px solid var(--shop-border,#e2e8f0);border-radius:14px;box-shadow:0 18px 50px rgba(15,23,42,.25);padding:16px 18px;">
+  <p style="margin:0 0 6px;font-weight:700;">Votre vie privée</p>
+  <p style="margin:0 0 12px;font-size:.88rem;color:var(--shop-text-secondary,#64748b);">Nous utilisons des cookies de mesure d’audience pour améliorer votre expérience. Vous pouvez accepter ou refuser leur dépôt. <a href="<?php echo $chemin_absolu; ?>contact/" style="color:var(--shop-primary);">Nous contacter</a></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+    <button type="button" onclick="trackingConsentChoice('refused')" style="background:transparent;border:1.5px solid var(--shop-border,#e2e8f0);color:var(--shop-text-secondary,#64748b);border-radius:999px;padding:.5rem 1rem;font-weight:700;font-size:.85rem;cursor:pointer;">Refuser</button>
+    <button type="button" onclick="trackingConsentChoice('granted')" style="background:var(--shop-primary,#5A31F4);border:none;color:#fff;border-radius:999px;padding:.5rem 1.1rem;font-weight:700;font-size:.85rem;cursor:pointer;">Tout accepter</button>
+  </div>
+</div>
+<script>
+(function () {
+    try {
+        if (!localStorage.getItem('trackingConsent')) {
+            var b = document.getElementById('consentBanner');
+            if (b) { b.style.display = 'block'; }
+        }
+    } catch (e) {}
+})();
+window.trackingConsentChoice = function (choice) {
+    try { localStorage.setItem('trackingConsent', choice); } catch (e) {}
+    var b = document.getElementById('consentBanner');
+    if (b) { b.style.display = 'none'; }
+    if (typeof gtag === 'function') {
+        gtag('consent', 'update', {
+            'analytics_storage': choice === 'granted' ? 'granted' : 'denied',
+            'ad_storage': choice === 'granted' ? 'granted' : 'denied',
+            'ad_user_data': 'denied',
+            'ad_personalization': 'denied'
+        });
+    }
+    if (choice === 'granted' && typeof window.__loadMetaPixel === 'function') {
+        window.__loadMetaPixel();
+    }
+};
+</script>
+<?php endif; ?>
+

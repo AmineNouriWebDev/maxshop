@@ -1549,7 +1549,7 @@ require_once __DIR__ . '/home-product-card.php';
             ],
         ];
     }
-    echo '<script type="application/ld+json">' . json_encode($faq_ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
+    if ((($schema_org_enabled ?? '1') === '1' || ($schema_org_enabled ?? 1) === 1) && (($schema_faq ?? '1') === '1' || ($schema_faq ?? 1) === 1)) { echo '<script type="application/ld+json">' . json_encode($faq_ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>'; }
   ?>
   <?php endif; ?>
 

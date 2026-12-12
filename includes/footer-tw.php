@@ -304,7 +304,7 @@
 
 <?php
 // Données structurées locales (SEO) : une seule source, les mêmes coordonnées.
-$site_jsonld = site_jsonld_local_business();
+$site_jsonld = ((($GLOBALS['schema_org_enabled'] ?? '1') === '1' || ($GLOBALS['schema_org_enabled'] ?? 1) === 1) && (($GLOBALS['schema_store'] ?? '1') === '1' || ($GLOBALS['schema_store'] ?? 1) === 1)) ? site_jsonld_local_business() : [];
 if (!empty($site_jsonld)):
 ?>
 <script type="application/ld+json"><?php
