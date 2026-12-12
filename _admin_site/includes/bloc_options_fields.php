@@ -116,7 +116,7 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
 <hr class="border-primary">
 <div class="admin-card-title mt-6 mb-4 text-lg">Options spécifiques au type de bloc</div>
 <p class="text-muted" style="font-size:.8125rem; margin-top:-.5rem;">
-  Ces champs ne s'affichent que pour les types concernés (FAQ, onglets produits, bento, chiffres, marques, compte à rebours).
+  Ces champs ne s'affichent que pour les types concernés (bannière, FAQ, onglets produits, bento, chiffres, marques, compte à rebours).
 </p>
 
 <!-- Bannière (type 6) -->
@@ -175,6 +175,19 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
         Afficher le bouton (si un lien est défini)
       </label>
       <small class="form-text text-muted">Titre, texte, bouton et lien de chaque bannière se saisissent dans « Contenu du bloc ».</small>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="admin-form-group">
+      <label>Style au survol — titre et bouton (mode « sur l’image au survol »)</label>
+      <select name="opt_banner_hover" class="admin-input">
+        <option value="ruban" <?php if ($opt['banner_hover'] === 'ruban') echo 'selected'; ?>>Ruban — étiquette qui coulisse en haut + bouton au survol</option>
+        <option value="fondu" <?php if ($opt['banner_hover'] === 'fondu') echo 'selected'; ?>>Fondu bas — panneau qui monte en bas de l’image</option>
+        <option value="centre" <?php if ($opt['banner_hover'] === 'centre') echo 'selected'; ?>>Centré — titre et bouton au centre sur voile</option>
+        <option value="zoom" <?php if ($opt['banner_hover'] === 'zoom') echo 'selected'; ?>>Zoom latéral — l’image zoome, le texte glisse depuis la gauche</option>
+        <option value="carte" <?php if ($opt['banner_hover'] === 'carte') echo 'selected'; ?>>Carte vitrée — petite carte translucide en bas à gauche</option>
+      </select>
+      <small class="form-text text-muted">Visible uniquement avec « Sur l’image au survol » ci-dessus. L’image zoome légèrement dans les styles fondu, centré et zoom.</small>
     </div>
   </div>
 </div>

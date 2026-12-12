@@ -437,6 +437,7 @@ function bloc_options_defaults()
 		'banner_text_pos' => 'overlay',  // overlay|overlay_always|below
 		'banner_show_text'=> '1',
 		'banner_show_btn' => '1',
+		'banner_hover'    => 'ruban',    // ruban|fondu|centre|zoom|carte (survol, mode overlay)
 	];
 }
 
@@ -509,6 +510,7 @@ function bloc_options($idOrRow = null)
 	$options['banner_text_pos'] = in_array($options['banner_text_pos'], ['overlay', 'overlay_always', 'below'], true) ? $options['banner_text_pos'] : 'overlay';
 	$options['banner_show_text'] = $options['banner_show_text'] === '0' ? '0' : '1';
 	$options['banner_show_btn'] = $options['banner_show_btn'] === '0' ? '0' : '1';
+	$options['banner_hover'] = in_array($options['banner_hover'], ['ruban', 'fondu', 'centre', 'zoom', 'carte'], true) ? $options['banner_hover'] : 'ruban';
 
 	return $options;
 }
@@ -617,6 +619,7 @@ function bloc_options_from_post()
 	$o['banner_text_pos'] = in_array($_POST['opt_banner_text_pos'] ?? '', ['overlay', 'overlay_always', 'below'], true) ? $_POST['opt_banner_text_pos'] : 'overlay';
 	$o['banner_show_text'] = !empty($_POST['opt_banner_show_text']) ? '1' : '0';
 	$o['banner_show_btn'] = !empty($_POST['opt_banner_show_btn']) ? '1' : '0';
+	$o['banner_hover'] = in_array($_POST['opt_banner_hover'] ?? '', ['ruban', 'fondu', 'centre', 'zoom', 'carte'], true) ? $_POST['opt_banner_hover'] : 'ruban';
 
 	return json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }

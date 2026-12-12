@@ -1206,6 +1206,8 @@ require_once __DIR__ . '/home-product-card.php';
     if (!in_array($bnrTextPos, ['overlay', 'overlay_always', 'below'], true)) { $bnrTextPos = 'overlay'; }
     $bnrShowText = bloc_option($bloc_id, 'banner_show_text', '1') === '1';
     $bnrShowBtn  = bloc_option($bloc_id, 'banner_show_btn', '1') === '1';
+    $bnrHover = bloc_option($bloc_id, 'banner_hover', 'ruban');
+    if (!in_array($bnrHover, ['ruban', 'fondu', 'centre', 'zoom', 'carte'], true)) { $bnrHover = 'ruban'; }
     if ($bnrTextPos === 'below' && $bnrRatioCss === '') { $bnrRatioCss = '16/9'; }
 ?>
   <?php if (!empty($bnrs)): ?>
@@ -1265,6 +1267,31 @@ require_once __DIR__ . '/home-product-card.php';
         #<?php echo $bnr_grid_id; ?> .hp-promo-below-txt { font-size:.86rem; line-height:1.5; color:var(--shop-text-secondary); margin:0 0 .7rem; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
         #<?php echo $bnr_grid_id; ?> .hp-promo-below-btn { display:inline-flex; align-items:center; gap:.35rem; background:var(--shop-primary); color:#fff; font-weight:700; font-size:.84rem; padding:.5rem .95rem; border-radius:999px; text-decoration:none; }
         #<?php echo $bnr_grid_id; ?> .hp-promo-below-btn:hover { text-decoration:none; filter:brightness(1.08); }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-titre { font-weight:800; font-size:1.12rem; line-height:1.25; margin:0 0 .3rem; }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-txt { font-size:.86rem; line-height:1.45; margin:0 0 .6rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-btn { display:inline-flex; align-items:center; gap:.35rem; background:var(--shop-primary); color:#fff; font-weight:700; font-size:.85rem; padding:.5rem 1rem; border-radius:999px; box-shadow:0 6px 18px rgba(90,49,244,.4); }
+        <?php if ($bnrTextPos === 'overlay' && $bnrHover !== 'ruban'): ?>
+        #<?php echo $bnr_grid_id; ?> .hp-promo-card img { transition: transform .6s cubic-bezier(.22,1,.36,1); }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-card:hover img { transform: scale(1.07); }
+        <?php endif; ?>
+        <?php if ($bnrHover === 'fondu'): ?>
+        #<?php echo $bnr_grid_id; ?> .hp-banner-fondu { position:absolute; left:0; right:0; bottom:0; padding:2.4rem 1.1rem .95rem; background:linear-gradient(to top, rgba(13,11,26,.85), rgba(13,11,26,0)); color:#fff; z-index:6; opacity:0; transform:translateY(26px); transition:all .38s cubic-bezier(.22,1,.36,1); }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-card:hover .hp-banner-fondu { opacity:1; transform:translateY(0); }
+        <?php endif; ?>
+        <?php if ($bnrHover === 'centre'): ?>
+        #<?php echo $bnr_grid_id; ?> .hp-banner-centre { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:.2rem; padding:1.2rem; background:rgba(13,11,26,.45); backdrop-filter:blur(2px); color:#fff; z-index:6; opacity:0; transform:scale(.96); transition:all .35s ease; }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-card:hover .hp-banner-centre { opacity:1; transform:scale(1); }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-centre .hp-banner-titre { font-size:1.3rem; text-shadow:0 2px 12px rgba(0,0,0,.4); }
+        <?php endif; ?>
+        <?php if ($bnrHover === 'zoom'): ?>
+        #<?php echo $bnr_grid_id; ?> .hp-banner-zoom { position:absolute; left:1.1rem; bottom:1.1rem; max-width:80%; color:#fff; z-index:6; opacity:0; transform:translateX(-28px); transition:all .45s cubic-bezier(.22,1,.36,1); text-shadow:0 2px 12px rgba(0,0,0,.5); }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-card:hover .hp-banner-zoom { opacity:1; transform:translateX(0); }
+        <?php endif; ?>
+        <?php if ($bnrHover === 'carte'): ?>
+        #<?php echo $bnr_grid_id; ?> .hp-banner-carte { position:absolute; left:1rem; bottom:1rem; max-width:min(86%,350px); background:rgba(255,255,255,.88); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.65); border-radius:14px; padding:.85rem 1rem; color:#1e293b; z-index:6; opacity:0; transform:translateY(18px); transition:all .38s cubic-bezier(.22,1,.36,1); box-shadow:0 14px 34px rgba(15,23,42,.22); }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-card:hover .hp-banner-carte { opacity:1; transform:translateY(0); }
+        #<?php echo $bnr_grid_id; ?> .hp-banner-carte .hp-banner-txt { color:#475569; }
+        <?php endif; ?>
       </style>
       <div id="<?php echo $bnr_grid_id; ?>" style="<?php echo $bnr_style; ?>">
         <?php if($has_main): ?>
@@ -1322,9 +1349,33 @@ require_once __DIR__ . '/home-product-card.php';
             <?php if($bnr_img): ?>
             <img src="<?php echo htmlspecialchars($bnr_img); ?>" alt="<?php echo htmlspecialchars($bnr_titre); ?>" loading="lazy" style="width:100%; height:100%; object-fit:cover; object-position:center;">
             <?php else: ?>
-            <div style="width:100%; height:100%; min-height:160px; background:var(--shop-bg-alt);"></div>
+            <span style="display:block;width:100%;height:100%;min-height:160px;background:var(--shop-bg-alt);"></span>
             <?php endif; ?>
-
+            <?php if ($bnrHover === 'fondu'): ?>
+              <div class="hp-banner-fondu">
+                <?php if($bnr_titre): ?><div class="hp-banner-titre"><?php echo htmlspecialchars($bnr_titre); ?></div><?php endif; ?>
+                <?php if($bnrShowText && $bnr_texte !== ''): ?><p class="hp-banner-txt"><?php echo htmlspecialchars($bnr_texte); ?></p><?php endif; ?>
+                <?php if($bnrShowBtn && $bnr_lien !== '#'): ?><span class="hp-banner-btn"><?php echo htmlspecialchars($bnr_btn); ?> <?php echo $bnr_btn_svg; ?></span><?php endif; ?>
+              </div>
+            <?php elseif ($bnrHover === 'centre'): ?>
+              <div class="hp-banner-centre">
+                <?php if($bnr_titre): ?><div class="hp-banner-titre"><?php echo htmlspecialchars($bnr_titre); ?></div><?php endif; ?>
+                <?php if($bnrShowText && $bnr_texte !== ''): ?><p class="hp-banner-txt"><?php echo htmlspecialchars($bnr_texte); ?></p><?php endif; ?>
+                <?php if($bnrShowBtn && $bnr_lien !== '#'): ?><span class="hp-banner-btn"><?php echo htmlspecialchars($bnr_btn); ?> <?php echo $bnr_btn_svg; ?></span><?php endif; ?>
+              </div>
+            <?php elseif ($bnrHover === 'zoom'): ?>
+              <div class="hp-banner-zoom">
+                <?php if($bnr_titre): ?><div class="hp-banner-titre"><?php echo htmlspecialchars($bnr_titre); ?></div><?php endif; ?>
+                <?php if($bnrShowText && $bnr_texte !== ''): ?><p class="hp-banner-txt"><?php echo htmlspecialchars($bnr_texte); ?></p><?php endif; ?>
+                <?php if($bnrShowBtn && $bnr_lien !== '#'): ?><span class="hp-banner-btn"><?php echo htmlspecialchars($bnr_btn); ?> <?php echo $bnr_btn_svg; ?></span><?php endif; ?>
+              </div>
+            <?php elseif ($bnrHover === 'carte'): ?>
+              <div class="hp-banner-carte">
+                <?php if($bnr_titre): ?><div class="hp-banner-titre"><?php echo htmlspecialchars($bnr_titre); ?></div><?php endif; ?>
+                <?php if($bnrShowText && $bnr_texte !== ''): ?><p class="hp-banner-txt"><?php echo htmlspecialchars($bnr_texte); ?></p><?php endif; ?>
+                <?php if($bnrShowBtn && $bnr_lien !== '#'): ?><span class="hp-banner-btn"><?php echo htmlspecialchars($bnr_btn); ?> <?php echo $bnr_btn_svg; ?></span><?php endif; ?>
+              </div>
+            <?php else: ?>
             <?php if($bnr_titre): ?>
               <div class="hp-promo-ribbon">
                 <span class="hp-promo-ribbon-icon" style="margin-right: 0.25rem;">
@@ -1337,7 +1388,6 @@ require_once __DIR__ . '/home-product-card.php';
                 <span class="hp-promo-ribbon-text" style="padding-left: 0.25rem;" title="<?php echo htmlspecialchars($bnr_titre); ?>"><?php echo htmlspecialchars($bnr_titre); ?></span>
               </div>
             <?php endif; ?>
-
             <?php if($bnrShowBtn && $bnr_lien !== '#'): ?>
             <div class="hp-promo-card-overlay">
               <span class="hp-promo-cta">
@@ -1345,6 +1395,7 @@ require_once __DIR__ . '/home-product-card.php';
                 <?php echo $bnr_btn_svg; ?>
               </span>
             </div>
+            <?php endif; ?>
             <?php endif; ?>
           </a>
           <?php endif; ?>
