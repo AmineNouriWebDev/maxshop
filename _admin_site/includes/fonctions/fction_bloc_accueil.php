@@ -429,6 +429,14 @@ function bloc_options_defaults()
 		'countdown_cta'   => 'Voir les offres',
 		'countdown_link'  => '',
 		'countdown_coupon'=> '',
+
+		// Options spécifiques au bloc Bannière (type 6).
+		'banner_gap'      => 'serre',    // serre|normal|large (espacement desktop)
+		'banner_ratio'    => '16/9',     // auto|16/9|4/3|1/1
+		'banner_cols'     => 0,          // 0 = champ Colonnes historique, sinon 2|3|4 (desktop)
+		'banner_text_pos' => 'overlay',  // overlay|overlay_always|below
+		'banner_show_text'=> '1',
+		'banner_show_btn' => '1',
 	];
 }
 
@@ -493,6 +501,14 @@ function bloc_options($idOrRow = null)
 	$options['countdown_cta'] = trim(strip_tags((string) $options['countdown_cta']));
 	$options['countdown_link'] = trim(strip_tags((string) $options['countdown_link']));
 	$options['countdown_coupon'] = trim(strip_tags((string) $options['countdown_coupon']));
+
+	// Options spécifiques au bloc Bannière.
+	$options['banner_gap'] = in_array($options['banner_gap'], ['serre', 'normal', 'large'], true) ? $options['banner_gap'] : 'serre';
+	$options['banner_ratio'] = in_array($options['banner_ratio'], ['auto', '16/9', '4/3', '1/1'], true) ? $options['banner_ratio'] : '16/9';
+	$options['banner_cols'] = max(0, min(4, intval($options['banner_cols'])));
+	$options['banner_text_pos'] = in_array($options['banner_text_pos'], ['overlay', 'overlay_always', 'below'], true) ? $options['banner_text_pos'] : 'overlay';
+	$options['banner_show_text'] = $options['banner_show_text'] === '0' ? '0' : '1';
+	$options['banner_show_btn'] = $options['banner_show_btn'] === '0' ? '0' : '1';
 
 	return $options;
 }
@@ -593,6 +609,14 @@ function bloc_options_from_post()
 	$o['countdown_cta'] = trim(strip_tags((string) ($_POST['opt_countdown_cta'] ?? '')));
 	$o['countdown_link'] = trim(strip_tags((string) ($_POST['opt_countdown_link'] ?? '')));
 	$o['countdown_coupon'] = trim(strip_tags((string) ($_POST['opt_countdown_coupon'] ?? '')));
+
+	// Options spécifiques au bloc Bannière.
+	$o['banner_gap'] = in_array($_POST['opt_banner_gap'] ?? '', ['serre', 'normal', 'large'], true) ? $_POST['opt_banner_gap'] : 'serre';
+	$o['banner_ratio'] = in_array($_POST['opt_banner_ratio'] ?? '', ['auto', '16/9', '4/3', '1/1'], true) ? $_POST['opt_banner_ratio'] : '16/9';
+	$o['banner_cols'] = max(0, min(4, intval($_POST['opt_banner_cols'] ?? 0)));
+	$o['banner_text_pos'] = in_array($_POST['opt_banner_text_pos'] ?? '', ['overlay', 'overlay_always', 'below'], true) ? $_POST['opt_banner_text_pos'] : 'overlay';
+	$o['banner_show_text'] = !empty($_POST['opt_banner_show_text']) ? '1' : '0';
+	$o['banner_show_btn'] = !empty($_POST['opt_banner_show_btn']) ? '1' : '0';
 
 	return json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }

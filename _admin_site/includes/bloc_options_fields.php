@@ -118,6 +118,66 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
   Ces champs ne s'affichent que pour les types concernés (FAQ, onglets produits, bento, chiffres, marques, compte à rebours).
 </p>
 
+<!-- Bannière (type 6) -->
+<div class="row bloc-opt-extra" data-opt-types="6" style="display:none;">
+  <div class="col-md-4">
+    <div class="admin-form-group">
+      <label>Espacement entre bannières (desktop)</label>
+      <select name="opt_banner_gap" class="admin-input">
+        <option value="serre" <?php if ($opt['banner_gap'] === 'serre') echo 'selected'; ?>>Serré (rapproché)</option>
+        <option value="normal" <?php if ($opt['banner_gap'] === 'normal') echo 'selected'; ?>>Normal</option>
+        <option value="large" <?php if ($opt['banner_gap'] === 'large') echo 'selected'; ?>>Large</option>
+      </select>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="admin-form-group">
+      <label>Ratio des bannières</label>
+      <select name="opt_banner_ratio" class="admin-input">
+        <option value="auto" <?php if ($opt['banner_ratio'] === 'auto') echo 'selected'; ?>>Automatique (hauteurs actuelles)</option>
+        <option value="16/9" <?php if ($opt['banner_ratio'] === '16/9') echo 'selected'; ?>>16/9 — Cinéma</option>
+        <option value="4/3" <?php if ($opt['banner_ratio'] === '4/3') echo 'selected'; ?>>4/3 — Classique</option>
+        <option value="1/1" <?php if ($opt['banner_ratio'] === '1/1') echo 'selected'; ?>>1/1 — Carré</option>
+      </select>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="admin-form-group">
+      <label>Colonnes sur desktop</label>
+      <select name="opt_banner_cols" class="admin-input">
+        <option value="0" <?php if ((int) $opt['banner_cols'] === 0) echo 'selected'; ?>>Hérité du champ Colonnes</option>
+        <option value="2" <?php if ((int) $opt['banner_cols'] === 2) echo 'selected'; ?>>2 colonnes</option>
+        <option value="3" <?php if ((int) $opt['banner_cols'] === 3) echo 'selected'; ?>>3 colonnes</option>
+        <option value="4" <?php if ((int) $opt['banner_cols'] === 4) echo 'selected'; ?>>4 colonnes</option>
+      </select>
+      <small class="form-text text-muted">Mobile : toujours 2 par rangée.</small>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="admin-form-group">
+      <label>Position des textes et du bouton</label>
+      <select name="opt_banner_text_pos" class="admin-input">
+        <option value="overlay" <?php if ($opt['banner_text_pos'] === 'overlay') echo 'selected'; ?>>Sur l’image au survol (ruban + bouton)</option>
+        <option value="overlay_always" <?php if ($opt['banner_text_pos'] === 'overlay_always') echo 'selected'; ?>>Toujours visibles sur l’image (dégradé bas)</option>
+        <option value="below" <?php if ($opt['banner_text_pos'] === 'below') echo 'selected'; ?>>Sous l’image (titre, texte, bouton)</option>
+      </select>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="admin-form-group">
+      <label class="d-block" style="font-weight:400; cursor:pointer; margin-top:1.65rem;">
+        <input type="checkbox" name="opt_banner_show_text" value="1" <?php if ($opt['banner_show_text'] === '1') echo 'checked'; ?>>
+        Afficher le texte descriptif (champ « contenu » de chaque bannière)
+      </label>
+      <label class="d-block" style="font-weight:400; cursor:pointer;">
+        <input type="checkbox" name="opt_banner_show_btn" value="1" <?php if ($opt['banner_show_btn'] === '1') echo 'checked'; ?>>
+        Afficher le bouton (si un lien est défini)
+      </label>
+      <small class="form-text text-muted">Titre, texte, bouton et lien de chaque bannière se saisissent dans « Contenu du bloc ».</small>
+    </div>
+  </div>
+</div>
+
 <!-- FAQ -->
 <div class="row bloc-opt-extra" data-opt-types="13" style="display:none;">
   <div class="col-md-6">

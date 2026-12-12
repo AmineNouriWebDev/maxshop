@@ -857,76 +857,100 @@
         });
     });
 
-    /* ─── BADGES DYNAMIQUES (commandes + messages) ───────────── */
+    /* ─── BADGES DYNAMIQUES : compteurs = éléments NON VUS ───────
+       Cliquer la cloche mémorise les ids affichés (localStorage) :
+       le compteur s'efface, un nouvel élément (nouvel id) le fait revenir. */
+    var notifSeen = { demandes: [], commandes: [], messages: [] };
+    try {
+        var savedSeen = JSON.parse(localStorage.getItem('notifSeen') || '{}');
+        if (savedSeen && typeof savedSeen === 'object') { notifSeen = savedSeen; }
+    } catch (e) {}
+    ['demandes', 'commandes', 'messages'].forEach(function(k) { if (!Array.isArray(notifSeen[k])) { notifSeen[k] = []; } });
+    var lastBadgesData = null;
+
+    function unseenCount(ids, seen) {
+        if (!Array.isArray(ids)) { return 0; }
+        return ids.filter(function(id) { return seen.indexOf(id) === -1; }).length;
+    }
+    function setNotifBadge(el, count) {
+        if (!el) { return; }
+        if (count > 0) { el.textContent = count; el.style.display = 'flex'; }
+        else { el.style.display = 'none'; }
+    }
+    function escNotif(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function updateBadges(data) {
+        lastBadgesData = data;
+        var nDem = Array.isArray(data.demande_ids) ? unseenCount(data.demande_ids, notifSeen.demandes) : (data.demandes || 0);
+        var nCmd = Array.isArray(data.commande_ids) ? unseenCount(data.commande_ids, notifSeen.commandes) : (data.commandes || 0);
+        var nMsg = Array.isArray(data.message_ids) ? unseenCount(data.message_ids, notifSeen.messages) : (data.messages || 0);
+        setNotifBadge(document.getElementById('badge-demandes'), nDem);
+        setNotifBadge(document.getElementById('badge-commandes'), nCmd);
+        setNotifBadge(document.getElementById('badge-messages'), nMsg);
+        var totalNotif = nDem + nCmd + nMsg;
+        var ndot = document.getElementById('notifDot');
+        if (ndot) {
+            if (totalNotif > 0) { ndot.textContent = totalNotif; ndot.style.display = 'flex'; }
+            else { ndot.textContent = ''; ndot.style.display = 'none'; }
+        }
+        // Aperçu notifications dropdown : demandes de produits puis commandes récentes
+        var htmlNotif = '';
+        if (data.recent_demandes && data.recent_demandes.length > 0) {
+            htmlNotif += '<div style="padding:.6rem .9rem .15rem;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#dc2626;">Demandes de produits</div>';
+            data.recent_demandes.forEach(function(dem) {
+                htmlNotif += '<a href="index.php?r=demandes_produits&filtre=nouvelles" class="admin-dropdown-item" style="text-decoration:none;">'
+                    + '<div style="width:32px;height:32px;border-radius:8px;background:rgba(239,68,68,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa fa-search" style="color:#dc2626;font-size:.8rem;"></i></div>'
+                    + '<div style="flex:1;min-width:0;">'
+                    + '<div style="font-size:0.8rem;font-weight:600;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escNotif(dem.produit) + '</div>'
+                    + '<div style="font-size:0.75rem;color:var(--color-text-muted);">' + escNotif(dem.telephone || 'Sans téléphone') + ' · ' + escNotif(dem.date) + '</div>'
+                    + '</div></a>';
+            });
+        }
+        if (data.recent_commandes && data.recent_commandes.length > 0) {
+            if (htmlNotif !== '') {
+                htmlNotif += '<div style="padding:.5rem .9rem .15rem;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted);border-top:1px solid var(--color-border);margin-top:.35rem;">Commandes récentes</div>';
+            }
+            data.recent_commandes.forEach(function(cmd) {
+                htmlNotif += '<a href="index.php?r=dcommande&id=' + cmd.id + '" class="admin-dropdown-item" style="text-decoration:none;">'
+                    + '<div style="width:32px;height:32px;border-radius:8px;background:rgba(90,49,244,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">'
+                    + '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;color:#5A31F4;"><path d="M2.25 2.25a.75.75 0 0 0 0 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 0 0-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 0 0 0-1.5H5.378A2.25 2.25 0 0 1 7.5 15h11.218a.75.75 0 0 0 .674-.421 60.358 60.358 0 0 0 2.96-7.228.75.75 0 0 0-.525-.965A60.864 60.864 0 0 0 5.68 4.509l-.232-.867A1.875 1.875 0 0 0 3.636 2.25H2.25Z"/></svg>'
+                    + '</div>'
+                    + '<div style="flex:1;min-width:0;">'
+                    + '<div style="font-size:0.8rem;font-weight:600;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#' + cmd.id + ' — ' + escNotif(cmd.client || 'Client') + '</div>'
+                    + '<div style="font-size:0.75rem;color:var(--color-text-muted);">' + escNotif(cmd.total) + ' TND · ' + escNotif(cmd.date) + '</div>'
+                    + '</div></a>';
+            });
+        }
+        if (htmlNotif !== '') {
+            var notifList = document.getElementById('notifList');
+            if (notifList) notifList.innerHTML = htmlNotif;
+        }
+    }
+
+    function markNotifsSeen() {
+        if (!lastBadgesData) { return; }
+        [['demandes', 'demande_ids'], ['commandes', 'commande_ids'], ['messages', 'message_ids']].forEach(function(pair) {
+            var ids = lastBadgesData[pair[1]];
+            if (Array.isArray(ids)) {
+                ids.forEach(function(id) {
+                    if (notifSeen[pair[0]].indexOf(id) === -1) { notifSeen[pair[0]].push(id); }
+                });
+            }
+        });
+        try { localStorage.setItem('notifSeen', JSON.stringify(notifSeen)); } catch (e) {}
+        updateBadges(lastBadgesData);
+    }
+
     function loadBadges() {
-        // Charger les badges via un endpoint léger
         fetch('api/badges.php')
             .then(function(r) { return r.json(); })
-            .then(function(data) {
-                // Badge commandes
-                var bcmd = document.getElementById('badge-commandes');
-                if (bcmd) {
-                    if (data.commandes > 0) { bcmd.textContent = data.commandes; bcmd.style.display = 'flex'; }
-                    else { bcmd.style.display = 'none'; }
-                }
-                // Badge messages
-                var bmsg = document.getElementById('badge-messages');
-                if (bmsg) {
-                    if (data.messages > 0) { bmsg.textContent = data.messages; bmsg.style.display = 'flex'; }
-                    else { bmsg.style.display = 'none'; }
-                }
-                // Badge demandes de produits (menu latéral)
-                var bdem = document.getElementById('badge-demandes');
-                if (bdem) {
-                    if (data.demandes > 0) { bdem.textContent = data.demandes; bdem.style.display = 'flex'; }
-                    else { bdem.style.display = 'none'; }
-                }
-                // Pastille compteur de la cloche (demandes + commandes en attente + messages)
-                var ndot = document.getElementById('notifDot');
-                var totalNotif = (data.demandes || 0) + (data.commandes || 0) + (data.messages || 0);
-                if (ndot) {
-                    if (totalNotif > 0) { ndot.textContent = totalNotif; ndot.style.display = 'flex'; }
-                    else { ndot.textContent = ''; ndot.style.display = 'none'; }
-                }
-                // Aperçu notifications dropdown : demandes de produits puis commandes récentes
-                function escNotif(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-                var htmlNotif = '';
-                if (data.recent_demandes && data.recent_demandes.length > 0) {
-                    htmlNotif += '<div style="padding:.6rem .9rem .15rem;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#dc2626;">Demandes de produits</div>';
-                    data.recent_demandes.forEach(function(dem) {
-                        htmlNotif += '<a href="index.php?r=demandes_produits&filtre=nouvelles" class="admin-dropdown-item" style="text-decoration:none;">'
-                            + '<div style="width:32px;height:32px;border-radius:8px;background:rgba(239,68,68,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa fa-search" style="color:#dc2626;font-size:.8rem;"></i></div>'
-                            + '<div style="flex:1;min-width:0;">'
-                            + '<div style="font-size:0.8rem;font-weight:600;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escNotif(dem.produit) + '</div>'
-                            + '<div style="font-size:0.75rem;color:var(--color-text-muted);">' + escNotif(dem.telephone || 'Sans téléphone') + ' · ' + escNotif(dem.date) + '</div>'
-                            + '</div></a>';
-                    });
-                }
-                if (data.recent_commandes && data.recent_commandes.length > 0) {
-                    if (htmlNotif !== '') {
-                        htmlNotif += '<div style="padding:.5rem .9rem .15rem;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted);border-top:1px solid var(--color-border);margin-top:.35rem;">Commandes récentes</div>';
-                    }
-                    data.recent_commandes.forEach(function(cmd) {
-                        htmlNotif += '<a href="index.php?r=dcommande&id=' + cmd.id + '" class="admin-dropdown-item" style="text-decoration:none;">'
-                            + '<div style="width:32px;height:32px;border-radius:8px;background:rgba(90,49,244,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">'
-                            + '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;color:#5A31F4;"><path d="M2.25 2.25a.75.75 0 0 0 0 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 0 0-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 0 0 0-1.5H5.378A2.25 2.25 0 0 1 7.5 15h11.218a.75.75 0 0 0 .674-.421 60.358 60.358 0 0 0 2.96-7.228.75.75 0 0 0-.525-.965A60.864 60.864 0 0 0 5.68 4.509l-.232-.867A1.875 1.875 0 0 0 3.636 2.25H2.25Z"/></svg>'
-                            + '</div>'
-                            + '<div style="flex:1;min-width:0;">'
-                            + '<div style="font-size:0.8rem;font-weight:600;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#' + cmd.id + ' — ' + escNotif(cmd.client || 'Client') + '</div>'
-                            + '<div style="font-size:0.75rem;color:var(--color-text-muted);">' + escNotif(cmd.total) + ' TND · ' + escNotif(cmd.date) + '</div>'
-                            + '</div></a>';
-                    });
-                }
-                if (htmlNotif !== '') {
-                    var notifList = document.getElementById('notifList');
-                    if (notifList) notifList.innerHTML = htmlNotif;
-                }
-            })
+            .then(updateBadges)
             .catch(function() { /* silencieux si l'API n'existe pas encore */ });
     }
 
-    // Charger les badges au démarrage (si l'API existe)
     document.addEventListener('DOMContentLoaded', function() {
+        var bell = document.getElementById('notifBtn');
+        if (bell) { bell.addEventListener('click', markNotifsSeen); }
         loadBadges();
         // Actualiser toutes les 60 secondes
         setInterval(loadBadges, 60000);

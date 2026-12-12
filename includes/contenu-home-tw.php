@@ -1192,16 +1192,26 @@ require_once __DIR__ . '/home-product-card.php';
     $limit_tw = $limit - ($has_main ? 1 : 0);
     $bnrs = [];
     if($limit_tw > 0) {
-        $req_bnr = "SELECT * FROM `liste_section_content` WHERE idbloc='$bloc_id' ORDER BY id DESC LIMIT 0,$limit_tw";
+        $req_bnr = "SELECT * FROM `liste_section_content` WHERE idbloc='$bloc_id' ORDER BY ordre ASC, id ASC LIMIT 0,$limit_tw";
         $res_bnr = executeRequete($req_bnr);
         while ($b = mysqli_fetch_array($res_bnr)) $bnrs[] = $b;
     }
+    // Options bannière (Administration > modifier le bloc > options du type Bannière)
+    $bnrGapMap = ['serre' => '0.5rem', 'normal' => '0.875rem', 'large' => '1.5rem'];
+    $bnrGapDesktop = $bnrGapMap[bloc_option($bloc_id, 'banner_gap', 'serre')] ?? '0.5rem';
+    $bnrRatioOpt = bloc_option($bloc_id, 'banner_ratio', '16/9');
+    $bnrRatioCss = in_array($bnrRatioOpt, ['16/9', '4/3', '1/1'], true) ? $bnrRatioOpt : '';
+    $bnrColsOpt = intval(bloc_option($bloc_id, 'banner_cols', 0));
+    $bnrTextPos = bloc_option($bloc_id, 'banner_text_pos', 'overlay');
+    if (!in_array($bnrTextPos, ['overlay', 'overlay_always', 'below'], true)) { $bnrTextPos = 'overlay'; }
+    $bnrShowText = bloc_option($bloc_id, 'banner_show_text', '1') === '1';
+    $bnrShowBtn  = bloc_option($bloc_id, 'banner_show_btn', '1') === '1';
+    if ($bnrTextPos === 'below' && $bnrRatioCss === '') { $bnrRatioCss = '16/9'; }
 ?>
   <?php if (!empty($bnrs)): ?>
   <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <?php 
-        // Section header with title, badge_titre and icône
+      <?php
         $show_bloc_titre = affichageTitreBloc($bloc_id) == '1';
         $bloc_badge = $bloc['badge_titre'] ?? '';
         $bloc_icone = $bloc['icone'] ?? '';
@@ -1231,20 +1241,34 @@ require_once __DIR__ . '/home-product-card.php';
       <?php endif; ?>
 
       <?php
-        // numColBloc() = direct columns per row (same logic as type 4)
-        $bnr_cols_desktop = ($num_cols == 5) ? 5 : (12 / $num_cols);
+        $bnr_cols_desktop = $bnrColsOpt > 0 ? $bnrColsOpt : (($num_cols == 5) ? 5 : (12 / $num_cols));
         $bnr_cols_tablet  = max(2, (int)ceil($bnr_cols_desktop / 2));
         $bnr_cols_mobile  = 2; // Always 2 on mobile
         $bnr_grid_id      = 'bnr-bloc-' . $bloc_id;
-        $bnr_style        = "display:grid; gap:0.875rem; grid-template-columns:repeat({$bnr_cols_mobile},1fr);";
+        $bnr_style        = "display:grid; gap:0.75rem; grid-template-columns:repeat({$bnr_cols_mobile},1fr);";
       ?>
       <style>
         @media (min-width: 640px)  { #<?php echo $bnr_grid_id; ?> { grid-template-columns: repeat(<?php echo $bnr_cols_tablet; ?>, 1fr) !important; } }
-        @media (min-width: 1024px) { #<?php echo $bnr_grid_id; ?> { grid-template-columns: repeat(<?php echo $bnr_cols_desktop; ?>, 1fr) !important; gap: 1rem !important; } }
+        @media (min-width: 1024px) { #<?php echo $bnr_grid_id; ?> { grid-template-columns: repeat(<?php echo $bnr_cols_desktop; ?>, 1fr) !important; gap: <?php echo $bnrGapDesktop; ?> !important; } }
+        <?php if ($bnrRatioCss !== '' && $bnrTextPos !== 'below'): ?>
+        #<?php echo $bnr_grid_id; ?> .hp-promo-card { height: auto; aspect-ratio: <?php echo $bnrRatioCss; ?>; }
+        <?php endif; ?>
+        #<?php echo $bnr_grid_id; ?> .hp-promo-always { position:absolute; left:0; right:0; bottom:0; padding:2.4rem 1.1rem .95rem; background:linear-gradient(to top, rgba(13,11,26,.82), rgba(13,11,26,0)); color:#fff; z-index:6; }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-always-titre { font-weight:800; font-size:1.08rem; line-height:1.25; margin:0 0 .3rem; text-shadow:0 2px 10px rgba(0,0,0,.35); }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-always-txt { font-size:.86rem; line-height:1.45; opacity:.94; margin:0 0 .6rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-always-btn { display:inline-flex; align-items:center; gap:.35rem; background:var(--shop-primary); color:#fff; font-weight:700; font-size:.85rem; padding:.5rem 1rem; border-radius:999px; text-decoration:none; box-shadow:0 6px 18px rgba(90,49,244,.4); }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-below { flex-direction:column; height:auto; background:var(--shop-surface,#fff); border:1px solid var(--shop-border); }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-below-img { display:block; overflow:hidden; <?php echo $bnrRatioCss !== '' ? 'aspect-ratio:' . $bnrRatioCss . ';' : ''; ?> }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-below-img img { width:100%; height:100%; object-fit:cover; display:block; }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-below-body { padding:.85rem 1rem 1.05rem; }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-below-titre { font-weight:700; font-size:1rem; line-height:1.3; margin:0 0 .35rem; color:var(--shop-text-primary); }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-below-txt { font-size:.86rem; line-height:1.5; color:var(--shop-text-secondary); margin:0 0 .7rem; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-below-btn { display:inline-flex; align-items:center; gap:.35rem; background:var(--shop-primary); color:#fff; font-weight:700; font-size:.84rem; padding:.5rem .95rem; border-radius:999px; text-decoration:none; }
+        #<?php echo $bnr_grid_id; ?> .hp-promo-below-btn:hover { text-decoration:none; filter:brightness(1.08); }
       </style>
       <div id="<?php echo $bnr_grid_id; ?>" style="<?php echo $bnr_style; ?>">
         <?php if($has_main): ?>
-          <a href="<?php echo htmlspecialchars(lienBloc($bloc_id)); ?>" class="hp-promo-card hp-reveal-item">
+          <a href="<?php echo htmlspecialchars(lienBloc($bloc_id)); ?>" class="hp-promo-card hp-reveal-item"<?php echo ($bnrTextPos === 'below' && $bnrRatioCss !== '') ? ' style="aspect-ratio:' . $bnrRatioCss . ';"' : ''; ?>>
             <img src="<?php echo photoBlocSite($bloc_id); ?>" alt="" loading="lazy" style="width:100%; height:100%; object-fit:cover; object-position:center;">
           </a>
         <?php endif; ?>
@@ -1259,17 +1283,48 @@ require_once __DIR__ . '/home-product-card.php';
             $bnr_img = $bnr['lien_url'];
           }
           $bnr_titre = !empty($bnr['titre']) ? $bnr['titre'] : '';
+          $bnr_texte = isset($bnr['contenu']) ? trim(strip_tags((string) $bnr['contenu'])) : '';
           $bnr_lien  = !empty($bnr['lien']) ? $bnr['lien'] : '#';
           $bnr_btn   = !empty($bnr['titre_bouton']) ? $bnr['titre_bouton'] : 'Découvrir';
           $bnr_icone = !empty($bnr['icone']) ? $bnr['icone'] : '';
+          $bnr_btn_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>';
         ?>
+          <?php if ($bnrTextPos === 'below'): ?>
+          <div class="hp-promo-card hp-reveal-item hp-promo-below">
+            <a href="<?php echo htmlspecialchars(fixLien($bnr_lien)); ?>" class="hp-promo-below-img">
+              <?php if($bnr_img): ?>
+              <img src="<?php echo htmlspecialchars($bnr_img); ?>" alt="<?php echo htmlspecialchars($bnr_titre); ?>" loading="lazy">
+              <?php else: ?>
+              <span style="display:block;width:100%;height:100%;min-height:140px;background:var(--shop-bg-alt);"></span>
+              <?php endif; ?>
+            </a>
+            <div class="hp-promo-below-body">
+              <?php if($bnr_titre): ?><h4 class="hp-promo-below-titre"><?php echo htmlspecialchars($bnr_titre); ?></h4><?php endif; ?>
+              <?php if($bnrShowText && $bnr_texte !== ''): ?><p class="hp-promo-below-txt"><?php echo htmlspecialchars($bnr_texte); ?></p><?php endif; ?>
+              <?php if($bnrShowBtn && $bnr_lien !== '#'): ?><a href="<?php echo htmlspecialchars(fixLien($bnr_lien)); ?>" class="hp-promo-below-btn"><?php echo htmlspecialchars($bnr_btn); ?> <?php echo $bnr_btn_svg; ?></a><?php endif; ?>
+            </div>
+          </div>
+          <?php elseif ($bnrTextPos === 'overlay_always'): ?>
+          <a href="<?php echo htmlspecialchars(fixLien($bnr_lien)); ?>" class="hp-promo-card hp-reveal-item">
+            <?php if($bnr_img): ?>
+            <img src="<?php echo htmlspecialchars($bnr_img); ?>" alt="<?php echo htmlspecialchars($bnr_titre); ?>" loading="lazy" style="width:100%; height:100%; object-fit:cover; object-position:center;">
+            <?php else: ?>
+            <span style="display:block;width:100%;height:100%;min-height:160px;background:var(--shop-bg-alt);"></span>
+            <?php endif; ?>
+            <div class="hp-promo-always">
+              <?php if($bnr_titre): ?><div class="hp-promo-always-titre"><?php echo htmlspecialchars($bnr_titre); ?></div><?php endif; ?>
+              <?php if($bnrShowText && $bnr_texte !== ''): ?><p class="hp-promo-always-txt"><?php echo htmlspecialchars($bnr_texte); ?></p><?php endif; ?>
+              <?php if($bnrShowBtn && $bnr_lien !== '#'): ?><span class="hp-promo-always-btn"><?php echo htmlspecialchars($bnr_btn); ?> <?php echo $bnr_btn_svg; ?></span><?php endif; ?>
+            </div>
+          </a>
+          <?php else: ?>
           <a href="<?php echo htmlspecialchars(fixLien($bnr_lien)); ?>" class="hp-promo-card hp-reveal-item">
             <?php if($bnr_img): ?>
             <img src="<?php echo htmlspecialchars($bnr_img); ?>" alt="<?php echo htmlspecialchars($bnr_titre); ?>" loading="lazy" style="width:100%; height:100%; object-fit:cover; object-position:center;">
             <?php else: ?>
             <div style="width:100%; height:100%; min-height:160px; background:var(--shop-bg-alt);"></div>
             <?php endif; ?>
-            
+
             <?php if($bnr_titre): ?>
               <div class="hp-promo-ribbon">
                 <span class="hp-promo-ribbon-icon" style="margin-right: 0.25rem;">
@@ -1283,16 +1338,16 @@ require_once __DIR__ . '/home-product-card.php';
               </div>
             <?php endif; ?>
 
+            <?php if($bnrShowBtn && $bnr_lien !== '#'): ?>
             <div class="hp-promo-card-overlay">
-                <?php if($bnr_lien !== '#'): ?>
-                  <span class="hp-promo-cta">
-                    <?php echo htmlspecialchars($bnr_btn); ?>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                  </span>
-                <?php endif; ?>
+              <span class="hp-promo-cta">
+                <?php echo htmlspecialchars($bnr_btn); ?>
+                <?php echo $bnr_btn_svg; ?>
+              </span>
             </div>
-            ?>
+            <?php endif; ?>
           </a>
+          <?php endif; ?>
         <?php endforeach; ?>
       </div>
     </div>

@@ -66,10 +66,25 @@ if ($resDem) {
     }
 }
 
+function badges_ids($sql)
+{
+    $ids = [];
+    $res = mysqli_query($GLOBALS['connexion'], $sql);
+    if ($res) {
+        while ($r = mysqli_fetch_row($res)) {
+            $ids[] = intval($r[0]);
+        }
+    }
+    return $ids;
+}
+
 echo json_encode([
     'commandes' => $nbCommandes,
     'messages' => $nbMessages,
     'demandes' => $nbDemandes,
+    'demande_ids' => badges_ids("SELECT id FROM demandes_produits WHERE traite = 0 ORDER BY id ASC"),
+    'commande_ids' => badges_ids("SELECT id FROM commandes WHERE etat = 1 ORDER BY id ASC"),
+    'message_ids' => badges_ids("SELECT id FROM messages WHERE lu = '0' ORDER BY id ASC"),
     'recent_commandes' => $recentCommandes,
     'recent_demandes' => $recentDemandes,
 ]);
