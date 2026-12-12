@@ -12,8 +12,9 @@ RewriteRule .? - [E=BASE:%1]
 RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
 RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
-# 2. Redirection HTTP vers HTTPS (sauf en local)
+# 2. Redirection HTTP vers HTTPS (sauf en local ; tient compte du proxy TLS type Traefik via X-Forwarded-Proto)
 RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
 RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
 RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 
