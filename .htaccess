@@ -4,6 +4,9 @@
 # Enable Rewrite Engine
 RewriteEngine On
 
+# Page d'erreur 404 du site (statique, autonome)
+ErrorDocument 404 /error404.html
+
 # Dynamically determine the base
 RewriteCond %{REQUEST_URI} ^(/shop/|/)
 RewriteRule .? - [E=BASE:%1]
