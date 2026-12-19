@@ -40,11 +40,12 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
   </div>
   <div class="col-md-2">
     <div class="admin-form-group">
-      <label>Espacement</label>
+      <label>Espacement du bloc</label>
       <select name="opt_padding" class="admin-input">
-        <option value="none" <?php if ($opt['padding'] === 'none') echo 'selected'; ?>>Aucun</option>
+        <option value="none" <?php if ($opt['padding'] === 'none') echo 'selected'; ?>>Aucun (collé)</option>
+        <option value="xs" <?php if ($opt['padding'] === 'xs') echo 'selected'; ?>>Très serré</option>
         <option value="sm" <?php if ($opt['padding'] === 'sm') echo 'selected'; ?>>Petit</option>
-        <option value="md" <?php if ($opt['padding'] === 'md') echo 'selected'; ?>>Normal</option>
+        <option value="md" <?php if ($opt['padding'] === 'md') echo 'selected'; ?>>Normal (rythme du thème)</option>
         <option value="lg" <?php if ($opt['padding'] === 'lg') echo 'selected'; ?>>Grand</option>
       </select>
     </div>
@@ -79,6 +80,7 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
           <option value="<?php echo $col; ?>" <?php if (intval($opt['columns']) === $col) echo 'selected'; ?>><?php echo $col; ?></option>
         <?php endforeach; ?>
       </select>
+      <small class="form-text text-muted">Produits / onglets / témoignages.</small>
     </div>
   </div>
   <div class="col-md-2">
@@ -92,12 +94,38 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
     <div class="admin-form-group">
       <label>Disposition</label>
       <select name="opt_layout" class="admin-input">
-        <option value="grid" <?php if ($opt['layout'] === 'grid') echo 'selected'; ?>>Grille</option>
+        <option value="grid" <?php if ($opt['layout'] === 'grid') echo 'selected'; ?>>Grille classique</option>
         <option value="carousel" <?php if ($opt['layout'] === 'carousel') echo 'selected'; ?>>Carrousel horizontal</option>
+        <option value="list" <?php if ($opt['layout'] === 'list') echo 'selected'; ?>>Liste (2 colonnes)</option>
+        <option value="compact" <?php if ($opt['layout'] === 'compact') echo 'selected'; ?>>Grille compacte</option>
+        <option value="spotlight" <?php if ($opt['layout'] === 'spotlight') echo 'selected'; ?>>Vitrine (1er en avant)</option>
+      </select>
+      <small class="form-text text-muted">S’applique aux blocs Produits, Onglets et Marques (carrousel).</small>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <div class="admin-form-group">
+      <label>Espacement des cartes</label>
+      <select name="opt_gap" class="admin-input">
+        <option value="sm" <?php if ($opt['gap'] === 'sm') echo 'selected'; ?>>Serré</option>
+        <option value="md" <?php if ($opt['gap'] === 'md') echo 'selected'; ?>>Normal</option>
+        <option value="lg" <?php if ($opt['gap'] === 'lg') echo 'selected'; ?>>Confortable</option>
       </select>
     </div>
   </div>
-  <div class="col-md-6">
+  <div class="col-md-2">
+    <div class="admin-form-group">
+      <label>Animation d'apparition</label>
+      <select name="opt_anim" class="admin-input">
+        <option value="inherit" <?php if ($opt['anim'] === 'inherit') echo 'selected'; ?>>Héritée du thème</option>
+        <option value="slide" <?php if ($opt['anim'] === 'slide') echo 'selected'; ?>>Glissement</option>
+        <option value="fade" <?php if ($opt['anim'] === 'fade') echo 'selected'; ?>>Fondu</option>
+        <option value="zoom" <?php if ($opt['anim'] === 'zoom') echo 'selected'; ?>>Zoom doux</option>
+        <option value="none" <?php if ($opt['anim'] === 'none') echo 'selected'; ?>>Aucune</option>
+      </select>
+    </div>
+  </div>
+  <div class="col-md-2">
     <div class="admin-form-group">
       <label>Visibilité</label>
       <label class="d-block" style="font-weight:400; cursor:pointer;">
@@ -116,7 +144,7 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
 <hr class="border-primary">
 <div class="admin-card-title mt-6 mb-4 text-lg">Options spécifiques au type de bloc</div>
 <p class="text-muted" style="font-size:.8125rem; margin-top:-.5rem;">
-  Ces champs ne s'affichent que pour les types concernés (bannière, FAQ, onglets produits, bento, chiffres, marques, compte à rebours).
+  Ces champs ne s'affichent que pour les types concernés (bannière, FAQ, onglets produits, bento, chiffres, marques, compte à rebours). Pour les blocs Produits (type 4) et Onglets (type 14), la disposition, l'espacement des cartes et l'animation se règlent dans « Options d'affichage » ci-dessus.
 </p>
 
 <!-- Bannière (type 6) -->

@@ -35,6 +35,11 @@ function themeCreateTableIfNeeded() {
         `dark_border`       VARCHAR(20) DEFAULT '#2E2752',
         `dark_text_primary` VARCHAR(20) DEFAULT '#EDE9FF',
         `dark_text_secondary` VARCHAR(20) DEFAULT '#9B96BB',
+        -- Page d'accueil (rythme, largeur, animations, séparateurs)
+        `home_spacing`      VARCHAR(12) NOT NULL DEFAULT 'compact',
+        `home_container`    VARCHAR(12) NOT NULL DEFAULT 'wide',
+        `home_anim`         VARCHAR(12) NOT NULL DEFAULT 'slide',
+        `home_dividers`     TINYINT(1) NOT NULL DEFAULT 0,
         `created_at`        DATETIME DEFAULT CURRENT_TIMESTAMP,
         `updated_at`        DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
@@ -77,11 +82,29 @@ function themeSave($data, $id = null) {
                'bg_base','bg_alt','surface','border','text_primary','text_secondary',
                'font_family','radius',
                'dark_primary','dark_secondary','dark_accent','dark_bg_base','dark_bg_alt',
-               'dark_surface','dark_border','dark_text_primary','dark_text_secondary'];
+               'dark_surface','dark_border','dark_text_primary','dark_text_secondary',
+               'home_spacing','home_container','home_anim','home_dividers'];
+
+    $home_defaults = [
+        'home_spacing'   => 'compact',
+        'home_container' => 'wide',
+        'home_anim'      => 'slide',
+        'home_dividers'  => '0',
+    ];
 
     $sets = [];
     foreach ($fields as $f) {
-        $val = isset($data[$f]) ? mysqli_real_escape_string(getConnexion(), $data[$f]) : '';
+        if (isset($data[$f])) {
+            $raw = $data[$f];
+        } elseif (isset($home_defaults[$f])) {
+            $raw = $home_defaults[$f];
+        } else {
+            $raw = '';
+        }
+        if ($f === 'home_dividers') {
+            $raw = ($raw == '1') ? '1' : '0';
+        }
+        $val = mysqli_real_escape_string(getConnexion(), $raw);
         $sets[] = "`$f` = '$val'";
     }
     $sql_set = implode(', ', $sets);

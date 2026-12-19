@@ -410,12 +410,14 @@ function bloc_options_defaults()
 	return [
 		'bg'             => 'default', // default|alt|soft|dark|primary|image
 		'bg_image'       => '',
-		'padding'        => 'md',      // none|sm|md|lg
+		'padding'        => 'md',      // none|xs|sm|md|lg (md = rythme global du thème)
 		'title_align'    => 'left',    // left|center
 		'title_size'     => 'md',      // sm|md|lg
 		'columns'        => 3,         // 1..4 (grilles témoignages/catégories)
 		'limit'          => 0,         // 0 = tout
-		'layout'         => 'grid',    // grid|carousel
+		'layout'         => 'grid',    // grid|carousel|list|compact|spotlight (produits)
+		'gap'            => 'sm',      // sm|md|lg (espace entre les cartes)
+		'anim'           => 'inherit', // inherit|slide|fade|zoom|none
 		'mobile_hidden'  => '0',
 		'desktop_hidden' => '0',
 
@@ -474,10 +476,12 @@ function bloc_options($idOrRow = null)
 
 	// Normalisation défensive (les valeurs viennent de la base ou de l'admin).
 	$options['bg'] = in_array($options['bg'], ['default', 'alt', 'soft', 'dark', 'primary', 'image'], true) ? $options['bg'] : 'default';
-	$options['padding'] = in_array($options['padding'], ['none', 'sm', 'md', 'lg'], true) ? $options['padding'] : 'md';
+	$options['padding'] = in_array($options['padding'], ['none', 'xs', 'sm', 'md', 'lg'], true) ? $options['padding'] : 'md';
 	$options['title_align'] = in_array($options['title_align'], ['left', 'center'], true) ? $options['title_align'] : 'left';
 	$options['title_size'] = in_array($options['title_size'], ['sm', 'md', 'lg'], true) ? $options['title_size'] : 'md';
-	$options['layout'] = in_array($options['layout'], ['grid', 'carousel'], true) ? $options['layout'] : 'grid';
+	$options['layout'] = in_array($options['layout'], ['grid', 'carousel', 'list', 'compact', 'spotlight'], true) ? $options['layout'] : 'grid';
+	$options['gap'] = in_array($options['gap'], ['sm', 'md', 'lg'], true) ? $options['gap'] : 'sm';
+	$options['anim'] = in_array($options['anim'], ['inherit', 'slide', 'fade', 'zoom', 'none'], true) ? $options['anim'] : 'inherit';
 	$options['columns'] = max(1, min(4, intval($options['columns'])));
 	$options['limit'] = max(0, min(48, intval($options['limit'])));
 	$options['mobile_hidden'] = $options['mobile_hidden'] == '1' ? '1' : '0';
@@ -544,8 +548,9 @@ function bloc_option_classes($idOrRow = null)
 	if ($o['title_size'] !== 'md') {
 		$classes[] = 'hp-opt-title-' . $o['title_size'];
 	}
-	if ($o['layout'] === 'carousel') {
-		$classes[] = 'hp-opt-layout-carousel';
+	$classes[] = 'hp-opt-gap-' . $o['gap'];
+	if ($o['layout'] !== 'grid') {
+		$classes[] = 'hp-opt-layout-' . $o['layout'];
 	}
 	if ($o['mobile_hidden'] === '1') {
 		$classes[] = 'hp-opt-mobile-hide';
@@ -580,12 +585,14 @@ function bloc_options_from_post()
 	$allowed_bg = ['default', 'alt', 'soft', 'dark', 'primary', 'image'];
 	$o['bg'] = in_array($_POST['opt_bg'] ?? '', $allowed_bg, true) ? $_POST['opt_bg'] : 'default';
 
-	$allowed_padding = ['none', 'sm', 'md', 'lg'];
+	$allowed_padding = ['none', 'xs', 'sm', 'md', 'lg'];
 	$o['padding'] = in_array($_POST['opt_padding'] ?? '', $allowed_padding, true) ? $_POST['opt_padding'] : 'md';
 
 	$o['title_align'] = (($_POST['opt_title_align'] ?? 'left') === 'center') ? 'center' : 'left';
 	$o['title_size'] = in_array($_POST['opt_title_size'] ?? '', ['sm', 'md', 'lg'], true) ? $_POST['opt_title_size'] : 'md';
-	$o['layout'] = (($_POST['opt_layout'] ?? 'grid') === 'carousel') ? 'carousel' : 'grid';
+	$o['layout'] = in_array($_POST['opt_layout'] ?? '', ['grid', 'carousel', 'list', 'compact', 'spotlight'], true) ? $_POST['opt_layout'] : 'grid';
+	$o['gap'] = in_array($_POST['opt_gap'] ?? '', ['sm', 'md', 'lg'], true) ? $_POST['opt_gap'] : 'sm';
+	$o['anim'] = in_array($_POST['opt_anim'] ?? '', ['inherit', 'slide', 'fade', 'zoom', 'none'], true) ? $_POST['opt_anim'] : 'inherit';
 	$o['columns'] = max(1, min(4, intval($_POST['opt_columns'] ?? 3)));
 	$o['limit'] = max(0, min(48, intval($_POST['opt_limit'] ?? 0)));
 	$o['mobile_hidden'] = !empty($_POST['opt_mobile_hidden']) ? '1' : '0';
@@ -622,6 +629,72 @@ function bloc_options_from_post()
 	$o['banner_hover'] = in_array($_POST['opt_banner_hover'] ?? '', ['ruban', 'fondu', 'centre', 'zoom', 'carte'], true) ? $_POST['opt_banner_hover'] : 'ruban';
 
 	return json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+}
+
+/**
+ * Réglages globaux d'affichage de la page d'accueil (portés par le thème actif).
+ *
+ * @return array<string, string>
+ */
+function home_display_defaults()
+{
+	return [
+		'home_spacing'   => 'compact', // compact|normal|airy
+		'home_container' => 'wide',    // boxed|wide|full
+		'home_anim'      => 'slide',   // slide|fade|zoom|none
+		'home_dividers'  => '0',       // 1 = afficher les séparateurs entre blocs
+	];
+}
+
+function home_display_settings()
+{
+	static $settings = null;
+	if ($settings !== null) {
+		return $settings;
+	}
+
+	$settings = home_display_defaults();
+	global $connexion;
+	if ($connexion) {
+		$res = @mysqli_query($connexion, "SELECT * FROM `site_theme` WHERE `actif` = 1 ORDER BY `id` DESC LIMIT 1");
+		if ($res && ($row = mysqli_fetch_assoc($res))) {
+			$allowed = [
+				'home_spacing'   => ['compact', 'normal', 'airy'],
+				'home_container' => ['boxed', 'wide', 'full'],
+				'home_anim'      => ['slide', 'fade', 'zoom', 'none'],
+			];
+			foreach ($allowed as $key => $values) {
+				if (isset($row[$key]) && in_array($row[$key], $values, true)) {
+					$settings[$key] = $row[$key];
+				}
+			}
+			if (array_key_exists('home_dividers', $row)) {
+				$settings['home_dividers'] = ($row['home_dividers'] == '1') ? '1' : '0';
+			}
+		}
+	}
+
+	return $settings;
+}
+
+/**
+ * Classe d'animation de révélation pour un bloc (surcharge locale du thème).
+ */
+function bloc_anim_class($idOrRow, $globalStyle = null)
+{
+	$o = bloc_options($idOrRow);
+	$style = $o['anim'];
+	if ($style === 'inherit' || $style === '') {
+		if ($globalStyle === null) {
+			$s = home_display_settings();
+			$globalStyle = $s['home_anim'];
+		}
+		$style = $globalStyle;
+	}
+	if (!in_array($style, ['slide', 'fade', 'zoom'], true)) {
+		return '';
+	}
+	return 'hp-reveal hp-reveal--' . $style;
 }
 
 /**

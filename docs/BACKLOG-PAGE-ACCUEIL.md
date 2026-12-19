@@ -426,7 +426,8 @@ Réutiliser la table `temoignages` avec `type = 'whatsapp'` et `capture` rempli.
 - **Migrations** : `database/migrations/2026_12_11_000002_add_bloc_options.sql`,
   `..._000003_clean_contact_config.sql`, `..._000004_create_temoignages.sql`,
   `..._000005_seed_module_temoignages.sql`,
-  `..._000006_home_blocks_advanced.sql`. Ne jamais modifier le schéma à l'exécution.
+  `..._000006_home_blocks_advanced.sql`,
+  `..._2026_12_19_000015_homepage_display_settings.sql`. Ne jamais modifier le schéma à l'exécution.
 - **Compatibilité** : tout nouveau champ doit avoir une valeur par défaut, le front
   doit fonctionner si la colonne n'existe pas encore (déploiement progressif).
 - **Sécurité** : les nouveaux formulaires admin doivent utiliser le CSRF local déjà
@@ -450,3 +451,48 @@ Réutiliser la table `temoignages` avec `type = 'whatsapp'` et `capture` rempli.
 - [x] `P5-12` : nouveaux blocs d'accueil 13–18 (FAQ, onglets, bento, chiffres, marques, countdown).
 - [ ] `P5-11` : duplication et réorganisation des blocs avec aperçu.
 - [ ] `P3-13` : installateur + presets **après** stabilisation des blocs.
+
+---
+
+## 10. Refonte visuelle et animations de la page d'accueil (19/12/2026)
+
+Objectif : rythmer la page comme les grandes plateformes e-commerce — moins
+d'air perdu, blocs enchaînés, plusieurs façons d'afficher les produits, tout
+paramétrable depuis l'admin, avec de vraies animations d'apparition.
+
+### 10.1 Réglages globaux (Thème Manager)
+
+Nouvelles colonnes `site_theme` (migration `2026_12_19_000015`) :
+
+- `home_spacing` : `compact` (défaut) | `normal` | `airy` → variable CSS `--hp-section-pad`.
+- `home_container` : `boxed` | `wide` (défaut) | `full` → variable CSS `--hp-container-max`.
+- `home_anim` : `slide` (défaut) | `fade` | `zoom` | `none`.
+- `home_dividers` : `0` (défaut) | `1` → affiche les séparateurs entre blocs.
+
+### 10.2 Options par bloc (`bloc_accueil.options`)
+
+- `layout` étendu aux produits (type 4) et onglets (type 14) :
+  `grid` | `carousel` (flèches + scroll-snap) | `list` (2 colonnes horizontales)
+  | `compact` (grille dense) | `spotlight` (1er produit en avant).
+- `gap` : `sm` (défaut) | `md` | `lg` (espacement des cartes).
+- `padding` : ajout de `xs`.
+- `anim` : `inherit` (défaut, suit le thème) | `slide` | `fade` | `zoom` | `none`.
+
+### 10.3 Rendu front
+
+- Espacement vertical compact par défaut, conteneur large 1440 px, alternance de
+  fonds supprimée par défaut (chaque bloc choisit son fond via `bg`).
+- Carte produit mutualisée (`hp_render_product_card`) pour les blocs Produits.
+- Révélation au scroll (`.hp-reveal` + IntersectionObserver), cascade des cartes,
+  reflet au survol des cartes, respect de `prefers-reduced-motion`.
+- Carrousels produits accessibles (flèches masquées en bout de piste).
+- Liens « Voir tout » des blocs Produits branchés sur le lien du bloc (`lienBloc`).
+
+### 10.4 Critères d'acceptation
+
+- [x] `php -l` OK sur les fichiers modifiés.
+- [x] `/` 200 sans erreur PHP, cartes produites par le helper mutualisé.
+- [x] Admin `bloc_accueil` (`nbloc_accueil`, `mbloc_accueil`) 200 avec nouveaux champs.
+- [x] `--hp-section-pad` / `--hp-container-max` émis par `dist/css/theme.php`.
+- [x] Migration SQL appliquée et colonnes `site_theme` vérifiées.
+- [ ] Validation visuelle finale (desktop/mobile, mode sombre).

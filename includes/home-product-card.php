@@ -5,12 +5,13 @@
  * exactement les mêmes styles, badges, boutons et comportements JS.
  */
 if (!function_exists('hp_render_product_card')) {
-    function hp_render_product_card($pid, $plink = '')
+    function hp_render_product_card($pid, $plink = '', $extra_class = '')
     {
         $pid = intval($pid);
         if ($pid <= 0) {
             return '';
         }
+        $extra_class = trim(preg_replace('/[^a-zA-Z0-9 _-]/', '', (string) $extra_class));
 
         if ($plink === '') {
             $row = executeRequete("SELECT link FROM `produits` WHERE id = '" . $pid . "' LIMIT 1");
@@ -37,7 +38,7 @@ if (!function_exists('hp_render_product_card')) {
 
         ob_start();
         ?>
-        <article class="hp-card">
+        <article class="hp-card<?php echo $extra_class !== '' ? ' ' . htmlspecialchars($extra_class) : ''; ?>">
           <?php if ($discount > 0): ?>
             <div class="hp-badge-abs left"><span class="hp-badge hp-badge-promo">-<?php echo $discount; ?>%</span></div>
           <?php elseif (is_numeric($date_creation) && intval($date_creation) > strtotime('-30 days')): ?>

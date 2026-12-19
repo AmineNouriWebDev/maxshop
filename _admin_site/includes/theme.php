@@ -136,6 +136,7 @@ $FONTS = ['Inter','Poppins','Nunito','Montserrat','Outfit','Roboto','Lato','Open
         'dark_primary'=>'#7B5EF8','dark_secondary'=>'#38BDF8','dark_accent'=>'#FB7185',
         'dark_bg_base'=>'#0D0B1A','dark_bg_alt'=>'#13111F','dark_surface'=>'#1C1930',
         'dark_border'=>'#2E2752','dark_text_primary'=>'#EDE9FF','dark_text_secondary'=>'#9B96BB',
+        'home_spacing'=>'compact','home_container'=>'wide','home_anim'=>'slide','home_dividers'=>'0',
     ];
     ?>
     <div class="tm-card">
@@ -205,6 +206,48 @@ $FONTS = ['Inter','Poppins','Nunito','Montserrat','Outfit','Roboto','Lato','Open
                         <input type="number" name="radius" step="0.125" min="0" max="2" value="<?= htmlspecialchars($t['radius'] ?? '0.75') ?>">
                     </div>
                 </div>
+            </div>
+
+            <!-- Page d'accueil -->
+            <div class="tm-form-section">
+                <h3>🏠 Page d'accueil</h3>
+                <div class="tm-form-grid">
+                    <div class="tm-field">
+                        <label>Espacement entre les blocs</label>
+                        <select name="home_spacing">
+                            <option value="compact" <?= (($t['home_spacing'] ?? 'compact') === 'compact') ? 'selected' : '' ?>>Compact — rayons rapprochés</option>
+                            <option value="normal" <?= (($t['home_spacing'] ?? '') === 'normal') ? 'selected' : '' ?>>Normal</option>
+                            <option value="airy" <?= (($t['home_spacing'] ?? '') === 'airy') ? 'selected' : '' ?>>Aéré — beaucoup d'air</option>
+                        </select>
+                    </div>
+                    <div class="tm-field">
+                        <label>Largeur du contenu</label>
+                        <select name="home_container">
+                            <option value="boxed" <?= (($t['home_container'] ?? '') === 'boxed') ? 'selected' : '' ?>>Encadré — 1240 px</option>
+                            <option value="wide" <?= (($t['home_container'] ?? 'wide') === 'wide') ? 'selected' : '' ?>>Large — 1440 px</option>
+                            <option value="full" <?= (($t['home_container'] ?? '') === 'full') ? 'selected' : '' ?>>Très large — 1800 px</option>
+                        </select>
+                    </div>
+                    <div class="tm-field">
+                        <label>Animation à l'apparition des blocs</label>
+                        <select name="home_anim">
+                            <option value="slide" <?= (($t['home_anim'] ?? 'slide') === 'slide') ? 'selected' : '' ?>>Glissement vers le haut + fondu</option>
+                            <option value="fade" <?= (($t['home_anim'] ?? '') === 'fade') ? 'selected' : '' ?>>Fondu simple</option>
+                            <option value="zoom" <?= (($t['home_anim'] ?? '') === 'zoom') ? 'selected' : '' ?>>Zoom doux</option>
+                            <option value="none" <?= (($t['home_anim'] ?? '') === 'none') ? 'selected' : '' ?>>Aucune animation</option>
+                        </select>
+                    </div>
+                    <div class="tm-field">
+                        <label>Séparateurs entre les blocs</label>
+                        <select name="home_dividers">
+                            <option value="0" <?= (($t['home_dividers'] ?? '0') == '0') ? 'selected' : '' ?>>Non (recommandé — plus compact)</option>
+                            <option value="1" <?= (($t['home_dividers'] ?? '0') == '1') ? 'selected' : '' ?>>Oui (filet discret)</option>
+                        </select>
+                    </div>
+                </div>
+                <p style="margin:.75rem 0 0; font-size:.8rem; color:#6B7280;">
+                    Ces réglages s'appliquent au thème actif sur la page d'accueil. Chaque bloc peut ensuite surcharger son espacement, sa disposition (grille, carrousel, liste, compacte, vitrine), son espacement de cartes et son animation dans « Options d'affichage ».
+                </p>
             </div>
 
             <!-- Dark mode -->

@@ -12,8 +12,19 @@
  * ============================================================
  */
 require_once __DIR__ . '/home-product-card.php';
-?>
 
+$hp_home_settings = home_display_settings();
+$hp_show_dividers = ($hp_home_settings['home_dividers'] === '1');
+$hp_global_anim   = $hp_home_settings['home_anim'];
+?>
+<script>
+(function () {
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.classList.add('hp-anim-ready');
+  } catch (e) {}
+})();
+</script>
 <style>
 /* ═══════════════════════════════════════════════════════════
    HOMEPAGE 2026 — Styles
@@ -24,17 +35,58 @@ require_once __DIR__ . '/home-product-card.php';
   color: var(--shop-text-primary);
   font-family: 'Inter', system-ui, sans-serif;
   transition: background 250ms ease, color 200ms ease;
+  overflow-x: clip;
 }
 
 /* ── Section wrapper ── */
 .hp-section {
-  padding: clamp(2.5rem, 5vw, 4rem) 0;
+  padding-top: var(--hp-section-pad, clamp(0.9rem, 1.6vw, 1.35rem));
+  padding-bottom: var(--hp-section-pad, clamp(0.9rem, 1.6vw, 1.35rem));
 }
+/* Le hero est collé au header (surchargable par une option d'espacement du bloc) */
+.hp-hero-wrap { padding-top: 0 !important; padding-bottom: 0 !important; }
 .hp-container {
-  max-width: 1400px;
+  max-width: var(--hp-container-max, 1440px);
   margin: 0 auto;
-  padding: 0 clamp(1rem, 3vw, 2rem);
+  padding: 0 clamp(0.75rem, 2.2vw, 1.75rem);
 }
+
+/* ── En-tête de section compact (page d'accueil) ── */
+.hp-body .hp-section-header {
+  margin-bottom: 1.1rem;
+  gap: 0.75rem;
+  align-items: center;
+}
+.hp-body .hp-section-title {
+  font-size: clamp(1.1rem, 0.95rem + 1.15vw, 1.5rem);
+  padding-bottom: 0.5rem;
+}
+.hp-body .hp-section-title::after { transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.hp-body .hp-block:hover .hp-section-title::after { width: 3.75rem; }
+.hp-see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.42rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--shop-primary) 22%, var(--shop-border));
+  background: color-mix(in srgb, var(--shop-primary) 7%, transparent);
+  color: var(--shop-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.22s ease, color 0.22s ease, gap 0.22s ease, border-color 0.22s ease;
+}
+.hp-see-all:hover {
+  background: var(--shop-primary);
+  border-color: var(--shop-primary);
+  color: #fff;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+.hp-see-all svg { transition: transform 0.22s ease; }
+.hp-see-all:hover svg { transform: translateX(3px); }
 
 /* Styles globaux déplacés vers dist/css/shop-cards.css */
 
@@ -44,22 +96,22 @@ require_once __DIR__ . '/home-product-card.php';
   background: var(--shop-surface);
   border-top:    1px solid var(--shop-border);
   border-bottom: 1px solid var(--shop-border);
-  padding: 1.25rem 0;
+  padding: 0.8rem 0;
 }
-.hp-trust-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.hp-trust-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 0.75rem; }
 .hp-trust-item {
-  width: calc(50% - 0.5rem);
+  width: calc(50% - 0.375rem);
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  gap: 0.65rem;
+  padding: 0.5rem 0.75rem;
   border-radius: 0.75rem;
-  transition: background 200ms ease;
+  transition: background 200ms ease, transform 200ms ease;
 }
-@media (min-width: 640px) { .hp-trust-item { width: calc(25% - 0.75rem); min-width: 220px; flex: 1 1 auto; max-width: 300px; } }
-.hp-trust-item:hover { background: color-mix(in srgb, var(--shop-primary) 5%, transparent); }
+@media (min-width: 640px) { .hp-trust-item { width: calc(25% - 0.6rem); min-width: 200px; flex: 1 1 auto; max-width: 300px; } }
+.hp-trust-item:hover { background: color-mix(in srgb, var(--shop-primary) 5%, transparent); transform: translateY(-2px); }
 .hp-trust-icon {
-  width: 42px; height: 42px;
+  width: 38px; height: 38px;
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--shop-primary) 10%, transparent);
   color: var(--shop-primary);
@@ -67,7 +119,9 @@ require_once __DIR__ . '/home-product-card.php';
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 250ms ease;
 }
+.hp-trust-item:hover .hp-trust-icon { transform: scale(1.08) rotate(-3deg); }
 .hp-trust-label { font-size: 0.875rem; font-weight: 700; color: var(--shop-text-primary); }
 .hp-trust-sub   { font-size: 0.75rem;  color: var(--shop-text-secondary); margin-top: 1px; }
 
@@ -79,31 +133,30 @@ require_once __DIR__ . '/home-product-card.php';
   gap: 0.5rem;
 }
 @media (min-width: 640px) {
-  .hp-categ-grid { gap: 1rem; }
+  .hp-categ-grid { gap: 0.65rem; }
 }
 .hp-categ-card {
-    flex: 0 0 calc(25% - 0.5rem);
+    flex: 0 0 calc(25% - 0.375rem);
     min-width: 75px;
-    padding: 1rem 0.25rem 0.875rem;
+    padding: 0.85rem 0.25rem 0.75rem;
     --categ-accent: var(--shop-primary);
 }
 @media (min-width: 640px) {
-    .hp-categ-card { 
-        flex: 0 0 calc(25% - 1rem); 
+    .hp-categ-card {
+        flex: 0 0 calc(25% - 0.5rem);
         min-width: 110px;
-        padding: 1.5rem 0.5rem 1.25rem;
+        padding: 1.05rem 0.5rem 0.9rem;
     }
 }
 @media (min-width: 1024px) {
-    .hp-categ-card { flex: 0 0 calc(14.28% - 1rem); }
+    .hp-categ-card { flex: 0 0 calc(14.28% - 0.55rem); }
 }
 
 .hp-categ-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1.5rem 0.5rem 1.25rem;
+  gap: 0.55rem;
   border-radius: 1.25rem;
   background: var(--shop-surface);
   border: 1px solid var(--shop-border);
@@ -363,8 +416,9 @@ require_once __DIR__ . '/home-product-card.php';
 .hp-opt-bg-dark .hp-price-main,
 .hp-opt-bg-primary .hp-price-main { color: var(--shop-text-primary); }
 .hp-opt-pad-none { padding-top: 0 !important; padding-bottom: 0 !important; }
-.hp-opt-pad-sm { padding-top: 1rem !important; padding-bottom: 1rem !important; }
-.hp-opt-pad-lg { padding-top: clamp(4rem, 8vw, 6rem) !important; padding-bottom: clamp(4rem, 8vw, 6rem) !important; }
+.hp-opt-pad-xs { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
+.hp-opt-pad-sm { padding-top: 0.7rem !important; padding-bottom: 0.7rem !important; }
+.hp-opt-pad-lg { padding-top: clamp(2rem, 4vw, 3.2rem) !important; padding-bottom: clamp(2rem, 4vw, 3.2rem) !important; }
 .hp-opt-title-center .hp-section-header { justify-content: center; text-align: center; }
 .hp-opt-title-center .hp-section-header > div { text-align: center; }
 .hp-opt-title-sm .hp-section-title { font-size: 1.1rem; }
@@ -372,8 +426,16 @@ require_once __DIR__ . '/home-product-card.php';
 @media (max-width: 767px) { .hp-opt-mobile-hide { display: none !important; } }
 @media (min-width: 768px) { .hp-opt-desktop-hide { display: none !important; } }
 
+/* ── Espacement des cartes (option par bloc) ── */
+.hp-opt-gap-sm { --hp-gap: 0.55rem; }
+.hp-opt-gap-md { --hp-gap: 0.8rem; }
+.hp-opt-gap-lg { --hp-gap: 1.15rem; }
+
 /* ── Témoignages clients ── */
-.tm-section { padding-top: clamp(2rem, 4vw, 3rem); padding-bottom: clamp(2rem, 4vw, 3rem); }
+.tm-section {
+  padding-top: var(--hp-section-pad, clamp(0.9rem, 1.6vw, 1.35rem));
+  padding-bottom: var(--hp-section-pad, clamp(0.9rem, 1.6vw, 1.35rem));
+}
 .tm-grid {
   display: grid;
   gap: 1rem;
@@ -467,7 +529,7 @@ require_once __DIR__ . '/home-product-card.php';
 .hp-ticker {
   background: var(--shop-primary);
   color: white;
-  padding: 0.625rem 0;
+  padding: 0.45rem 0;
   overflow: hidden;
   font-size: 0.875rem;
   font-weight: 500;
@@ -489,7 +551,7 @@ require_once __DIR__ . '/home-product-card.php';
   .hp-ticker-item a:hover { text-decoration: underline; }
 
   /* ═══ FAQ accordéon (type 13) ═══ */
-  .hp-faq { max-width: 920px; margin: 0 auto; display: grid; gap: .75rem; }
+  .hp-faq { max-width: 920px; margin: 0 auto; display: grid; gap: .55rem; }
   .hp-faq-item {
     background: var(--shop-surface);
     border: 1px solid var(--shop-border);
@@ -548,8 +610,8 @@ require_once __DIR__ . '/home-product-card.php';
   .hp-tabs-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: .5rem;
-    margin-bottom: 1.25rem;
+    gap: .4rem;
+    margin-bottom: .9rem;
   }
   .hp-tab-btn {
     padding: .55rem 1.1rem;
@@ -572,20 +634,156 @@ require_once __DIR__ . '/home-product-card.php';
   .hp-tabs-panel[hidden] { display: none; }
   .hp-tabs-panel { animation: hpFadeIn .25s ease; }
   @keyframes hpFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  /* ═══ Grilles produits — dispositions admin (grid/carousel/list/compact/spotlight) ═══ */
   .hp-products-grid {
     display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--hp-gap, 0.55rem);
+    grid-template-columns: repeat(var(--hp-cols-mobile, 2), minmax(0, 1fr));
+    align-items: stretch;
   }
-  @media (min-width: 640px) { .hp-products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 1024px) { .hp-products-grid { grid-template-columns: repeat(var(--hp-cols, 3), minmax(0, 1fr)); } }
+  @media (min-width: 640px) {
+    .hp-products-grid { grid-template-columns: repeat(var(--hp-cols-tablet, 3), minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .hp-products-grid { grid-template-columns: repeat(var(--hp-cols, 3), minmax(0, 1fr)); }
+  }
+
+  /* Carrousel horizontal + flèches */
+  .hp-carousel-wrap { position: relative; }
+  .hp-products-grid.hp-layout-carousel {
+    display: flex;
+    gap: var(--hp-gap, 0.6rem);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding: 3px 2px 0.55rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hp-products-grid.hp-layout-carousel::-webkit-scrollbar { display: none; }
+  .hp-products-grid.hp-layout-carousel > .hp-card {
+    flex: 0 0 calc((100% - var(--hp-gap, 0.6rem)) / 2);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 640px) {
+    .hp-products-grid.hp-layout-carousel > .hp-card {
+      flex-basis: calc((100% - 2 * var(--hp-gap, 0.6rem)) / 3);
+    }
+  }
+  @media (min-width: 1024px) {
+    .hp-products-grid.hp-layout-carousel > .hp-card {
+      flex-basis: calc((100% - (var(--hp-cols, 4) - 1) * var(--hp-gap, 0.6rem)) / var(--hp-cols, 4));
+    }
+  }
+  .hp-carousel-btn {
+    position: absolute;
+    top: 42%;
+    transform: translateY(-50%);
+    z-index: 8;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--shop-border);
+    background: var(--shop-surface);
+    color: var(--shop-text-primary);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.94;
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .hp-carousel-btn:hover {
+    background: var(--shop-primary);
+    border-color: var(--shop-primary);
+    color: #fff;
+    transform: translateY(-50%) scale(1.06);
+  }
+  .hp-carousel-btn.is-hidden { opacity: 0; pointer-events: none; }
+  .hp-carousel-btn--prev { left: -6px; }
+  .hp-carousel-btn--next { right: -6px; }
+  @media (max-width: 767px) {
+    .hp-carousel-btn { width: 32px; height: 32px; }
+    .hp-carousel-btn--prev { left: 2px; }
+    .hp-carousel-btn--next { right: 2px; }
+  }
+
+  /* Liste : cartes horizontales sur 2 colonnes */
+  .hp-products-grid.hp-layout-list {
+    grid-template-columns: 1fr;
+    gap: var(--hp-gap, 0.6rem);
+  }
+  @media (min-width: 768px) {
+    .hp-products-grid.hp-layout-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .hp-layout-list > .hp-card { flex-direction: row; align-items: stretch; border-radius: 1rem; }
+  .hp-layout-list > .hp-card .hp-card-img-wrap {
+    width: 36%;
+    min-width: 108px;
+    max-width: 170px;
+    aspect-ratio: auto;
+    min-height: 122px;
+  }
+  .hp-layout-list > .hp-card .hp-card-img-wrap img { padding: 0.45rem; }
+  .hp-layout-list > .hp-card .hp-card-body { padding: 0.7rem 0.8rem; min-width: 0; }
+  .hp-layout-list > .hp-card .hp-card-name { font-size: 0.84rem; line-height: 1.38; margin-bottom: 0.45rem; }
+  .hp-layout-list > .hp-card .hp-price-main { font-size: 1rem; }
+  .hp-layout-list > .hp-card .hp-price-row { margin-bottom: 0.5rem; gap: 0.35rem; }
+  .hp-layout-list > .hp-card .hp-card-btn-row { flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
+  .hp-layout-list > .hp-card .hp-btn-cart { flex: 1 1 100%; }
+  @media (min-width: 1024px) {
+    .hp-layout-list > .hp-card .hp-card-btn-row { flex-wrap: nowrap; }
+    .hp-layout-list > .hp-card .hp-btn-cart { flex: 1 1 auto; width: auto; }
+    .hp-layout-list > .hp-card .hp-btn-detail { flex: 0 0 auto; width: auto; }
+  }
+
+  /* Grille compacte / dense */
+  .hp-products-grid.hp-layout-compact {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: calc(var(--hp-gap, 0.55rem) * 0.9);
+  }
+  @media (min-width: 640px) {
+    .hp-products-grid.hp-layout-compact { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .hp-products-grid.hp-layout-compact { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); }
+  }
+  .hp-layout-compact > .hp-card { border-radius: 0.95rem; }
+  .hp-layout-compact > .hp-card .hp-card-body { padding: 0.55rem 0.6rem 0.65rem; }
+  .hp-layout-compact > .hp-card .hp-card-name { font-size: 0.78rem; line-height: 1.35; margin-bottom: 0.4rem; }
+  .hp-layout-compact > .hp-card .hp-price-main { font-size: 0.98rem; }
+  .hp-layout-compact > .hp-card .hp-price-old { font-size: 0.72rem; }
+  .hp-layout-compact > .hp-card .hp-price-row { gap: 0.28rem; margin-bottom: 0.45rem; }
+  .hp-layout-compact > .hp-card .hp-btn-cart,
+  .hp-layout-compact > .hp-card .hp-btn-detail { padding: 0.46rem 0.5rem; font-size: 0.74rem; }
+  .hp-layout-compact > .hp-card .hp-badge { font-size: 0.6rem; padding: 0.15rem 0.45rem; }
+
+  /* Vitrine : premier produit mis en avant (2x2) */
+  .hp-products-grid.hp-layout-spotlight { grid-auto-flow: dense; }
+  .hp-layout-spotlight > .hp-card--featured { grid-column: span 2; grid-row: span 2; }
+  .hp-layout-spotlight > .hp-card--featured .hp-card-img-wrap { aspect-ratio: 4 / 3; }
+  .hp-layout-spotlight > .hp-card--featured .hp-card-name { font-size: 1.05rem; -webkit-line-clamp: 3; }
+  .hp-layout-spotlight > .hp-card--featured .hp-price-main { font-size: 1.5rem; }
+  @media (max-width: 639px) {
+    .hp-layout-spotlight > .hp-card--featured { grid-row: auto; }
+    .hp-layout-spotlight > .hp-card--featured .hp-card-img-wrap { aspect-ratio: 16 / 9; }
+    .hp-layout-spotlight > .hp-card--featured .hp-card-img-wrap img { padding: 0.5rem; }
+  }
+  @media (min-width: 768px) {
+    .hp-layout-spotlight > .hp-card--featured .hp-card-body { padding: 1.15rem 1.3rem 1.3rem; }
+    .hp-layout-spotlight > .hp-card--featured .hp-btn-cart,
+    .hp-layout-spotlight > .hp-card--featured .hp-btn-detail { padding: 0.68rem 1rem; font-size: 0.88rem; }
+  }
 
   /* ═══ Bento éditorial (type 15) ═══ */
   .hp-bento {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: minmax(170px, 1fr);
-    gap: 1rem;
+    grid-auto-rows: minmax(150px, 1fr);
+    gap: 0.65rem;
   }
   .hp-bento-item {
     position: relative;
@@ -655,7 +853,7 @@ require_once __DIR__ . '/home-product-card.php';
   .hp-stats {
     display: grid;
     grid-template-columns: repeat(var(--hp-stat-cols, 4), minmax(0, 1fr));
-    gap: 1rem;
+    gap: 0.65rem;
   }
   .hp-stat {
     text-align: center;
@@ -820,6 +1018,75 @@ require_once __DIR__ . '/home-product-card.php';
     .hp-countdown { grid-template-columns: 1fr; text-align: center; }
     .hp-countdown-boxes { justify-content: center; }
   }
+
+  /* ═══ Animations 2026 — révélation au scroll, cascade, micro-interactions ═══ */
+  .hp-anim-ready .hp-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  .hp-anim-ready .hp-reveal--fade { transform: none; }
+  .hp-anim-ready .hp-reveal--zoom { transform: scale(0.965); }
+  .hp-anim-ready .hp-reveal.is-in { opacity: 1; transform: none; }
+
+  @keyframes hpItemIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to   { opacity: 1; transform: none; }
+  }
+  .hp-anim-ready .hp-reveal.is-in .hp-products-grid > .hp-card,
+  .hp-anim-ready .hp-reveal.is-in .hp-categ-grid > .hp-categ-card,
+  .hp-anim-ready .hp-reveal.is-in .tm-grid > .tm-card,
+  .hp-anim-ready .hp-reveal.is-in .hp-bento > .hp-bento-item,
+  .hp-anim-ready .hp-reveal.is-in .hp-stats > .hp-stat,
+  .hp-anim-ready .hp-reveal.is-in .hp-faq > .hp-faq-item,
+  .hp-anim-ready .hp-reveal.is-in .hp-brands-grid > *,
+  .hp-anim-ready .hp-reveal.is-in .hp-trust-grid > .hp-trust-item,
+  .hp-anim-ready .hp-reveal.is-in .hp-scroller > .hp-scroller-item,
+  .hp-anim-ready .hp-reveal.is-in [id^="bnr-bloc-"] > .hp-promo-card {
+    animation: hpItemIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .hp-anim-ready .hp-reveal.is-in :is(.hp-products-grid, .hp-categ-grid, .tm-grid, .hp-bento, .hp-stats, .hp-faq, .hp-brands-grid, .hp-trust-grid, .hp-scroller) > :nth-child(2) { animation-delay: 55ms; }
+  .hp-anim-ready .hp-reveal.is-in :is(.hp-products-grid, .hp-categ-grid, .tm-grid, .hp-bento, .hp-stats, .hp-faq, .hp-brands-grid, .hp-trust-grid, .hp-scroller) > :nth-child(3) { animation-delay: 110ms; }
+  .hp-anim-ready .hp-reveal.is-in :is(.hp-products-grid, .hp-categ-grid, .tm-grid, .hp-bento, .hp-stats, .hp-faq, .hp-brands-grid, .hp-trust-grid, .hp-scroller) > :nth-child(4) { animation-delay: 165ms; }
+  .hp-anim-ready .hp-reveal.is-in :is(.hp-products-grid, .hp-categ-grid, .tm-grid, .hp-bento, .hp-stats, .hp-faq, .hp-brands-grid, .hp-trust-grid, .hp-scroller) > :nth-child(5) { animation-delay: 220ms; }
+  .hp-anim-ready .hp-reveal.is-in :is(.hp-products-grid, .hp-categ-grid, .tm-grid, .hp-bento, .hp-stats, .hp-faq, .hp-brands-grid, .hp-trust-grid, .hp-scroller) > :nth-child(6) { animation-delay: 275ms; }
+  .hp-anim-ready .hp-reveal.is-in :is(.hp-products-grid, .hp-categ-grid, .tm-grid, .hp-bento, .hp-stats, .hp-faq, .hp-brands-grid, .hp-trust-grid, .hp-scroller) > :nth-child(7) { animation-delay: 330ms; }
+  .hp-anim-ready .hp-reveal.is-in :is(.hp-products-grid, .hp-categ-grid, .tm-grid, .hp-bento, .hp-stats, .hp-faq, .hp-brands-grid, .hp-trust-grid, .hp-scroller) > :nth-child(8) { animation-delay: 385ms; }
+  .hp-anim-ready .hp-reveal.is-in :is(.hp-products-grid, .hp-categ-grid, .tm-grid, .hp-bento, .hp-stats, .hp-faq, .hp-brands-grid, .hp-trust-grid, .hp-scroller) > :nth-child(n+9) { animation-delay: 440ms; }
+
+  /* Reflet discret au survol des cartes produit + zoom d'image */
+  .hp-card-img-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.32) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+  }
+  .hp-card:hover .hp-card-img-wrap::after { transform: translateX(120%); }
+
+  /* FAQ : ouverture fluide */
+  .hp-faq-item[open] .hp-faq-a { animation: hpFadeIn 0.28s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hp-anim-ready .hp-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .hp-anim-ready .hp-reveal.is-in .hp-products-grid > .hp-card,
+    .hp-anim-ready .hp-reveal.is-in .hp-categ-grid > .hp-categ-card,
+    .hp-anim-ready .hp-reveal.is-in .tm-grid > .tm-card,
+    .hp-anim-ready .hp-reveal.is-in .hp-bento > .hp-bento-item,
+    .hp-anim-ready .hp-reveal.is-in .hp-stats > .hp-stat,
+    .hp-anim-ready .hp-reveal.is-in .hp-faq > .hp-faq-item,
+    .hp-anim-ready .hp-reveal.is-in .hp-brands-grid > *,
+    .hp-anim-ready .hp-reveal.is-in .hp-trust-grid > .hp-trust-item,
+    .hp-anim-ready .hp-reveal.is-in .hp-scroller > .hp-scroller-item,
+    .hp-anim-ready .hp-reveal.is-in [id^="bnr-bloc-"] > .hp-promo-card { animation: none !important; }
+    .hp-ticker-inner, .hp-brands-track { animation: none !important; }
+    .hp-card-img-wrap::after { display: none; }
+    .hp-card, .hp-card-img-wrap img, .hp-categ-card, .hp-categ-icon, .hp-promo-card, .hp-bento-item img { transition-duration: 0.01ms !important; }
+  }
 </style>
 
 <div class="hp-body">
@@ -851,15 +1118,16 @@ require_once __DIR__ . '/home-product-card.php';
     }
     $is_promo  = false;
 
-    // Section alt background on even blocs
-    $section_class = ($bloc_idx % 2 === 1) ? 'hp-section hp-section-alt' : 'hp-section';
+    // Fond neutre par défaut : les blocs choisissent leur propre fond (option admin)
+    $section_class = 'hp-section';
     $bloc_idx++;
-    $bloc_classes = trim($section_class . ' ' . bloc_option_classes($bloc));
+    $bloc_anim    = bloc_anim_class($bloc, $hp_global_anim);
+    $bloc_classes = trim($section_class . ' ' . bloc_option_classes($bloc) . ($type_bloc == '99' ? '' : ' ' . $bloc_anim));
     $bloc_style   = bloc_option_style($bloc);
   ?>
 
   <?php if ($type_bloc == '99'): // ── Carousel Principal ── ?>
-      <div class="<?php echo $bloc_classes; ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+      <div class="<?php echo trim($bloc_classes . ' hp-hero-wrap'); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
         <?php include('includes/hero-carousel-tw.php'); ?>
       </div>
 
@@ -1053,138 +1321,53 @@ require_once __DIR__ . '/home-product-card.php';
             <h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2>
           <?php endif; ?>
         </div>
-        <a href="<?php echo lienCategorie(); ?>" class="hp-see-all">
+        <?php
+          $see_all = trim((string) lienBloc($bloc_id));
+          $see_all_href = $see_all !== '' ? fixLien($see_all) : lienCategorie();
+        ?>
+        <a href="<?php echo htmlspecialchars($see_all_href); ?>" class="hp-see-all">
           Voir tout
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
         </a>
       </div>
 
-      <!-- Product grid — numColBloc = DIRECT columns per row (admin-controlled) -->
       <?php
-        $cols_desktop = max(1, (12 / $num_cols)); 
-        if($num_cols == 5) $cols_desktop = 5;
-        $cols_tablet  = max(2, (int)ceil($cols_desktop / 2)); 
-        $cols_mobile  = 2; // Always 2 on mobile
+        $bloc_opts    = bloc_options($bloc);
+        $prod_layout  = $bloc_opts['layout'];
+        $cols_desktop = max(1, (12 / $num_cols));
+        if ($num_cols == 5) $cols_desktop = 5;
+        if ($prod_layout === 'carousel')  $cols_desktop = max(2, min(6, (int) $cols_desktop));
+        if ($prod_layout === 'spotlight') $cols_desktop = max(3, (int) $cols_desktop);
+        $cols_tablet  = max(2, (int) ceil($cols_desktop / 2));
         $grid_id      = 'grid-bloc-' . $bloc_id;
-        $grid_style   = "display:grid; gap:0.75rem; grid-template-columns:repeat({$cols_mobile},1fr);";
-?>
-
-      <style>
-        @media (min-width: 640px)  { #<?php echo $grid_id; ?> { grid-template-columns: repeat(<?php echo $cols_tablet; ?>, 1fr) !important; gap: 0.875rem !important; } }
-        @media (min-width: 1024px) { #<?php echo $grid_id; ?> { grid-template-columns: repeat(<?php echo $cols_desktop; ?>, 1fr) !important; gap: 1rem !important; } }
-      </style>
-      <div id="<?php echo $grid_id; ?>" style="<?php echo $grid_style; ?>">
-        <?php while ($prod = mysqli_fetch_array($res_products)):
-          $pid   = $prod['id'];
-          $plink = $prod['link'];
-          $prix_vente = prixVenteProduits($pid);
-          $prix_promo = prixPromoProduits($pid);
-          $in_stock   = (etatStockProduits($pid) == '1');
-
-          $flash_info_query = executeRequete("SELECT promo_end_date, is_flash FROM produits WHERE id='$pid'");
-          $flash_info = mysqli_fetch_assoc($flash_info_query);
-          $is_flash = ($flash_info && $flash_info['is_flash'] == 1);
-          $promo_end_date = $flash_info ? $flash_info['promo_end_date'] : null;
-
-          // Compute discount %
-          $discount = 0;
-          if ($prix_promo && $prix_promo != '0.000' && floatval($prix_vente) > 0) {
-            $discount = round(((floatval($prix_vente) - floatval($prix_promo)) / floatval($prix_vente)) * 100);
-          }
+        $grid_classes = 'hp-products-grid hp-layout-' . $prod_layout;
+        $grid_vars    = "--hp-cols:{$cols_desktop}; --hp-cols-tablet:{$cols_tablet}; --hp-cols-mobile:2;";
+      ?>
+      <?php if ($prod_layout === 'carousel'): ?>
+      <div class="hp-carousel-wrap" data-hp-carousel>
+        <button type="button" class="hp-carousel-btn hp-carousel-btn--prev" data-hp-carousel-prev aria-label="Produits précédents">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="hp-carousel-btn hp-carousel-btn--next" data-hp-carousel-next aria-label="Produits suivants">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      <?php endif; ?>
+      <div id="<?php echo $grid_id; ?>" class="<?php echo $grid_classes; ?>" style="<?php echo $grid_vars; ?>">
+        <?php
+        $prod_i = 0;
+        while ($prod = mysqli_fetch_array($res_products)):
+          $variant = ($prod_layout === 'spotlight' && $prod_i === 0) ? 'hp-card--featured' : '';
+          echo hp_render_product_card($prod['id'], $prod['link'] ?? '', $variant);
+          $prod_i++;
+        endwhile;
         ?>
-        <article class="hp-card">
-
-          <!-- Badges -->
-          <?php if ($discount > 0): ?>
-            <div class="hp-badge-abs left"><span class="hp-badge hp-badge-promo">-<?php echo $discount; ?>%</span></div>
-          <?php elseif (strtotime($prod['datecrea'] ?? '') > strtotime('-30 days')): ?>
-            <div class="hp-badge-abs left"><span class="hp-badge hp-badge-new">Nouveau</span></div>
-          <?php endif; ?>
-
-          <!-- Image + Quick view overlay -->
-          <div class="hp-card-img-wrap" style="position:relative;">
-            <a href="<?php echo lienProduits($plink); ?>" tabindex="-1">
-              <img src="<?php echo photoProduitsSite($pid); ?>" alt="<?php echo htmlspecialchars(titreProduits($pid)); ?>" loading="lazy">
-            </a>
-            
-            <?php if ($is_flash && $prix_promo && $prix_promo != '0.000' && !empty($promo_end_date) && strtotime($promo_end_date) > time()): ?>
-                <div style="position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(0,0,0,0.75); color: white; border-radius: 6px; padding: 6px; text-align: center; font-weight: 700; font-size: 0.75rem; z-index: 10; display: flex; align-items: center; justify-content: center; gap: 6px; backdrop-filter: blur(4px); box-shadow: 0 2px 10px rgba(0,0,0,0.3); outline: 1px solid rgba(255,152,0,0.5);">
-                    <span style="color: #ffb74d;">🔥 Flash</span>
-                    <span class="flash-countdown" data-end="<?php echo strtotime($promo_end_date); ?>" style="letter-spacing: 1px;">Calcul...</span>
-                </div>
-            <?php endif; ?>
-
-            <div class="hp-card-overlay">
-              <button class="hp-card-overlay-btn compare-ol"
-                data-compare-id="<?php echo intval($pid); ?>"
-                onclick='compareToggle(<?php echo intval($pid); ?>, <?php echo htmlspecialchars(json_encode(titreProduits($pid)), ENT_QUOTES); ?>, <?php echo htmlspecialchars(json_encode(photoProduitsSite($pid)), ENT_QUOTES); ?>)'
-                title="Comparer">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
-                <span class="cmp-btn-txt">Comparer</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Card body -->
-          <div class="hp-card-body">
-            <!-- Brand -->
-            <?php if (marquesProduits($pid) != '0' && ApercuMarque(marquesProduits($pid)) != ''): ?>
-              <div class="hp-card-brand">
-                <img src="<?php echo photoMarqueSite(marquesProduits($pid)); ?>" alt="" style="max-height:18px; max-width:70px; object-fit:contain; vertical-align:middle;">
-              </div>
-            <?php endif; ?>
-
-            <!-- Name -->
-            <div class="hp-card-name">
-              <a href="<?php echo lienProduits($plink); ?>"><?php echo titreProduits($pid); ?></a>
-            </div>
-
-            <!-- Price + actions -->
-            <div class="hp-card-footer">
-              <div class="hp-price-row">
-                <?php if (hasVariationPrices($pid)): ?>
-                  <span style="font-size:0.7rem; color:var(--shop-text-secondary,#6b7280); font-weight:400; display:block; margin-bottom:-2px;">À partir de</span>
-                <?php endif; ?>
-                <?php if ($prix_promo && $prix_promo != '0.000'): ?>
-                  <span class="hp-price-main"><?php echo $prix_promo; ?> DT</span>
-                  <span class="hp-price-old"><?php echo $prix_vente; ?> DT</span>
-                  <?php if ($discount > 0): ?>
-                    <span class="hp-price-saving">-<?php echo $discount; ?>%</span>
-                  <?php endif; ?>
-                <?php else: ?>
-                  <span class="hp-price-main"><?php echo $prix_vente; ?> DT</span>
-                <?php endif; ?>
-              </div>
-
-              <div class="hp-card-btn-row">
-                <button
-                  class="hp-btn-cart"
-                  onclick="addToCart(<?php echo intval($pid); ?>, '1')"
-                  <?php echo (!$in_stock ? 'disabled' : ''); ?>
-                  title="<?php echo ($in_stock ? 'Ajouter au panier' : 'Stock épuisé'); ?>"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                  <?php echo ($in_stock ? 'Ajouter' : 'Épuisé'); ?>
-                </button>
-                <button class="hp-btn-compare-mobile compare-ol" 
-                  data-compare-id="<?php echo intval($pid); ?>"
-                  onclick='compareToggle(<?php echo intval($pid); ?>, <?php echo htmlspecialchars(json_encode(titreProduits($pid)), ENT_QUOTES); ?>, <?php echo htmlspecialchars(json_encode(photoProduitsSite($pid)), ENT_QUOTES); ?>)'
-                  title="Comparer">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
-                </button>
-                <a href="<?php echo lienProduits($plink); ?>" class="hp-btn-detail" title="Voir le produit">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  <span class="hp-btn-text">Détails</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </article>
-        <?php endwhile; ?>
       </div>
+      <?php if ($prod_layout === 'carousel'): ?>
+      </div>
+      <?php endif; ?>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
   <?php elseif ($type_bloc == '6'): // ── Promo image banners ──
@@ -1407,7 +1590,7 @@ require_once __DIR__ . '/home-product-card.php';
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
   <?php elseif ($type_bloc == '1'): // ── Section carousel (inner) ──
@@ -1476,11 +1659,11 @@ require_once __DIR__ . '/home-product-card.php';
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
   <?php elseif ($type_bloc == '10'): // ── Grille Catégories ── ?>
-  <div class="<?php echo $bloc_classes; ?>" style="padding-top: 2rem; padding-bottom: 2rem; <?php echo htmlspecialchars($bloc_style, ENT_QUOTES); ?>" id="<?php echo ancreBloc($bloc_id); ?>">
+  <div class="<?php echo $bloc_classes; ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?> id="<?php echo ancreBloc($bloc_id); ?>">
     <div class="hp-container">
       <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
         <div class="hp-section-header">
@@ -1504,7 +1687,7 @@ require_once __DIR__ . '/home-product-card.php';
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
 
   <?php elseif ($type_bloc == '13'): // ── FAQ accordéon ──
     $faq_items = [];
@@ -1536,7 +1719,7 @@ require_once __DIR__ . '/home-product-card.php';
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php
     $faq_ld = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => []];
     foreach ($faq_items as $faq) {
@@ -1557,6 +1740,10 @@ require_once __DIR__ . '/home-product-card.php';
     $tab_opts   = bloc_options($bloc);
     $tab_limit  = $tab_opts['limit'] > 0 ? min(24, intval($tab_opts['limit'])) : 8;
     $tab_cols   = max(1, min(4, intval($tab_opts['columns'])));
+    $tab_layout = $tab_opts['layout'];
+    if ($tab_layout === 'carousel')  $tab_cols = max(2, min(5, $tab_cols + 1));
+    if ($tab_layout === 'spotlight') $tab_cols = max(3, $tab_cols);
+    $tab_tablet = max(2, (int) ceil($tab_cols / 2));
     $tab_labels = [
         'recent'   => 'Nouveautés',
         'best'     => 'Mieux notés',
@@ -1607,17 +1794,29 @@ require_once __DIR__ . '/home-product-card.php';
           $panel_id = 'hp-tab-' . intval($bloc_id) . '-' . $tab_i;
         ?>
           <div class="hp-tabs-panel" id="<?php echo $panel_id; ?>" role="tabpanel" aria-labelledby="<?php echo $panel_id; ?>-btn" data-hp-panel <?php if ($tab_i > 0) echo 'hidden'; ?>>
-            <div class="hp-products-grid" style="--hp-cols:<?php echo $tab_cols; ?>">
-              <?php foreach ($panel['rows'] as $tab_prod): ?>
-                <?php echo hp_render_product_card($tab_prod['id'], $tab_prod['link']); ?>
+            <?php if ($tab_layout === 'carousel'): ?>
+            <div class="hp-carousel-wrap" data-hp-carousel>
+              <button type="button" class="hp-carousel-btn hp-carousel-btn--prev" data-hp-carousel-prev aria-label="Produits précédents">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button type="button" class="hp-carousel-btn hp-carousel-btn--next" data-hp-carousel-next aria-label="Produits suivants">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            <?php endif; ?>
+            <div class="hp-products-grid hp-layout-<?php echo htmlspecialchars($tab_layout); ?>" style="--hp-cols:<?php echo $tab_cols; ?>; --hp-cols-tablet:<?php echo $tab_tablet; ?>; --hp-cols-mobile:2;">
+              <?php foreach ($panel['rows'] as $tab_i2 => $tab_prod): ?>
+                <?php echo hp_render_product_card($tab_prod['id'], $tab_prod['link'], ($tab_layout === 'spotlight' && $tab_i2 === 0) ? 'hp-card--featured' : ''); ?>
               <?php endforeach; ?>
             </div>
+            <?php if ($tab_layout === 'carousel'): ?>
+            </div>
+            <?php endif; ?>
           </div>
         <?php endforeach; ?>
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
   <?php elseif ($type_bloc == '15'): // ── Bento éditorial ──
@@ -1675,7 +1874,7 @@ require_once __DIR__ . '/home-product-card.php';
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
   <?php elseif ($type_bloc == '16'): // ── Chiffres clés ──
@@ -1721,7 +1920,7 @@ require_once __DIR__ . '/home-product-card.php';
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
   <?php elseif ($type_bloc == '17'): // ── Marques / logos ──
@@ -1778,7 +1977,7 @@ require_once __DIR__ . '/home-product-card.php';
       <?php endif; ?>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
   <?php elseif ($type_bloc == '18'): // ── Compte à rebours ──
@@ -1819,7 +2018,7 @@ require_once __DIR__ . '/home-product-card.php';
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
   <?php elseif (($type_bloc == $tm_avis_type || $type_bloc == $tm_wa_type) && module_actif('temoignages')): // ── Témoignages / Avis WhatsApp ──
@@ -1911,7 +2110,7 @@ require_once __DIR__ . '/home-product-card.php';
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
   <?php endif; // end type checks
@@ -1927,7 +2126,7 @@ require_once __DIR__ . '/home-product-card.php';
     $eq_count = mysqli_num_rows($res_eq);
     if ($eq_count > 0):
   ?>
-  <div class="hp-section hp-section-alt">
+  <div class="hp-section hp-block hp-opt-gap-sm <?php echo htmlspecialchars($bloc_anim); ?>">
     <div class="hp-container">
       <div class="hp-section-header">
         <h2 class="hp-section-title"><?php echo (affichageTitreBloc(7) == '1') ? titreBloc(7) : 'Nos Équipements'; ?></h2>
@@ -1980,7 +2179,7 @@ require_once __DIR__ . '/home-product-card.php';
       </div>
     </div>
   </div>
-  <div class="hp-divider"></div>
+  <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; endif; ?>
 
 </div><!-- hp-body -->
@@ -2142,6 +2341,51 @@ require_once __DIR__ . '/home-product-card.php';
         activate(buttons[next].getAttribute('data-hp-tab'));
       });
     });
+  });
+
+  // ── Révélation au scroll des blocs (respecte prefers-reduced-motion) ──
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.hp-reveal'));
+  if (revealEls.length) {
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+      revealEls.forEach(function (el) { revealObserver.observe(el); });
+    } else {
+      revealEls.forEach(function (el) { el.classList.add('is-in'); });
+    }
+  }
+
+  // ── Carrousels produits horizontaux ──
+  document.querySelectorAll('[data-hp-carousel]').forEach(function (wrap) {
+    var track = wrap.querySelector('.hp-layout-carousel');
+    var prev = wrap.querySelector('[data-hp-carousel-prev]');
+    var next = wrap.querySelector('[data-hp-carousel-next]');
+    if (!track) return;
+
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      if (prev) prev.classList.toggle('is-hidden', track.scrollLeft <= 2);
+      if (next) next.classList.toggle('is-hidden', track.scrollLeft >= max);
+    }
+    function stepAmount() {
+      var card = track.querySelector('.hp-card');
+      return card ? (card.getBoundingClientRect().width + 10) * 2 : track.clientWidth * 0.8;
+    }
+    function move(dir) {
+      track.scrollBy({ left: dir * stepAmount(), behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    if (prev) prev.addEventListener('click', function () { move(-1); });
+    if (next) next.addEventListener('click', function () { move(1); });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   });
 
   // ── Chiffres clés animés ──

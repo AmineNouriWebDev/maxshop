@@ -60,6 +60,11 @@ $defaults = [
     'dark_border'       => '#2E2752',
     'dark_text_primary' => '#EDE9FF',
     'dark_text_secondary'=> '#9B96BB',
+    // Page d'accueil
+    'home_spacing'      => 'compact',
+    'home_container'    => 'wide',
+    'home_anim'         => 'slide',
+    'home_dividers'     => '0',
 ];
 
 // Lire le thème actif en BDD
@@ -96,6 +101,20 @@ $radius    = floatval($theme['radius']);
 $radius_sm = round($radius * 0.667, 3);
 $radius_lg = round($radius * 1.333, 3);
 $radius_xl = round($radius * 2, 3);
+
+// ── Page d'accueil : rythme vertical & largeur du conteneur ──
+$home_spacing_map = [
+    'compact' => 'clamp(0.9rem, 1.6vw, 1.35rem)',
+    'normal'  => 'clamp(1.5rem, 2.6vw, 2.25rem)',
+    'airy'    => 'clamp(2.5rem, 4.5vw, 3.5rem)',
+];
+$home_container_map = [
+    'boxed' => '1240px',
+    'wide'  => '1440px',
+    'full'  => '1800px',
+];
+$hp_section_pad = $home_spacing_map[$theme['home_spacing']] ?? $home_spacing_map['compact'];
+$hp_container_max = $home_container_map[$theme['home_container']] ?? $home_container_map['wide'];
 
 echo ":root {
     /* ── Couleurs primaires (thème client) ── */
@@ -149,6 +168,10 @@ echo ":root {
 
     /* ── Font ── */
     --shop-font-sans: '{$theme['font_family']}', system-ui, sans-serif;
+
+    /* ── Page d'accueil (thème actif) ── */
+    --hp-section-pad: {$hp_section_pad};
+    --hp-container-max: {$hp_container_max};
 }
 
 /* ── Dark mode overrides ── */
