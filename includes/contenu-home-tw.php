@@ -554,6 +554,8 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
 
   /* ═══ FAQ accordéon (type 13) ═══ */
   .hp-faq { width: 100%; display: grid; gap: .55rem; }
+  /* FAQ : 50 % de largeur, bloc centré sur desktop ; 100 % sur mobile */
+  @media (min-width: 768px) { .hp-faq { width: 50%; margin-left: auto; margin-right: auto; } }
   .hp-faq-item {
     background: var(--shop-surface);
     border: 1px solid var(--shop-border);
