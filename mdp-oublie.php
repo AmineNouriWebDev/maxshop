@@ -19,7 +19,6 @@ if(isset($_POST['action']) && $_POST['action']=="forget" ){
       curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
       curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
       $result = curl_exec($curl);
-      curl_close($curl);
       $response_keys = json_decode($result, true);
       if(empty($response_keys) || empty($response_keys['success'])) {
           $turnstile_valid = false;

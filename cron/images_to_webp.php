@@ -77,10 +77,8 @@ function directoryIteration($directory){
 				imagejpeg($image,NULL,100);
 				$cont = ob_get_contents();
 				ob_end_clean();
-				imagedestroy($image);
 				$content =  imagecreatefromstring($cont);
 				imagewebp($content, $webp_filepath);
-				imagedestroy($content);
 				echo '<li><span class="label done">DONE</span> '.$filepath.' ('.filesize_formatted(filesize($filepath)).' -> '.filesize_formatted(filesize($webp_filepath)).')</li>';
 				$file_count['done']++;
 			}else{

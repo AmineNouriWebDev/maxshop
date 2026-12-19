@@ -137,7 +137,6 @@ if (isset($_POST['action']) && $_POST['action'] == "mod") {
             if ($image !== false && function_exists('imagewebp')) {
                 $final_dest = $destination_base . '.webp';
                 imagewebp($image, $final_dest, 80);
-                imagedestroy($image);
                 return basename($final_dest);
             }
             return false;

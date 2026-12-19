@@ -55,11 +55,12 @@
                     <div class="widget-desc">
                             <?php
                             
+                            $type_cond_categ = (isset($afficher_abonnements) && $afficher_abonnements == '0') ? " AND `type` != 'A' " : "";
+
                             if(isset($_GET['link']) && $_GET['link'] != '' ){
                                 
                                 $link=  sanitize($_GET['link']);
                                 
-                                $type_cond_categ = (isset($afficher_abonnements) && $afficher_abonnements == '0') ? " AND `type` != 'A' " : "";
                     	        $req = 'SELECT DISTINCT id,titre,link,type FROM `categories_blog` WHERE `etat` = "1" AND  `link` = "'.$link.'" '.$type_cond_categ.' ORDER BY `ordre` ASC';
                     	        $res = executeRequete($req);
                     	        
@@ -138,7 +139,6 @@
                     	 $req3 = "SELECT * FROM `caracteristique_prod` WHERE valeur != '0' AND  `idproduit` IN (SELECT id FROM `produits` WHERE `categorie` = '".$idCategProd."' OR `idparent_categ` = '".$idCategProd."') GROUP BY idcarac ORDER BY `id` ASC";
                     	 $res3 = executeRequete($req3);
     				}else{
-    					 $idCategProd = idCategBlog($_GET['link']);
                     	 $req3 = "SELECT * FROM `caracteristique_prod` WHERE valeur != '0' GROUP BY idcarac ORDER BY `id` ASC";
                     	 $res3 = executeRequete($req3);
     				    

@@ -148,6 +148,5 @@ $mail->Send();
       //echo  $http_code." - ". $response; //"Ressource introuvable : " . $http_code;
     }
   }
-    curl_close($ch);
  
 ?>

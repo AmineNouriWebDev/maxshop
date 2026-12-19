@@ -319,9 +319,9 @@ if (!is_dir($archiveDir) && !mkdir($archiveDir, 0775, true) && !is_dir($archiveD
 
 $manifest = $archiveDir . '/manifest.csv';
 $fp = fopen($manifest, 'w');
-fputcsv($fp, ['relative_path', 'size_bytes', 'deleted_at']);
+fputcsv($fp, ['relative_path', 'size_bytes', 'deleted_at'], escape: '');
 foreach ($orphans as $o) {
-    fputcsv($fp, [$o['rel'], $o['size'], date('c')]);
+    fputcsv($fp, [$o['rel'], $o['size'], date('c')], escape: '');
 }
 fclose($fp);
 

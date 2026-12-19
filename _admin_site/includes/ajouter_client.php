@@ -34,7 +34,6 @@ if (isset($_POST['action']) && $_POST['action'] == 'ajt' )
         } else {
           phpToastRedirect("Un autre utilisateur possède déjà cet E-mail ou bien ce numéro de téléphone", 'index.php?r=nclient', 'error');
         }
-  <?php
       
   exit;
   

@@ -49,14 +49,19 @@
                                         </thead>
                                         <tbody>
                                         <?php 
-										if (isset($_POST['categorie']) && $_POST['categorie'] != '' ) $categ = $_POST['categorie'];
-										$req = "SELECT * FROM `categories_blog`   WHERE `type`='E' AND `titre` = '".$categ."'";
-										$res = executeRequete($req);
-										$data1 = mysqli_fetch_array($res);
-										
+										$categ = $_POST['categorie'] ?? '';
+										$data1 = false;
+										if ($categ !== '') {
+											$req = "SELECT * FROM `categories_blog`   WHERE `type`='E' AND `titre` = '".$categ."'";
+											$res = executeRequete($req);
+											$data1 = mysqli_fetch_array($res);
+										}
+
 								          $requete = "SELECT * FROM `equipements`  WHERE `categorie` !=''";
-										  $requete .= " AND `categorie` LIKE '%".$data1['id']."%'"; 
-										  $requete .="ORDER BY `ordre` ASC ";
+										if ($data1 && !empty($data1['id'])) {
+											$requete .= " AND `categorie` LIKE '%".$data1['id']."%'";
+										}
+										$requete .= " ORDER BY `ordre` ASC ";
                                           $resultat = executeRequete($requete);
 	                                      $num = mysqli_num_rows($resultat);
 		                                  if ($num > 0 ) { 

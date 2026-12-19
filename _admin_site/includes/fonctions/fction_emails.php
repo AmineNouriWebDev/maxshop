@@ -51,7 +51,6 @@ function envoiEmail_n8n($payload) {
         curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
         curl_setopt($ch, CURLOPT_TIMEOUT, 3); // Timeout court pour ne pas ralentir le client
         $response = curl_exec($ch);
-        curl_close($ch);
         return $response;
     }
     return false;
@@ -74,7 +73,6 @@ function envoiNotification_n8n($payload) {
         curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
         curl_setopt($ch, CURLOPT_TIMEOUT, 3);
         $response = curl_exec($ch);
-        curl_close($ch);
         return $response;
     }
     return false;

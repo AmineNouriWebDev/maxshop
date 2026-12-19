@@ -22,7 +22,6 @@ if(isset($_POST['action']) && $_POST['action']=="cmd_express" ){
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
         $result = curl_exec($curl);
-        curl_close($curl);
         $response_keys = json_decode($result, true);
         if(empty($response_keys) || empty($response_keys['success'])) {
             $turnstile_valid = false;
@@ -209,7 +208,6 @@ if(isset($_POST['action']) && $_POST['action']=="cmd_express" ){
         
         $confiva_resp = curl_exec($chConf);
         $confiva_code = curl_getinfo($chConf, CURLINFO_HTTP_CODE);
-        curl_close($chConf);
         
         if ($confiva_code == 200 || $confiva_code == 201) {
             $c_res = json_decode($confiva_resp, true);

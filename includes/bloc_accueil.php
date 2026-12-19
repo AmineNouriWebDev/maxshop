@@ -22,7 +22,7 @@
 				<?php } ?>
 				<div class="row row-cols-2 row-cols-md-<?php echo ($col_width <= 3 ? 4 : 3); ?> row-cols-lg-<?php echo ($col_width == 5 ? 5 : (12 / $col_width)); ?> justify-content-center">
 					
-					<?php if(typeSectionBloc($data1['id']) =='4' ) { ?>
+					<?php if(typeSectionBloc($data1['id']) =='4' ) {
 					
 
                                     // Get filter/sort settings from the first rule of this block

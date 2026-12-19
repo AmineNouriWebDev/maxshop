@@ -36,7 +36,7 @@ function referencePaiementCommande($id) {
 $car=6;
 $string = "";
 $chaine = "abcdefghijklmnpqrstuvwxy1234567890";
-srand((double)microtime()*1000000);
+srand((float)microtime()*1000000);
 for($i=0; $i<$car; $i++) {
 $string .= $chaine[rand()%strlen($chaine)];
 }

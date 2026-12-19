@@ -10,7 +10,7 @@ procédure actuelle en cochant la checklist.
 
 | Élément | Minimum |
 |---|---|
-| PHP | 8.1+ (idéalement 8.2/8.3) |
+| PHP | 8.6.1 recommandé (dernière version sécurisée au 19/12/2026) — compatible 8.1+ |
 | Extensions | `pdo_mysql`, `mysqli`, `gd` (webp), `mbstring`, `zip`, `curl`, `intl` |
 | Base | MariaDB 10.6+ / MySQL 8 |
 | Serveur | Apache avec `mod_rewrite` (ou Nginx équivalent) |

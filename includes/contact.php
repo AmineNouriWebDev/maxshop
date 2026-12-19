@@ -33,7 +33,6 @@
                         
                         $result = curl_exec($curl);
                         $curl_err = curl_error($curl);
-                        curl_close($curl);
                         
                         $response_keys = json_decode($result, true);
                         

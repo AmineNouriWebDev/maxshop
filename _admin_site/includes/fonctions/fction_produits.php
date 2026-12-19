@@ -761,6 +761,7 @@ function titreCaracteristiques($id)
 	$requete = "SELECT * FROM `caracteristiques` WHERE `id` = '".$id."'";
 	$resultat = executeRequete($requete);
 	$data = mysqli_fetch_array($resultat);
+	if (!$data) return '';
 	return afficheChamp($data['titre']);
 }
 function valeurCaracteristiques($id)

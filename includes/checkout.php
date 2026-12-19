@@ -161,7 +161,6 @@
 		    $confiva_resp = curl_exec($chConf);
 		    $confiva_code = curl_getinfo($chConf, CURLINFO_HTTP_CODE);
 		    $confiva_error = curl_error($chConf);
-		    curl_close($chConf);
 		    
 		    file_put_contents('debug_confiva.txt', "Time: " . date('Y-m-d H:i:s') . "\nEndpoint: https://expediteur.confiva-logistics.com/api/client/colis/create\nPayload: " . json_encode($confiva_data) . "\nKey: " . substr($confiva_key, 0, 5) . "...\nHTTP Code: $confiva_code\nResponse: $confiva_resp\ncURL Error: $confiva_error\n\n", FILE_APPEND);
 		    
@@ -220,7 +219,6 @@
 				CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
 			]);
 			@curl_exec($ch);
-			@curl_close($ch);
 		}
 
 		// ─── 2. n8n Webhook (optional) ───────────────────────────
@@ -250,7 +248,6 @@
 				CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
 			]);
 			@curl_exec($ch2);
-			@curl_close($ch2);
 		}
 
 		// ─── 3. Email Client (Commande enregistrée - Template 2) ───

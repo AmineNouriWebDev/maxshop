@@ -32,7 +32,7 @@
 
 						<a class="nav-link <?php if($num2){ ?>dropdown-toggle<?php } ?>" href="<?php echo lienContenu($data1['id']); ?>" <?php if($num2){ ?>id="navbarDropdown<?php echo $data1['id']; ?>" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"<?php } ?>>
 							
-							<?php echo utf8_decode(titrePage($data1['id'])); ?> <?php if($num2){ ?><i class="fa fa-angle-down"></i><span class="sr-only">(current)</span><?php } ?>
+							<?php echo titrePage($data1['id']); ?> <?php if($num2){ ?><i class="fa fa-angle-down"></i><span class="sr-only">(current)</span><?php } ?>
 						
 						</a>
 

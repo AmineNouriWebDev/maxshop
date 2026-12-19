@@ -36,7 +36,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
                     ]);
                     @curl_exec($ch);
-                    @curl_close($ch);
                 }
             }
 

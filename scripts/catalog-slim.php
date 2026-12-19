@@ -317,9 +317,9 @@ $manifestPath = $archiveDir . '/manifest.csv';
 $listPath = $archiveDir . '/images-files.txt';
 
 $fp = fopen($manifestPath, 'w');
-fputcsv($fp, ['relative_path', 'size_bytes', 'status']);
+fputcsv($fp, ['relative_path', 'size_bytes', 'status'], escape: '');
 foreach ($toDeleteMedia as $relative => $abs) {
-    fputcsv($fp, [$relative, (int) @filesize($abs), 'archived']);
+    fputcsv($fp, [$relative, (int) @filesize($abs), 'archived'], escape: '');
 }
 fclose($fp);
 

@@ -26,7 +26,6 @@ function oauth_post(string $url, array $params): array {
         CURLOPT_HTTPHEADER     => ['Accept: application/json'],
     ]);
     $body = curl_exec($ch);
-    curl_close($ch);
     return json_decode($body ?: '{}', true) ?? [];
 }
 
@@ -39,7 +38,6 @@ function oauth_get(string $url, string $access_token): array {
         CURLOPT_TIMEOUT        => 15,
     ]);
     $body = curl_exec($ch);
-    curl_close($ch);
     return json_decode($body ?: '{}', true) ?? [];
 }
 
@@ -193,7 +191,6 @@ if ($provider === 'google') {
     $ch = curl_init($fbUrl);
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_TIMEOUT => 15]);
     $fbUser = json_decode(curl_exec($ch) ?: '{}', true) ?? [];
-    curl_close($ch);
 
     if (empty($fbUser['id'])) {
         oauthError('Facebook n\'a pas retourné les informations du compte.');

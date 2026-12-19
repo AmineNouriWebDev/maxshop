@@ -43,11 +43,12 @@
                     <div class="widget-desc">
                             <?php
                             
+                            $type_cond_rech = (isset($afficher_abonnements) && $afficher_abonnements == '0') ? " AND `type` != 'A' " : "";
+
                             if(isset($_GET['link']) && $_GET['link'] != '' ){
                                 
                                 $link=  sanitize($_GET['link']);
                                 
-                                $type_cond_rech = (isset($afficher_abonnements) && $afficher_abonnements == '0') ? " AND `type` != 'A' " : "";
                     	        $req = 'SELECT DISTINCT id,titre,link,type FROM `categories_blog` WHERE `etat` = "1" AND  `link` = "'.$link.'" '.$type_cond_rech.' ORDER BY `ordre` ASC';
                     	        $res = executeRequete($req);
                     	        

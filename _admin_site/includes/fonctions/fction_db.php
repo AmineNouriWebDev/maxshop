@@ -252,7 +252,6 @@ if (!function_exists('convertAndSaveWebP')) {
         if ($image !== false && function_exists('imagewebp')) {
             $final_dest = $destination_base . '.webp';
             imagewebp($image, $final_dest, 80);
-            imagedestroy($image);
             return basename($final_dest);
         }
         return false;
@@ -289,21 +288,17 @@ if (!function_exists('convertAndSaveSquareWebP')) {
         $transparent = imagecolorallocatealpha($dest, 0, 0, 0, 127);
         imagefilledrectangle($dest, 0, 0, $size, $size, $transparent);
         imagecopyresampled($dest, $image, 0, 0, $x, $y, $size, $size, $cote, $cote);
-        imagedestroy($image);
 
         if (function_exists('imagewebp')) {
             $final_dest = $destination_base . '.webp';
             imagewebp($dest, $final_dest, 85);
-            imagedestroy($dest);
             return basename($final_dest);
         }
         if (function_exists('imagepng')) {
             $final_dest = $destination_base . '.png';
             imagepng($dest, $final_dest, 6);
-            imagedestroy($dest);
             return basename($final_dest);
         }
-        imagedestroy($dest);
         return false;
     }
 }
@@ -352,9 +347,7 @@ if (!function_exists('generatePwaIcons')) {
                     imagewebp($new_image, rtrim($dest_folder, '/') . '/icon-' . $size . 'x' . $size . '.webp', 80);
                 }
                 
-                imagedestroy($new_image);
             }
-            imagedestroy($image);
             return true;
         }
         return false;
