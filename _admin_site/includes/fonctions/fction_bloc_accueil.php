@@ -640,7 +640,7 @@ function home_display_defaults()
 {
 	return [
 		'home_spacing'   => 'compact', // compact|normal|airy
-		'home_container' => 'wide',    // boxed|wide|full
+		'home_container' => 'full',    // boxed|wide|full (full = pleine largeur)
 		'home_anim'      => 'slide',   // slide|fade|zoom|none
 		'home_dividers'  => '0',       // 1 = afficher les séparateurs entre blocs
 	];

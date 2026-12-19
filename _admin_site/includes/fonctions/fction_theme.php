@@ -37,7 +37,7 @@ function themeCreateTableIfNeeded() {
         `dark_text_secondary` VARCHAR(20) DEFAULT '#9B96BB',
         -- Page d'accueil (rythme, largeur, animations, séparateurs)
         `home_spacing`      VARCHAR(12) NOT NULL DEFAULT 'compact',
-        `home_container`    VARCHAR(12) NOT NULL DEFAULT 'wide',
+        `home_container`    VARCHAR(12) NOT NULL DEFAULT 'full',
         `home_anim`         VARCHAR(12) NOT NULL DEFAULT 'slide',
         `home_dividers`     TINYINT(1) NOT NULL DEFAULT 0,
         `created_at`        DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -87,7 +87,7 @@ function themeSave($data, $id = null) {
 
     $home_defaults = [
         'home_spacing'   => 'compact',
-        'home_container' => 'wide',
+        'home_container' => 'full',
         'home_anim'      => 'slide',
         'home_dividers'  => '0',
     ];

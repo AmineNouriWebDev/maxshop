@@ -241,6 +241,10 @@ document.addEventListener('click', function (e) {
     align-items: center;
     gap: 1rem;
   }
+  /* Accueil : header aligné sur les sections pleine largeur */
+  .page-home .sh-header-inner,
+  .page-home .sh-navbar-inner,
+  .page-home .sh-topbar-inner { max-width: none !important; }
 
   /* Logo */
   .sh-logo img { max-height: 48px; width: auto; object-fit: contain; }
@@ -944,7 +948,7 @@ document.addEventListener('click', function (e) {
         $icone_topbar = $row_topbar['icone'];
   ?>
   <div class="sh-topbar">
-    <div style="max-width:1400px; margin:0 auto; padding:0 1.5rem; display:flex; align-items:center; justify-content:space-between;">
+    <div class="sh-topbar-inner" style="max-width:1400px; margin:0 auto; padding:0 1.5rem; display:flex; align-items:center; justify-content:space-between;">
       <span class="sh-topbar-promo-text">
         <?php 
           if (!empty($icone_topbar)) {

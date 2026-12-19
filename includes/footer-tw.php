@@ -25,6 +25,9 @@
 }
 @media (max-width: 1023px) { .ft-grid { grid-template-columns: 1fr 1fr; gap: 2rem; } }
 @media (max-width: 600px)  { .ft-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
+/* Accueil : footer aligné sur les sections pleine largeur */
+.page-home .ft-grid,
+.page-home .ft-bottom { max-width: none; }
 
 /* ── Column headings ─────────────────────────────────── */
 .ft-heading {
@@ -125,6 +128,9 @@
   text-decoration: none;
 }
 .ft-copyright a:hover { text-decoration: underline; }
+.ft-payment {
+  flex-wrap: wrap;
+}
 .ft-payment img {
   max-height: 28px;
   opacity: 0.75;

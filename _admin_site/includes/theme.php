@@ -136,7 +136,7 @@ $FONTS = ['Inter','Poppins','Nunito','Montserrat','Outfit','Roboto','Lato','Open
         'dark_primary'=>'#7B5EF8','dark_secondary'=>'#38BDF8','dark_accent'=>'#FB7185',
         'dark_bg_base'=>'#0D0B1A','dark_bg_alt'=>'#13111F','dark_surface'=>'#1C1930',
         'dark_border'=>'#2E2752','dark_text_primary'=>'#EDE9FF','dark_text_secondary'=>'#9B96BB',
-        'home_spacing'=>'compact','home_container'=>'wide','home_anim'=>'slide','home_dividers'=>'0',
+        'home_spacing'=>'compact','home_container'=>'full','home_anim'=>'slide','home_dividers'=>'0',
     ];
     ?>
     <div class="tm-card">
@@ -223,9 +223,9 @@ $FONTS = ['Inter','Poppins','Nunito','Montserrat','Outfit','Roboto','Lato','Open
                     <div class="tm-field">
                         <label>Largeur du contenu</label>
                         <select name="home_container">
-                            <option value="boxed" <?= (($t['home_container'] ?? '') === 'boxed') ? 'selected' : '' ?>>Encadré — 1240 px</option>
-                            <option value="wide" <?= (($t['home_container'] ?? 'wide') === 'wide') ? 'selected' : '' ?>>Large — 1440 px</option>
-                            <option value="full" <?= (($t['home_container'] ?? '') === 'full') ? 'selected' : '' ?>>Très large — 1800 px</option>
+                            <option value="boxed" <?= (($t['home_container'] ?? 'full') === 'boxed') ? 'selected' : '' ?>>Encadré — 1240 px</option>
+                            <option value="wide" <?= (($t['home_container'] ?? 'full') === 'wide') ? 'selected' : '' ?>>Large — 1440 px</option>
+                            <option value="full" <?= (($t['home_container'] ?? 'full') === 'full') ? 'selected' : '' ?>>Pleine largeur — 100 %</option>
                         </select>
                     </div>
                     <div class="tm-field">

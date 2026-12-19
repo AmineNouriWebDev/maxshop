@@ -62,7 +62,7 @@ $defaults = [
     'dark_text_secondary'=> '#9B96BB',
     // Page d'accueil
     'home_spacing'      => 'compact',
-    'home_container'    => 'wide',
+    'home_container'    => 'full',
     'home_anim'         => 'slide',
     'home_dividers'     => '0',
 ];
@@ -111,10 +111,10 @@ $home_spacing_map = [
 $home_container_map = [
     'boxed' => '1240px',
     'wide'  => '1440px',
-    'full'  => '1800px',
+    'full'  => 'none',
 ];
 $hp_section_pad = $home_spacing_map[$theme['home_spacing']] ?? $home_spacing_map['compact'];
-$hp_container_max = $home_container_map[$theme['home_container']] ?? $home_container_map['wide'];
+$hp_container_max = $home_container_map[$theme['home_container']] ?? $home_container_map['full'];
 
 echo ":root {
     /* ── Couleurs primaires (thème client) ── */

@@ -46,7 +46,8 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
 /* Le hero est collé au header (surchargable par une option d'espacement du bloc) */
 .hp-hero-wrap { padding-top: 0 !important; padding-bottom: 0 !important; }
 .hp-container {
-  max-width: var(--hp-container-max, 1440px);
+  width: 100%;
+  max-width: var(--hp-container-max, none);
   margin: 0 auto;
   padding: 0 clamp(0.75rem, 2.2vw, 1.75rem);
 }
@@ -103,12 +104,13 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   width: calc(50% - 0.375rem);
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.65rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.75rem;
   transition: background 200ms ease, transform 200ms ease;
 }
-@media (min-width: 640px) { .hp-trust-item { width: calc(25% - 0.6rem); min-width: 200px; flex: 1 1 auto; max-width: 300px; } }
+@media (min-width: 640px) { .hp-trust-item { width: calc(25% - 0.6rem); min-width: 200px; flex: 1 1 0; } }
 .hp-trust-item:hover { background: color-mix(in srgb, var(--shop-primary) 5%, transparent); transform: translateY(-2px); }
 .hp-trust-icon {
   width: 38px; height: 38px;
@@ -551,7 +553,7 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   .hp-ticker-item a:hover { text-decoration: underline; }
 
   /* ═══ FAQ accordéon (type 13) ═══ */
-  .hp-faq { max-width: 920px; margin: 0 auto; display: grid; gap: .55rem; }
+  .hp-faq { width: 100%; display: grid; gap: .55rem; }
   .hp-faq-item {
     background: var(--shop-surface);
     border: 1px solid var(--shop-border);
