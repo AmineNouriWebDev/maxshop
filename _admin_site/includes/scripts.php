@@ -90,6 +90,41 @@ html.dark .admin-select {
 }
 </style>
 
+<style>
+/* ── Accordéons des formulaires admin (details/summary) ── */
+.acc-block {
+    border: 1px solid var(--color-border, #D1C8F0);
+    border-radius: 0.625rem;
+    margin-bottom: 1rem;
+    background: var(--color-surface, #fff);
+}
+.acc-block summary {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+}
+.acc-block summary::-webkit-details-marker { display: none; }
+.acc-block summary::after { content: "▸"; float: right; transition: transform .2s; }
+.acc-block[open] summary::after { transform: rotate(90deg); }
+
+/* ── Visibilité des cases à cocher des options de bloc ──
+   Le bundle css/style.css masque les inputs sans label sibling
+   (pattern « input + label »). Ici, on rend visibles les cases
+   à cocher des options du bloc (Visibilité, FAQ, bannières, onglets). */
+#bloc-options-section input[type="checkbox"] {
+    position: static !important;
+    left: auto !important;
+    opacity: 1 !important;
+    width: auto !important;
+    height: auto !important;
+}
+
+/* Restauration du comportement Bootstrap des radios custom-control
+   (le bundle css/style.css déplace les inputs de type radio). */
+.custom-control-input { left: auto !important; }
+</style>
+
 <!-- Anti-FOUC script for Dark Mode -->
 <script>
     if (localStorage.getItem('admin_dark_mode') === '1') {

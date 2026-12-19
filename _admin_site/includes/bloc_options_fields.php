@@ -33,7 +33,9 @@ $opt_extra_style = function ($types) use ($opt_type) {
 };
 ?>
 <div id="bloc-options-section"<?php echo ($opt_allowed || $opt_extra_initial) ? '' : ' style="display:none;"'; ?>>
-  <div id="bloc-options-generic"<?php echo $opt_allowed ? '' : ' style="display:none;"'; ?>>
+  <details class="acc-block" id="acc-options-generic" open>
+    <summary>Options d'affichage</summary>
+    <div id="bloc-options-generic"<?php echo $opt_allowed ? '' : ' style="display:none;"'; ?>>
     <hr class="border-primary">
     <div class="admin-card-title mt-6 mb-4 text-lg">Options d'affichage</div>
     <p class="text-muted" style="font-size:.8125rem; margin-top:-.5rem;">
@@ -164,7 +166,10 @@ $opt_extra_style = function ($types) use ($opt_type) {
       </div>
     </div>
   </div>
+  </details>
 
+  <details class="acc-block" id="acc-options-extra" open>
+    <summary>Options spécifiques au type de bloc</summary>
   <div id="bloc-options-extra"<?php echo $opt_extra_initial ? '' : ' style="display:none;"'; ?>>
     <hr class="border-primary">
     <div class="admin-card-title mt-6 mb-2 text-lg">Options spécifiques au type de bloc</div>
@@ -376,6 +381,7 @@ $opt_extra_style = function ($types) use ($opt_type) {
       </div>
     </div>
   </div>
+  </details>
 </div>
 
 <script>
@@ -453,8 +459,16 @@ $opt_extra_style = function ($types) use ($opt_type) {
       if (show) anyExtra = true;
     });
 
-    if (genericBlock) genericBlock.style.display = anyOpt ? '' : 'none';
-    if (extraBlock) extraBlock.style.display = anyExtra ? '' : 'none';
+    if (genericBlock) {
+      genericBlock.style.display = anyOpt ? '' : 'none';
+      var genericItem = genericBlock.closest ? genericBlock.closest('details') : null;
+      if (genericItem) genericItem.style.display = anyOpt ? '' : 'none';
+    }
+    if (extraBlock) {
+      extraBlock.style.display = anyExtra ? '' : 'none';
+      var extraItem = extraBlock.closest ? extraBlock.closest('details') : null;
+      if (extraItem) extraItem.style.display = anyExtra ? '' : 'none';
+    }
     if (optionsSection) optionsSection.style.display = (anyOpt || anyExtra) ? '' : 'none';
 
     var labelEl = document.getElementById('bloc-type-label');

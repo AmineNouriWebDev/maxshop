@@ -174,6 +174,8 @@ $cur_photo       = (string) ($bloc['photo'] ?? '');
                         </div>
                         <div class="admin-card-body">
                                 <form method="POST" enctype="multipart/form-data" novalidate="novalidate">
+                                    <details class="acc-block" open>
+                                        <summary>Type de section</summary>
                                     <div class="admin-form-group">
                                         <label>Type de section <span class="text-danger">*</span></label>
                                         <div class="controls">
@@ -214,7 +216,10 @@ $cur_photo       = (string) ($bloc['photo'] ?? '');
                                         </div>
                                         <?php endif; ?>
                                     </div>
+                                    </details>
 
+                                    <details class="acc-block" open>
+                                        <summary>Champs du type</summary>
                                     <div class="admin-form-group bloc-type-field" data-bloc-fields="titre"<?php echo $field_style('titre'); ?>>
                                         <label><span data-bloc-label-field="titre"><?php echo htmlspecialchars($field_label('titre', 'Titre')); ?></span> <span class="text-danger">*</span></label>
                                         <div class="controls">
@@ -322,17 +327,6 @@ $cur_photo       = (string) ($bloc['photo'] ?? '');
                                         </div>
                                     </div>
 
-                                    <div class="row bloc-type-field" data-bloc-fields="ancre"<?php echo $field_style('ancre'); ?>>
-                                        <div class="col-md-6">
-                                            <div class="admin-form-group">
-                                                <label><span data-bloc-label-field="ancre"><?php echo htmlspecialchars($field_label('ancre', 'Ancre')); ?></span> <small style="color:var(--color-text-muted); font-weight:400;">(Identifiant HTML pour liens internes, ex: #promo)</small></label>
-                                                <div class="controls">
-                                                    <input type="text" name="ancre" value="<?php echo htmlspecialchars($cur_ancre); ?>" class="admin-input">
-                                                    <small class="form-text text-muted" data-bloc-help-field="ancre"<?php echo $field_help('ancre') === '' ? ' style="display:none;"' : ''; ?>><?php echo htmlspecialchars($field_help('ancre')); ?></small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
                                     <div class="row bloc-type-field" data-bloc-fields="lien"<?php echo $field_style('lien'); ?>>
                                         <div class="col-md-6">
@@ -372,17 +366,6 @@ $cur_photo       = (string) ($bloc['photo'] ?? '');
                                         </div>
                                     </div>
 
-                                    <div class="row bloc-type-field" data-bloc-fields="ordre"<?php echo $field_style('ordre'); ?>>
-                                        <div class="col-md-2">
-                                            <div class="admin-form-group">
-                                                <label>Ordre</label>
-                                                <div class="controls">
-                                                    <input type="number" name="ordre" value="<?php echo $cur_ordre; ?>" class="admin-input">
-                                                </div>
-                                                <small class="form-text text-muted">Glisser-déposer depuis la liste des blocs pour réorganiser.</small>
-                                            </div>
-                                        </div>
-                                    </div>
 
                                     <div class="row bloc-type-field" data-bloc-fields="etat"<?php echo $field_style('etat'); ?>>
                                         <div class="col-md-6">
@@ -397,6 +380,8 @@ $cur_photo       = (string) ($bloc['photo'] ?? '');
                                             </div>
                                         </div>
                                     </div>
+
+                                    </details>
 
                                     <?php include __DIR__ . '/bloc_options_fields.php'; ?>
 

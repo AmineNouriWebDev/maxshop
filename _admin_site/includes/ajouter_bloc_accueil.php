@@ -101,6 +101,8 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
                         </div>
                         <div class="admin-card-body">
                           <form id="form_validation" method="POST" enctype="multipart/form-data">
+                                    <details class="acc-block" open>
+                                        <summary>Type de section</summary>
                                     <div class="admin-form-group">
                                         <label>Type de section <span class="text-danger">*</span></label>
                                         <div class="controls">
@@ -127,7 +129,10 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
                                             Sélectionnez un type de section : les champs et options adaptés apparaîtront.
                                         </p>
                                     </div>
+                                    </details>
 
+                                    <details class="acc-block" open>
+                                        <summary>Champs du type</summary>
                                     <div class="admin-form-group bloc-type-field" data-bloc-fields="titre" style="display:none;">
                                         <label><span data-bloc-label-field="titre">Titre</span> <span class="text-danger">*</span></label>
                                         <div class="controls">
@@ -211,16 +216,6 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
                                         </div>
                                     </div>
 
-                                    <div class="row bloc-type-field" data-bloc-fields="ancre" style="display:none;">
-                                        <div class="col-md-6">
-                                            <div class="admin-form-group">
-                                                <label><span data-bloc-label-field="ancre">Ancre</span></label>
-                                                <div class="controls">
-                                                    <input type="text" name="ancre" value="" class="admin-input">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
                                     <div class="row bloc-type-field" data-bloc-fields="lien" style="display:none;">
                                         <div class="col-md-6">
@@ -260,16 +255,6 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
                                         </div>
                                     </div>
 
-                                    <div class="row bloc-type-field" data-bloc-fields="ordre" style="display:none;">
-                                        <div class="col-md-2">
-                                            <div class="admin-form-group">
-                                                <label>Ordre</label>
-                                                <div class="controls">
-                                                    <input type="number" name="ordre" value="<?php echo $default_ordre; ?>" class="admin-input">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
 
                                     <div class="row bloc-type-field" data-bloc-fields="etat" style="display:none;">
                                         <div class="col-md-6">
@@ -285,6 +270,8 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
                                         </div>
                                     </div>
 
+                                    </details>
+
                                     <?php $bloc_id = 0; include __DIR__ . '/bloc_options_fields.php'; ?>
 
                                 <div class="col-sm-12">
@@ -298,7 +285,8 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
             </div>
         </div>
         <script>
-      $(document).ready(function(){
-	   $("#leftsidebar .menu .list li#contenu").addClass('active');
+      document.addEventListener('DOMContentLoaded', function () {
+        var el = document.getElementById('contenu');
+        if (el) el.classList.add('active');
       });
    </script>

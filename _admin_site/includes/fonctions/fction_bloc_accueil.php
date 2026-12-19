@@ -781,7 +781,7 @@ function bloc_type_default_config()
 	return [
 		'label' => 'Type inconnu',
 		'description' => "Type de bloc non répertorié : tous les champs et options sont affichés.",
-		'fields' => ['titre', 'contenu', 'photo', 'affichage_titre', 'affichage_accueil', 'num_col', 'num_rows', 'ancre', 'lien', 'icone', 'badge_titre', 'ordre', 'etat'],
+		'fields' => ['titre', 'contenu', 'photo', 'affichage_titre', 'affichage_accueil', 'num_col', 'num_rows', 'lien', 'icone', 'badge_titre', 'etat'],
 		'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'columns', 'limit', 'layout', 'gap', 'anim', 'mobile_hidden', 'desktop_hidden'],
 		'labels' => [],
 		'primary' => 'settings',
@@ -809,7 +809,7 @@ function bloc_type_definitions()
 		'99' => [
 			'label' => 'Carousel Principal',
 			'description' => "Carousel principal de la page d'accueil. Les diapositives et les réglages d'animation se gèrent avec les boutons dédiés ci-dessous.",
-			'fields' => ['etat', 'ordre'],
+			'fields' => ['etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => [],
 			'primary' => 'manage',
@@ -824,7 +824,7 @@ function bloc_type_definitions()
 		'1' => [
 			'label' => 'Carousel',
 			'description' => "Carousel d'images interne. Ajoutez les visuels et leurs liens depuis « Gérer le contenu ».",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
@@ -860,7 +860,7 @@ function bloc_type_definitions()
 		'4' => [
 			'label' => 'Produits',
 			'description' => "Bloc de produits du catalogue. Choisissez la sélection de produits à afficher, la grille et les options d'affichage.",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'num_col', 'num_rows', 'ancre', 'lien', 'icone', 'badge_titre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'num_col', 'num_rows', 'lien', 'icone', 'badge_titre', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'layout', 'gap', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => [
 				'titre' => 'Titre de la section',
@@ -885,7 +885,7 @@ function bloc_type_definitions()
 		'5' => [
 			'label' => 'Carousel (contenu)',
 			'description' => "Carousel d'images historique. Ajoutez les visuels et leurs liens depuis « Gérer le contenu ».",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
@@ -921,7 +921,7 @@ function bloc_type_definitions()
 		'6' => [
 			'label' => 'Bannière',
 			'description' => "Bannière promo : une image principale éventuelle (ci-dessous) et des bannières secondaires à gérer depuis « Gérer les bannières ». Les bannières secondaires acceptent visuel, titre, texte, lien, bouton et icône.",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'num_col', 'num_rows', 'ancre', 'lien', 'icone', 'badge_titre', 'photo', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'num_col', 'num_rows', 'lien', 'icone', 'badge_titre', 'photo', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => [
 				'titre' => 'Titre de la section',
@@ -986,7 +986,7 @@ function bloc_type_definitions()
 		'7' => [
 			'label' => 'Texte Topbar',
 			'description' => "Texte affiché dans la barre supérieure du site (une seule topbar active est affichée). Renseignez le texte et éventuellement une icône.",
-			'fields' => ['titre', 'icone', 'ordre', 'etat'],
+			'fields' => ['titre', 'icone', 'etat'],
 			'options' => [],
 			'labels' => ['titre' => 'Texte de la topbar', 'icone' => 'Icône FontAwesome (optionnelle)'],
 			'primary' => 'settings',
@@ -999,7 +999,7 @@ function bloc_type_definitions()
 		'8' => [
 			'label' => 'Texte Ticker',
 			'description' => "Bandeau défilant d'actualités. Les messages (texte, icône, lien) se gèrent depuis « Gérer le contenu ». Le bloc s'affiche dès qu'il est actif.",
-			'fields' => ['ordre', 'etat'],
+			'fields' => ['etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => [],
 			'primary' => 'manage',
@@ -1038,7 +1038,7 @@ function bloc_type_definitions()
 		'9' => [
 			'label' => 'Icônes Confiance (Trust)',
 			'description' => "Bandeau de réassurance : chaque élément associe une icône, un titre et une courte description. Gérez les éléments depuis « Gérer le contenu ».",
-			'fields' => ['ordre', 'etat'],
+			'fields' => ['etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => [],
 			'primary' => 'manage',
@@ -1077,7 +1077,7 @@ function bloc_type_definitions()
 		'10' => [
 			'label' => 'Grille Catégories',
 			'description' => "Grille de raccourcis catégories. Chaque élément comporte un nom, une icône et un lien, à gérer depuis « Gérer le contenu ».",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
@@ -1116,7 +1116,7 @@ function bloc_type_definitions()
 		'11' => [
 			'label' => 'Témoignages clients',
 			'description' => "Affiche les avis clients de type « Avis texte » (actifs et avec consentement). Les avis se gèrent dans « Témoignages & avis clients ».",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'columns', 'limit', 'layout', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
@@ -1129,7 +1129,7 @@ function bloc_type_definitions()
 		'12' => [
 			'label' => 'Avis WhatsApp',
 			'description' => "Affiche les avis clients de type « Capture WhatsApp » (actifs et avec consentement). Les avis se gèrent dans « Témoignages & avis clients ».",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'columns', 'limit', 'layout', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
@@ -1142,9 +1142,9 @@ function bloc_type_definitions()
 		'13' => [
 			'label' => 'FAQ accordéon',
 			'description' => "FAQ en accordéon : le titre du bloc ci-dessous, puis chaque question/réponse se gère depuis « Gérer les questions & réponses » (question = titre, réponse = contenu, icône optionnelle).",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'anim', 'mobile_hidden', 'desktop_hidden'],
-			'labels' => ['titre' => 'Titre de la section FAQ', 'ancre' => 'Ancre (optionnelle)'],
+			'labels' => ['titre' => 'Titre de la section FAQ'],
 			'help' => ['titre' => "Affiché au-dessus de l'accordéon si « Affichage titre » est activé."],
 			'primary' => 'manage',
 			'manage' => ['route' => 'addSectionContent', 'icon' => 'fa-question-circle', 'label' => 'Gérer les questions & réponses'],
@@ -1185,7 +1185,7 @@ function bloc_type_definitions()
 		'14' => [
 			'label' => 'Produits en onglets',
 			'description' => "Sélection automatique de produits répartis en onglets (Nouveautés, Promotions, etc.). Le titre est toujours affiché ; choisissez les onglets, le nombre de produits et la grille.",
-			'fields' => ['titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'columns', 'limit', 'layout', 'gap', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section (toujours affiché)'],
 			'primary' => 'settings',
@@ -1198,7 +1198,7 @@ function bloc_type_definitions()
 		'15' => [
 			'label' => 'Bento éditorial',
 			'description' => "Mosaïque éditoriale de cartes illustrées. Ajoutez les cartes (image, titre, sur-titre, icône, lien) depuis « Gérer les cartes ».",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'limit', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
@@ -1253,7 +1253,7 @@ function bloc_type_definitions()
 		'16' => [
 			'label' => 'Chiffres clés',
 			'description' => "Bandeau de statistiques (chiffres animés). Chaque élément associe une valeur, un libellé et une icône, à gérer depuis « Gérer les chiffres ».",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_size', 'columns', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
@@ -1294,7 +1294,7 @@ function bloc_type_definitions()
 		'17' => [
 			'label' => 'Marques',
 			'description' => "Grille ou carrousel de logos de marques. Par défaut, les marques actives du catalogue sont utilisées ; vous pouvez aussi définir des logos manuels depuis « Gérer les logos manuels ».",
-			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'limit', 'layout', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'settings',
@@ -1341,9 +1341,9 @@ function bloc_type_definitions()
 		'18' => [
 			'label' => 'Compte à rebours',
 			'description' => "Bandeau d'offre limitée avec compte à rebours. Renseignez la date de fin et les textes dans les options du bloc ; le bloc reste masqué si la date est vide ou dépassée.",
-			'fields' => ['titre', 'badge_titre', 'affichage_accueil', 'ancre', 'ordre', 'etat'],
+			'fields' => ['titre', 'badge_titre', 'affichage_accueil', 'etat'],
 			'options' => ['bg', 'bg_image', 'padding', 'anim', 'mobile_hidden', 'desktop_hidden'],
-			'labels' => ['titre' => "Titre de l'offre", 'badge_titre' => "Badge / sur-titre (défaut : Offre limitée)", 'ancre' => 'Ancre (optionnelle)'],
+			'labels' => ['titre' => "Titre de l'offre", 'badge_titre' => "Badge / sur-titre (défaut : Offre limitée)"],
 			'primary' => 'settings',
 			'manage' => null,
 			'extras' => [],
