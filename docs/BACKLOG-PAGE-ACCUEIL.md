@@ -427,7 +427,8 @@ Réutiliser la table `temoignages` avec `type = 'whatsapp'` et `capture` rempli.
   `..._000003_clean_contact_config.sql`, `..._000004_create_temoignages.sql`,
   `..._000005_seed_module_temoignages.sql`,
   `..._000006_home_blocks_advanced.sql`,
-  `..._2026_12_19_000015_homepage_display_settings.sql`. Ne jamais modifier le schéma à l'exécution.
+  `..._2026_12_19_000015_homepage_display_settings.sql`,
+  `..._2026_12_19_000016_homepage_full_width.sql`. Ne jamais modifier le schéma à l'exécution.
 - **Compatibilité** : tout nouveau champ doit avoir une valeur par défaut, le front
   doit fonctionner si la colonne n'existe pas encore (déploiement progressif).
 - **Sécurité** : les nouveaux formulaires admin doivent utiliser le CSRF local déjà
@@ -465,7 +466,8 @@ paramétrable depuis l'admin, avec de vraies animations d'apparition.
 Nouvelles colonnes `site_theme` (migration `2026_12_19_000015`) :
 
 - `home_spacing` : `compact` (défaut) | `normal` | `airy` → variable CSS `--hp-section-pad`.
-- `home_container` : `boxed` | `wide` (défaut) | `full` → variable CSS `--hp-container-max`.
+- `home_container` : `boxed` (1240 px) | `wide` (1440 px) | `full` (défaut, 100 %)
+  → variable CSS `--hp-container-max` (`none` pour `full`).
 - `home_anim` : `slide` (défaut) | `fade` | `zoom` | `none`.
 - `home_dividers` : `0` (défaut) | `1` → affiche les séparateurs entre blocs.
 
@@ -480,8 +482,9 @@ Nouvelles colonnes `site_theme` (migration `2026_12_19_000015`) :
 
 ### 10.3 Rendu front
 
-- Espacement vertical compact par défaut, conteneur large 1440 px, alternance de
-  fonds supprimée par défaut (chaque bloc choisit son fond via `bg`).
+- Espacement vertical compact par défaut, conteneur en pleine largeur par défaut
+  (migration `2026_12_19_000016`), alternance de fonds supprimée par défaut
+  (chaque bloc choisit son fond via `bg`).
 - Carte produit mutualisée (`hp_render_product_card`) pour les blocs Produits.
 - Révélation au scroll (`.hp-reveal` + IntersectionObserver), cascade des cartes,
   reflet au survol des cartes, respect de `prefers-reduced-motion`.
@@ -495,4 +498,49 @@ Nouvelles colonnes `site_theme` (migration `2026_12_19_000015`) :
 - [x] Admin `bloc_accueil` (`nbloc_accueil`, `mbloc_accueil`) 200 avec nouveaux champs.
 - [x] `--hp-section-pad` / `--hp-container-max` émis par `dist/css/theme.php`.
 - [x] Migration SQL appliquée et colonnes `site_theme` vérifiées.
-- [ ] Validation visuelle finale (desktop/mobile, mode sombre).
+- [x] Validation visuelle finale desktop (1920/1440/1024 px), tablette (768 px)
+  et mobile (390 px), sans débordement horizontal.
+- [x] Mode sombre vérifié (variables de thème inchangées, sections pleine largeur).
+
+---
+
+## 11. Pleine largeur accueil & compatibilité PHP 8.6.1 (19/12/2026)
+
+### 11.1 Page d'accueil pleine largeur
+
+- `home_container = full` mappe désormais sur `max-width: none` (100 % de la
+  largeur disponible) ; le conteneur `.hp-container` occupe toute la largeur
+  avec les marges internes responsives existantes.
+- Valeur par défaut `full` dans `fction_theme.php`, `fction_bloc_accueil.php`,
+  `dist/css/theme.php` et le Thème Manager (libellé « Pleine largeur — 100 % »).
+- Migration `2026_12_19_000016_homepage_full_width.sql` : colonne par défaut
+  `full` et bascule des thèmes existants `wide` → `full` (`boxed` et `wide`
+  restent disponibles).
+- Le plafond de 920 px de la FAQ d'accueil est supprimé ; les barres de
+  confiance s'étendent sur toute la largeur.
+- Sur la page d'accueil uniquement (`.page-home`), header (topbar, header,
+  navbar) et footer (grille, barre basse) s'alignent sur la pleine largeur ;
+  les autres pages conservent leur largeur maximale de 1400 px.
+- Correctif mobile footer : les logos de paiement passent à la ligne au lieu de
+  déborder sur les petits écrans.
+
+### 11.2 Compatibilité PHP 8.6.1
+
+- Runtime local passé à `php:8.6-apache` (image Docker locale, non versionnée)
+  avec extensions `gd`, `mysqli`, `pdo`, `pdo_mysql`, `zip`, `mbstring`.
+- Suppression des appels obsolètes/supprimés : `curl_close()`, `imagedestroy()`,
+  `utf8_decode()`, `E_STRICT`, cast `(double)` → `(float)`, `fputcsv()` avec
+  paramètre `escape` explicite.
+- Correction de deux erreurs de parsing préexistantes (`includes/bloc_accueil.php`,
+  `_admin_site/includes/topbar.php`) et de warnings PHP 8.6 (`$type_cond_rech`,
+  `$type_cond_categ`, accès tableau nul dans `titreCaracteristiques()` et
+  filtre équipements admin).
+- Validation : `php -l` OK sur 312 fichiers, pages publiques et admin testées en
+  200 sous PHP 8.6.1 avec `E_ALL` et journalisation.
+
+### 11.3 Critères d'acceptation
+
+- [x] Sections d'accueil à 100 % de la largeur à 1920, 1440 et 1024 px.
+- [x] Aucun débordement horizontal à 768 et 390 px.
+- [x] Thème Manager affiche et enregistre `full` par défaut.
+- [x] `php -l` et tests runtime PHP 8.6.1 sans warning applicatif.
