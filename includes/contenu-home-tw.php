@@ -493,6 +493,55 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   padding: .3rem .55rem; border-radius: 999px;
 }
 .tm-wa-message { font-size: .875rem; color: var(--shop-text-secondary); margin: .6rem .25rem 0; }
+
+/* WhatsApp style "vraie discussion" */
+.tm-wa-chat { padding: 0; overflow: hidden; border: 1px solid #d1d7db; background: #efeae2; }
+.tm-wa-chat-head { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.8rem 1rem; background:#075E54; color:#fff; }
+.tm-wa-chat-head-left { display:flex; align-items:center; gap:.75rem; min-width:0; }
+.tm-wa-chat-avatar { width:38px; height:38px; border-radius:50%; background:#cfd8dc; color:#075E54; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
+.tm-wa-chat-name { font-weight:700; font-size:.92rem; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tm-wa-chat-status { font-size:.72rem; opacity:.85; }
+.tm-wa-badge-inline { position:static; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); }
+.tm-wa-chat-body { padding:1rem; display:flex; flex-direction:column; gap:.65rem; background-image:radial-gradient(rgba(0,0,0,.03) 1px, transparent 1px); background-size:18px 18px; min-height:180px; }
+.tm-wa-bubble { max-width:88%; padding:.6rem .75rem .35rem; border-radius:.75rem; position:relative; box-shadow:0 1px .5px rgba(11,20,26,.13); font-size:.9rem; line-height:1.45; }
+.tm-wa-bubble-in { align-self:flex-start; background:#fff; color:#111b21; border-top-left-radius:0; }
+.tm-wa-bubble-in::before { content:""; position:absolute; left:-8px; top:0; width:0; height:0; border-top:8px solid #fff; border-left:8px solid transparent; }
+.tm-wa-bubble-out { align-self:flex-end; background:#d9fdd3; color:#111b21; border-top-right-radius:0; }
+.tm-wa-bubble-out::before { content:""; position:absolute; right:-8px; top:0; width:0; height:0; border-top:8px solid #d9fdd3; border-right:8px solid transparent; }
+.tm-wa-bubble-author { font-size:.75rem; font-weight:700; color:#1f7a5a; margin-bottom:.2rem; }
+.tm-wa-bubble-text { white-space:pre-line; }
+.tm-wa-bubble-meta { display:flex; justify-content:flex-end; gap:.35rem; font-size:.68rem; color:#667781; margin-top:.25rem; align-items:center; }
+.tm-wa-ticks { color:#53bdeb; font-weight:700; letter-spacing:-1px; }
+.tm-wa-shot-inline { margin-top:.5rem; border-radius:.5rem; max-height:280px; }
+.tm-wa-shot-inline img { max-height:280px; }
+
+/* Bouton + modal avis client */
+.tm-add-review-btn { display:inline-flex; align-items:center; gap:.5rem; padding:.7rem 1rem; border-radius:999px; border:1px solid color-mix(in srgb, var(--shop-primary) 35%, var(--shop-border)); background:var(--shop-primary); color:#fff; font-weight:700; font-size:.875rem; cursor:pointer; box-shadow:0 8px 20px color-mix(in srgb, var(--shop-primary) 22%, transparent); }
+.tm-add-review-btn:hover { filter:brightness(.96); transform:translateY(-1px); }
+.tm-review-modal { position:fixed; inset:0; z-index:4000; display:none; align-items:center; justify-content:center; padding:1rem; background:rgba(15,23,42,.55); }
+.tm-review-modal.is-open { display:flex; }
+.tm-review-dialog { width:min(100%, 640px); max-height:calc(100vh - 2rem); overflow:auto; background:var(--shop-surface, #fff); color:var(--shop-text-primary, #111827); border:1px solid var(--shop-border, #e5e7eb); border-radius:1.25rem; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+.tm-review-head { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; padding:1.1rem 1.25rem; border-bottom:1px solid var(--shop-border, #e5e7eb); }
+.tm-review-title { margin:0; font-size:1.2rem; font-weight:800; color:var(--shop-text-primary, #111827); }
+.tm-review-sub { margin:.25rem 0 0; font-size:.875rem; color:var(--shop-text-secondary, #6b7280); }
+.tm-review-close { width:38px; height:38px; border-radius:10px; border:1px solid var(--shop-border,#e5e7eb); background:transparent; cursor:pointer; font-size:1.25rem; line-height:1; }
+.tm-review-body { padding:1.1rem 1.25rem; }
+.tm-review-grid { display:grid; grid-template-columns:1fr 1fr; gap:.85rem; }
+@media (max-width:640px){ .tm-review-grid { grid-template-columns:1fr; } }
+.tm-review-field { display:flex; flex-direction:column; gap:.35rem; }
+.tm-review-field-full { grid-column:1 / -1; }
+.tm-review-field label { font-size:.82rem; font-weight:700; color:var(--shop-text-primary, #111827); }
+.tm-review-field input[type="text"], .tm-review-field input[type="email"], .tm-review-field select, .tm-review-field textarea { width:100%; padding:.75rem .85rem; border:1px solid var(--shop-border,#d1d5db); border-radius:.75rem; background:var(--shop-bg-base,#fff); color:var(--shop-text-primary,#111827); font:inherit; }
+.tm-review-field textarea { min-height:120px; resize:vertical; }
+.tm-review-actions { display:flex; align-items:center; gap:.75rem; margin-top:1rem; flex-wrap:wrap; }
+.tm-review-submit { padding:.8rem 1.1rem; border-radius:.8rem; border:0; background:var(--shop-primary); color:#fff; font-weight:700; cursor:pointer; }
+.tm-review-submit[disabled] { opacity:.7; cursor:wait; }
+.tm-review-note { font-size:.78rem; color:var(--shop-text-secondary,#6b7280); }
+.tm-review-alert { display:none; margin-top:.85rem; padding:.75rem .9rem; border-radius:.75rem; font-size:.875rem; }
+.tm-review-alert.is-ok { display:block; background:#ecfdf5; color:#166534; border:1px solid #bbf7d0; }
+.tm-review-alert.is-err { display:block; background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+.tm-review-honeypot { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+
 .tm-lightbox {
   position: fixed; inset: 0; z-index: 3000;
   display: none; align-items: center; justify-content: center;
@@ -2042,17 +2091,27 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     while ($tm_res && ($tm_row = mysqli_fetch_assoc($tm_res))) {
         $tm_rows[] = $tm_row;
     }
-    if (!empty($tm_rows)):
+    $tm_show_section = !empty($tm_rows) || $tm_type === 'avis';
+    if ($tm_show_section):
   ?>
   <div class="<?php echo trim('tm-section ' . $bloc_classes); ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
-        <div class="hp-section-header">
+      <?php if (affichageTitreBloc($bloc_id) == '1' || $tm_type === 'avis'): ?>
+        <div class="hp-section-header" style="align-items:flex-start;gap:1rem;flex-wrap:wrap;">
           <div>
-            <h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2>
+            <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
+              <h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2>
+            <?php endif; ?>
           </div>
+          <?php if ($tm_type === 'avis'): ?>
+            <button type="button" class="tm-add-review-btn" data-tm-open-review>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              Laisser un avis
+            </button>
+          <?php endif; ?>
         </div>
       <?php endif; ?>
+      <?php if (!empty($tm_rows)): ?>
       <div class="<?php echo $tm_layout === 'carousel' ? 'tm-layout-carousel' : ''; ?>" style="--tm-cols:<?php echo intval($tm_cols); ?>;">
         <div class="tm-grid">
           <?php foreach ($tm_rows as $tm): ?>
@@ -2066,20 +2125,44 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
               $tm_photo_url = $tm_photo !== '' ? (preg_match('#^https?://#i', $tm_photo) ? $tm_photo : 'media/site/' . rawurlencode($tm_photo)) : '';
               $tm_note = max(1, min(5, intval($tm['note'])));
             ?>
-            <article class="tm-card <?php echo $tm_type === 'whatsapp' ? 'tm-wa-card' : ''; ?>">
+            <article class="tm-card <?php echo $tm_type === 'whatsapp' ? 'tm-wa-card tm-wa-chat' : ''; ?>">
               <?php if ($tm_type === 'whatsapp'): ?>
-                <?php if ($tm_capture_url !== ''): ?>
-                  <a href="<?php echo htmlspecialchars($tm_capture_url); ?>" class="tm-wa-shot" data-tm-lightbox="<?php echo htmlspecialchars($tm_capture_url); ?>" aria-label="Agrandir la capture WhatsApp">
-                    <img src="<?php echo htmlspecialchars($tm_capture_url); ?>" alt="Avis WhatsApp de <?php echo htmlspecialchars($tm['nom']); ?>" loading="lazy">
-                    <span class="tm-wa-badge">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Z"/></svg>
-                      WhatsApp
+                <div class="tm-wa-chat-head">
+                  <div class="tm-wa-chat-head-left">
+                    <span class="tm-wa-chat-avatar" aria-hidden="true">
+                      <?php echo htmlspecialchars(function_exists('mb_substr') ? mb_substr($tm['nom'], 0, 1, 'UTF-8') : substr($tm['nom'], 0, 1)); ?>
                     </span>
-                  </a>
-                <?php endif; ?>
-                <?php if (trim($tm['message']) !== ''): ?>
-                  <p class="tm-wa-message"><?php echo nl2br(htmlspecialchars($tm['message'])); ?></p>
-                <?php endif; ?>
+                    <div>
+                      <div class="tm-wa-chat-name"><?php echo htmlspecialchars($tm['nom']); ?></div>
+                      <div class="tm-wa-chat-status">en ligne</div>
+                    </div>
+                  </div>
+                  <span class="tm-wa-badge tm-wa-badge-inline">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Z"/></svg>
+                    WhatsApp
+                  </span>
+                </div>
+                <div class="tm-wa-chat-body">
+                  <div class="tm-wa-bubble tm-wa-bubble-in">
+                    <div class="tm-wa-bubble-author"><?php echo htmlspecialchars($tm['nom']); ?></div>
+                    <?php if (trim($tm['message']) !== ''): ?>
+                      <div class="tm-wa-bubble-text"><?php echo nl2br(htmlspecialchars($tm['message'])); ?></div>
+                    <?php endif; ?>
+                    <?php if ($tm_capture_url !== ''): ?>
+                      <a href="<?php echo htmlspecialchars($tm_capture_url); ?>" class="tm-wa-shot tm-wa-shot-inline" data-tm-lightbox="<?php echo htmlspecialchars($tm_capture_url); ?>" aria-label="Agrandir la capture WhatsApp">
+                        <img src="<?php echo htmlspecialchars($tm_capture_url); ?>" alt="Avis WhatsApp de <?php echo htmlspecialchars($tm['nom']); ?>" loading="lazy">
+                      </a>
+                    <?php endif; ?>
+                    <div class="tm-wa-bubble-meta">
+                      <span><?php echo !empty($tm['ville']) ? htmlspecialchars($tm['ville']) : 'Avis client'; ?></span>
+                      <span class="tm-wa-ticks" aria-label="lu">✓✓</span>
+                    </div>
+                  </div>
+                  <div class="tm-wa-bubble tm-wa-bubble-out">
+                    <div class="tm-wa-bubble-text">Merci pour votre retour ! 🙏</div>
+                    <div class="tm-wa-bubble-meta"><span><?php echo htmlspecialchars($nom_site ?? 'MaxShop'); ?></span><span class="tm-wa-ticks" aria-label="lu">✓✓</span></div>
+                  </div>
+                </div>
               <?php else: ?>
                 <svg class="tm-quote-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 4C6.5 4 4 6.5 4 9.5S6.5 15 9.5 15c.2 0 .4 0 .6-.1C9.3 17.2 7.7 19 5.6 20l.8 1.6C10.8 19.3 13.6 15 13.6 9.9 13.6 6.6 12.8 4 9.5 4Zm10 0C16.5 4 14 6.5 14 9.5S16.5 15 19.5 15c.2 0 .4 0 .6-.1C19.3 17.2 17.7 19 15.6 20l.8 1.6C20.8 19.3 23.6 15 23.6 9.9 23.6 6.6 22.8 4 19.5 4Z"/></svg>
                 <div class="tm-stars" aria-label="<?php echo $tm_note; ?> sur 5">
@@ -2112,8 +2195,132 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
           <?php endforeach; ?>
         </div>
       </div>
+      <?php else: ?>
+        <p style="color:var(--shop-text-secondary); margin:0 0 1rem;">Soyez le premier à partager votre expérience.</p>
+      <?php endif; ?>
     </div>
   </div>
+  <?php if ($tm_type === 'avis' && empty($GLOBALS['tm_review_modal_rendered'])): $GLOBALS['tm_review_modal_rendered'] = true;
+    $tm_client_nom = '';
+    $tm_client_ville = '';
+    $tm_client_email = '';
+    if (!empty($_SESSION['client_id'])) {
+        $tm_client_nom = trim((string) prenomClient($_SESSION['client_id']) . ' ' . (string) nomClient($_SESSION['client_id']));
+        $tm_client_ville = function_exists('villeClient') ? trim((string) villeClient($_SESSION['client_id'])) : '';
+        $tm_client_email = function_exists('emailClient') ? trim((string) emailClient($_SESSION['client_id'])) : '';
+    }
+    $tm_site_key = '';
+    $tm_cfg = @mysqli_query($connexion, "SELECT cloudflare_site_key FROM site_configuration LIMIT 1");
+    if ($tm_cfg && ($tm_cfg_row = mysqli_fetch_assoc($tm_cfg))) {
+        $tm_site_key = (string) ($tm_cfg_row['cloudflare_site_key'] ?? '');
+    }
+  ?>
+  <div class="tm-review-modal" id="tm-review-modal" aria-hidden="true">
+    <div class="tm-review-dialog" role="dialog" aria-modal="true" aria-labelledby="tm-review-title">
+      <div class="tm-review-head">
+        <div>
+          <h3 class="tm-review-title" id="tm-review-title">Laisser un avis</h3>
+          <p class="tm-review-sub">Partagez votre expérience. Votre avis sera publié après validation.</p>
+        </div>
+        <button type="button" class="tm-review-close" data-tm-close-review aria-label="Fermer">×</button>
+      </div>
+      <div class="tm-review-body">
+        <form id="tm-review-form" enctype="multipart/form-data">
+          <input type="text" name="website" class="tm-review-honeypot" tabindex="-1" autocomplete="off">
+          <div class="tm-review-grid">
+            <div class="tm-review-field">
+              <label for="tm-review-nom">Nom et prénom *</label>
+              <input id="tm-review-nom" name="nom" type="text" required value="<?php echo htmlspecialchars($tm_client_nom); ?>" placeholder="Votre nom et prénom">
+            </div>
+            <div class="tm-review-field">
+              <label for="tm-review-ville">Ville (optionnel)</label>
+              <input id="tm-review-ville" name="ville" type="text" value="<?php echo htmlspecialchars($tm_client_ville); ?>" placeholder="Votre ville">
+            </div>
+            <div class="tm-review-field">
+              <label for="tm-review-note">Note *</label>
+              <select id="tm-review-note" name="note">
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Très bien</option>
+                <option value="3">3 - Moyen</option>
+                <option value="2">2 - Décevant</option>
+                <option value="1">1 - Mauvais</option>
+              </select>
+            </div>
+            <div class="tm-review-field">
+              <label for="tm-review-photo">Photo (optionnel)</label>
+              <input id="tm-review-photo" name="photo" type="file" accept="image/*">
+            </div>
+            <div class="tm-review-field tm-review-field-full">
+              <label for="tm-review-message">Votre avis *</label>
+              <textarea id="tm-review-message" name="message" required placeholder="Racontez votre expérience..."></textarea>
+            </div>
+            <div class="tm-review-field tm-review-field-full">
+              <label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:500;">
+                <input type="checkbox" name="consentement" value="1" required style="margin-top:.2rem;">
+                <span>J'accepte que mon avis soit publié sur le site.</span>
+              </label>
+            </div>
+          </div>
+          <?php if ($tm_site_key !== ''): ?>
+            <div class="cf-turnstile" data-sitekey="<?php echo htmlspecialchars($tm_site_key); ?>" style="margin-top:.9rem;"></div>
+          <?php endif; ?>
+          <div class="tm-review-actions">
+            <button type="submit" class="tm-review-submit">Envoyer mon avis</button>
+            <span class="tm-review-note">Protégé par Cloudflare Turnstile.</span>
+          </div>
+          <div class="tm-review-alert" id="tm-review-alert"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var modal = document.getElementById('tm-review-modal');
+    if (!modal) return;
+    function openModal(){ modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false'); }
+    function closeModal(){ modal.classList.remove('is-open'); modal.setAttribute('aria-hidden','true'); }
+    document.addEventListener('click', function(e){
+      var openBtn = e.target.closest('[data-tm-open-review]');
+      if (openBtn) { e.preventDefault(); openModal(); return; }
+      if (e.target.closest('[data-tm-close-review]') || e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+    var form = document.getElementById('tm-review-form');
+    var alertBox = document.getElementById('tm-review-alert');
+    if (!form) return;
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      alertBox.className = 'tm-review-alert';
+      alertBox.textContent = '';
+      var btn = form.querySelector('.tm-review-submit');
+      if (btn) { btn.disabled = true; btn.textContent = 'Envoi...'; }
+      try {
+        var fd = new FormData(form);
+        var res = await fetch('ajax/submit_temoignage.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        var data = await res.json();
+        if (data && data.ok) {
+          alertBox.className = 'tm-review-alert is-ok';
+          alertBox.textContent = data.message || 'Merci, votre avis a été envoyé.';
+          form.reset();
+          if (window.turnstile) { try { window.turnstile.reset(); } catch(err) {} }
+        } else {
+          alertBox.className = 'tm-review-alert is-err';
+          alertBox.textContent = (data && data.error) ? data.error : 'Une erreur est survenue.';
+          if (window.turnstile) { try { window.turnstile.reset(); } catch(err) {} }
+        }
+      } catch(err) {
+        alertBox.className = 'tm-review-alert is-err';
+        alertBox.textContent = 'Erreur réseau. Veuillez réessayer.';
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Envoyer mon avis'; }
+      }
+    });
+  })();
+  </script>
+  <?php if ($tm_site_key !== ''): ?>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <?php endif; ?>
+  <?php endif; ?>
   <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
 
