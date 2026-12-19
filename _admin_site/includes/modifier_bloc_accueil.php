@@ -218,7 +218,7 @@ $cur_photo       = (string) ($bloc['photo'] ?? '');
                                     </div>
                                     </details>
 
-                                    <details class="acc-block" open>
+                                    <details class="acc-block">
                                         <summary>Champs du type</summary>
                                     <div class="admin-form-group bloc-type-field" data-bloc-fields="titre"<?php echo $field_style('titre'); ?>>
                                         <label><span data-bloc-label-field="titre"><?php echo htmlspecialchars($field_label('titre', 'Titre')); ?></span> <span class="text-danger">*</span></label>

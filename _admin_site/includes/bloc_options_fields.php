@@ -33,7 +33,7 @@ $opt_extra_style = function ($types) use ($opt_type) {
 };
 ?>
 <div id="bloc-options-section"<?php echo ($opt_allowed || $opt_extra_initial) ? '' : ' style="display:none;"'; ?>>
-  <details class="acc-block" id="acc-options-generic" open>
+  <details class="acc-block" id="acc-options-generic">
     <summary>Options d'affichage</summary>
     <div id="bloc-options-generic"<?php echo $opt_allowed ? '' : ' style="display:none;"'; ?>>
     <hr class="border-primary">
@@ -168,7 +168,7 @@ $opt_extra_style = function ($types) use ($opt_type) {
   </div>
   </details>
 
-  <details class="acc-block" id="acc-options-extra" open>
+  <details class="acc-block" id="acc-options-extra">
     <summary>Options spécifiques au type de bloc</summary>
   <div id="bloc-options-extra"<?php echo $opt_extra_initial ? '' : ' style="display:none;"'; ?>>
     <hr class="border-primary">

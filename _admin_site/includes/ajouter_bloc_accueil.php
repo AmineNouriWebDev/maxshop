@@ -131,7 +131,7 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
                                     </div>
                                     </details>
 
-                                    <details class="acc-block" open>
+                                    <details class="acc-block">
                                         <summary>Champs du type</summary>
                                     <div class="admin-form-group bloc-type-field" data-bloc-fields="titre" style="display:none;">
                                         <label><span data-bloc-label-field="titre">Titre</span> <span class="text-danger">*</span></label>
