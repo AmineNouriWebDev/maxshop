@@ -21,17 +21,17 @@ function demandeProduitFormHtml($searchTerm) {
     return '
     <div class="row" style="margin-top:1.5rem;">
       <div class="col-12" style="display:flex;justify-content:center;">
-        <form class="demande-produit-form" data-url="' . $base . 'ajax/submit_demande_produit.php" onsubmit="return submitDemandeProduit(this)" style="width:100%;max-width:560px;background:#fff;border:1px solid var(--shop-border,#e2e8f0);border-radius:14px;padding:24px;box-shadow:0 8px 30px rgba(15,23,42,.06);text-align:left;">
+        <form class="demande-produit-form" data-url="' . $base . 'ajax/submit_demande_produit.php" onsubmit="return submitDemandeProduit(this)" style="width:100%;max-width:560px;background:var(--shop-surface,#fff);color:var(--shop-text-primary,#1e293b);border:1px solid var(--shop-border,#e2e8f0);border-radius:16px;padding:24px;box-shadow:0 8px 30px rgba(15,23,42,.06);text-align:left;">
           <div style="text-align:center;margin-bottom:16px;">
-            <div style="width:52px;height:52px;border-radius:50%;background:rgba(90,49,244,.1);color:var(--shop-primary,#5A31F4);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.3rem;"><i class="fa fa-search"></i></div>
+            <div style="width:52px;height:52px;border-radius:50%;background:color-mix(in srgb, var(--shop-primary,#5A31F4) 12%, transparent);color:var(--shop-primary,#5A31F4);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.3rem;"><i class="fa fa-search"></i></div>
             <h5 style="margin:0 0 6px;font-weight:700;">Vous ne trouvez pas ce produit&nbsp;?</h5>
-            <p style="margin:0;color:#64748b;font-size:.92rem;">Dites-nous lequel vous cherchez et quand on le recevra, on vous appellera&nbsp;!</p>
+            <p style="margin:0;color:var(--shop-text-secondary,#64748b);font-size:.92rem;">Dites-nous lequel vous cherchez et quand on le recevra, on vous appellera&nbsp;!</p>
           </div>
           <input type="hidden" name="recherche" value="' . $termEsc . '">
-          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:6px;color:#1e293b;">Produit souhaité *</label>
-          <input type="text" name="nom_produit" required value="' . $termEsc . '" placeholder="Ex : iPhone 15 Pro Max 256 Go" style="width:100%;padding:.65rem .9rem;border:1.5px solid var(--shop-border,#e2e8f0);border-radius:10px;margin-bottom:14px;font-size:.95rem;color:#1e293b;background:#fff;">
-          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:6px;color:#1e293b;">Votre téléphone *</label>
-          <input type="tel" name="telephone" required placeholder="Ex : 20 123 456" style="width:100%;padding:.65rem .9rem;border:1.5px solid var(--shop-border,#e2e8f0);border-radius:10px;margin-bottom:16px;font-size:.95rem;color:#1e293b;background:#fff;">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:6px;color:var(--shop-text-primary,#1e293b);">Produit souhaité *</label>
+          <input type="text" name="nom_produit" required value="' . $termEsc . '" placeholder="Ex : iPhone 15 Pro Max 256 Go" style="width:100%;padding:.65rem .9rem;border:1.5px solid var(--shop-border,#e2e8f0);border-radius:10px;margin-bottom:14px;font-size:.95rem;color:var(--shop-text-primary,#1e293b);background:var(--shop-bg-base,#fff);">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:6px;color:var(--shop-text-primary,#1e293b);">Votre téléphone *</label>
+          <input type="tel" name="telephone" required placeholder="Ex : 20 123 456" style="width:100%;padding:.65rem .9rem;border:1.5px solid var(--shop-border,#e2e8f0);border-radius:10px;margin-bottom:16px;font-size:.95rem;color:var(--shop-text-primary,#1e293b);background:var(--shop-bg-base,#fff);">
           <div class="demande-error" style="display:none;background:#fee2e2;color:#991b1b;border-radius:8px;padding:10px 14px;font-size:.88rem;margin-bottom:14px;">Une erreur est survenue, veuillez réessayer dans quelques instants.</div>
           <button type="submit" style="width:100%;background:var(--shop-primary,#5A31F4);color:#fff;border:none;border-radius:10px;padding:.75rem 1rem;font-weight:700;font-size:.98rem;cursor:pointer;"><i class="fa fa-paper-plane" style="margin-right:8px;"></i>Envoyer ma demande</button>
         </form>
@@ -53,35 +53,35 @@ function renderTopbar($total_row, $sort_val = 'price_asc', $stock_only = false) 
         $select_opts .= '<option value="'.$val.'"'.$sel.'>'.$label.'</option>';
     }
     return '
-    <div class="row mb-3">
-      <div class="col-12">
-        <div class="product-topbar d-flex flex-wrap align-items-center justify-content-center"
-             style="background:var(--shop-bg-base,#f4f7f6);border:1px solid var(--shop-border,#e2e8f0);border-radius:0.6rem;padding:0.75rem 0.9rem;gap:2rem;">
-          <div class="d-flex align-items-center flex-wrap" style="gap:20px;">
-            <span class="text-muted fw-bold" style="font-size:0.9rem; margin:0; display:flex; align-items:center;">
-              <i class="fa fa-shopping-basket me-2"></i> '.$total_row.' produits
-            </span>
-            <div class="d-flex align-items-center" style="gap:15px;">
-              <a href="javascript:void(0)" id="grid" title="Vue grille"
-                 style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1.5px solid var(--shop-primary,#5A31F4);color:var(--shop-primary,#5A31F4);font-size:1.1rem;transition:all .15s; text-decoration:none; padding:0; line-height:1;">
-                <i class="fa fa-th-large" style="margin:auto;"></i>
-              </a>
-              <a href="javascript:void(0)" id="list" title="Vue liste"
-                 style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1.5px solid var(--shop-border,#e2e8f0);color:#9ca3af;font-size:1.1rem;transition:all .15s; text-decoration:none; padding:0; line-height:1;">
-                <i class="fa fa-bars" style="margin:auto;"></i>
-              </a>
-            </div>
-          </div>
-          <div class="d-flex align-items-center flex-wrap" style="gap:0.6rem;">
-            <label class="d-flex align-items-center mb-0" style="font-size:0.82rem;color:var(--shop-text-secondary,#6B7280);gap:5px;cursor:pointer;">
-              <input type="checkbox" id="stock_only_filter" class="sort_selector" value="1" '.($stock_only ? 'checked' : '').'
-                     style="accent-color:var(--shop-primary,#5A31F4);width:14px;height:14px;"> En stock
-            </label>
-            <select id="sort_order" class="sort_selector"
-                    style="height:30px;padding:0 0.5rem;font-size:0.82rem;border:1.5px solid var(--shop-border,#e2e8f0);border-radius:5px;color:var(--shop-text-primary,#111827);background:var(--shop-bg-base,#fff);">
-              '.$select_opts.'
-            </select>
-          </div>
+    <div class="shop-topbar product-topbar">
+      <div class="d-flex align-items-center flex-wrap" style="gap:0.75rem;">
+        <button type="button" class="shop-filter-trigger" onclick="window.toggleShopSidebar && window.toggleShopSidebar()">
+          <i class="fa fa-sliders"></i>
+          <span>Filtres</span>
+        </button>
+        <span style="font-size:0.88rem;font-weight:700;color:var(--shop-text-primary);display:inline-flex;align-items:center;gap:0.4rem;">
+          <span style="display:inline-flex;align-items:center;justify-content:center;padding:0.2rem 0.6rem;border-radius:999px;background:color-mix(in srgb, var(--shop-primary) 12%, transparent);color:var(--shop-primary);font-weight:800;">'.$total_row.'</span>
+          <span>produit'.($total_row > 1 ? 's' : '').'</span>
+        </span>
+      </div>
+      <div class="d-flex align-items-center flex-wrap" style="gap:0.65rem;">
+        <label class="d-flex align-items-center mb-0" style="font-size:0.82rem;font-weight:600;color:var(--shop-text-secondary,#6B7280);gap:6px;cursor:pointer;padding:0.35rem 0.7rem;border-radius:999px;border:1px solid var(--shop-border,#e2e8f0);background:var(--shop-bg-base,#f8fafc);">
+          <input type="checkbox" id="stock_only_filter" class="sort_selector" value="1" '.($stock_only ? 'checked' : '').'
+                 style="accent-color:var(--shop-primary,#5A31F4);width:14px;height:14px;margin:0;"> En stock
+        </label>
+        <select id="sort_order" class="sort_selector"
+                style="height:36px;padding:0 0.75rem;font-size:0.82rem;font-weight:600;border:1.5px solid var(--shop-border,#e2e8f0);border-radius:0.6rem;color:var(--shop-text-primary,#111827);background:var(--shop-bg-base,#fff);cursor:pointer;">
+          '.$select_opts.'
+        </select>
+        <div class="d-flex align-items-center" style="gap:6px;">
+          <a href="javascript:void(0)" id="grid" title="Vue grille"
+             style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:0.6rem;border:1.5px solid var(--shop-primary,#5A31F4);color:var(--shop-primary,#5A31F4);font-size:1rem;transition:all .15s; text-decoration:none; padding:0; line-height:1;">
+            <i class="fa fa-th-large" style="margin:auto;"></i>
+          </a>
+          <a href="javascript:void(0)" id="list" title="Vue liste"
+             style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:0.6rem;border:1.5px solid var(--shop-border,#e2e8f0);color:#9ca3af;font-size:1rem;transition:all .15s; text-decoration:none; padding:0; line-height:1;">
+            <i class="fa fa-bars" style="margin:auto;"></i>
+          </a>
         </div>
       </div>
     </div>';
@@ -108,8 +108,14 @@ function renderGridCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
     $show_countdown = $is_flash && $has_promo && $promo_end_ts > time();
 
     $discount = 0;
+    $saving_amount = 0;
     if ($has_promo && floatval($prix_vente) > 0) {
-        $discount = round(((floatval($prix_vente) - floatval($prix_promo)) / floatval($prix_vente)) * 100);
+        $pv_f = floatval(str_replace([' ', ','], ['', '.'], (string) $prix_vente));
+        $pp_f = floatval(str_replace([' ', ','], ['', '.'], (string) $prix_promo));
+        if ($pv_f > $pp_f && $pp_f > 0) {
+            $discount = round((($pv_f - $pp_f) / $pv_f) * 100);
+            $saving_amount = $pv_f - $pp_f;
+        }
     }
 
     $badge_html = '';
@@ -117,16 +123,16 @@ function renderGridCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
         $badge_html = '<div class="hp-badge-abs left"><span class="hp-badge hp-badge-promo">-'.$discount.'%</span></div>';
     }
     if ($is_flash && $has_promo) {
-        $badge_html .= '<div class="hp-badge-abs right"><span class="hp-badge" style="background:linear-gradient(135deg,#f97316,#ef4444);color:white;animation:glow-pulse 2s ease-in-out infinite;">🔥 Flash</span></div>';
+        $badge_html .= '<div class="hp-badge-abs right"><span class="hp-badge" style="background:linear-gradient(135deg,#f97316,#ef4444);color:white;animation:glow-pulse 2s ease-in-out infinite;">⚡ Flash</span></div>';
     }
 
     // Flash countdown overlay on image
     $countdown_html = '';
     if ($show_countdown) {
         $countdown_html = '
-        <div style="position:absolute;bottom:8px;left:8px;right:8px;background:rgba(0,0,0,0.75);color:white;border-radius:6px;padding:5px 8px;text-align:center;font-weight:700;font-size:0.72rem;z-index:10;display:flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.3);outline:1px solid rgba(255,152,0,0.5);">
-            <span style="color:#ffb74d;">⏱</span>
-            <span class="flash-countdown" data-end="'.$promo_end_ts.'" style="letter-spacing:1px;">...</span>
+        <div style="position:absolute;bottom:8px;left:8px;right:8px;background:rgba(15,23,42,0.82);color:white;border-radius:10px;padding:5px 8px;text-align:center;font-weight:700;font-size:0.72rem;z-index:10;display:flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,0.28);border:1px solid rgba(251,146,60,0.45);">
+            <span style="color:#fbbf24;">⚡ Flash</span>
+            <span class="flash-countdown" data-end="'.$promo_end_ts.'" style="letter-spacing:0.5px;font-variant-numeric:tabular-nums;">...</span>
         </div>';
     }
 
@@ -134,19 +140,19 @@ function renderGridCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
     $id_marque = marquesProduits($id_p);
     if ($id_marque != '0' && ApercuMarque($id_marque) != '') {
         $marque_html = '<div class="hp-card-brand">
-            <img src="'.photoMarqueSite($id_marque).'" alt="" style="max-height:18px; max-width:70px; object-fit:contain; vertical-align:middle;">
+            <img src="'.photoMarqueSite($id_marque).'" alt="" style="max-height:18px; max-width:74px; object-fit:contain; vertical-align:middle;">
         </div>';
     }
 
     $prix_html = '<div class="hp-price-row">';
     if (hasVariationPrices($id_p)) {
-        $prix_html .= '<span style="font-size:0.7rem; color:var(--shop-text-secondary,#6b7280); font-weight:400; display:block; margin-bottom:-2px;">À partir de</span>';
+        $prix_html .= '<span style="font-size:0.7rem; color:var(--shop-text-secondary,#6b7280); font-weight:500; width:100%; margin-bottom:-4px;">À partir de</span>';
     }
     if ($has_promo) {
         $prix_html .= '<span class="hp-price-main">'.$prix_promo.' DT</span>
                        <span class="hp-price-old">'.$prix_vente.' DT</span>';
-        if ($discount > 0) {
-            $prix_html .= '<span class="hp-price-saving">-'.$discount.'%</span>';
+        if ($saving_amount > 0) {
+            $prix_html .= '<span class="hp-price-saving">Éco. '.number_format($saving_amount, $saving_amount >= 10 ? 0 : 2, '.', '').' DT</span>';
         }
     } else {
         $prix_html .= '<span class="hp-price-main">'.$prix_vente.' DT</span>';
@@ -160,6 +166,26 @@ function renderGridCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
     $titre_js = htmlspecialchars(json_encode($titre), ENT_QUOTES);
     $photo_js = htmlspecialchars(json_encode($photo), ENT_QUOTES);
 
+    $comparateur_actif = (!function_exists('module_actif') || module_actif('comparateur'));
+    $compare_overlay = $comparateur_actif ? '
+            <div class="hp-card-overlay">
+              <button class="hp-card-overlay-btn compare-ol"
+                data-compare-id="'.$id_p.'"
+                onclick=\'compareToggle('.$id_p.', '.$titre_js.', '.$photo_js.')\'
+                title="Comparer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
+                <span class="cmp-btn-txt">Comparer</span>
+              </button>
+            </div>' : '';
+    $compare_mobile = $comparateur_actif ? '
+                <button class="hp-btn-compare-mobile compare-ol" 
+                  data-compare-id="'.$id_p.'"
+                  onclick=\'compareToggle('.$id_p.', '.$titre_js.', '.$photo_js.')\'
+                  title="Comparer">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
+                  <span class="cmp-btn-txt">Comparer</span>
+                </button>' : '';
+
     return '
     <div class="list-element grid-group-item d-block">
         <article class="hp-card" style="height: 100%; display: flex; flex-direction: column;">
@@ -170,15 +196,7 @@ function renderGridCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
               <img src="'.$photo.'" alt="'.htmlspecialchars($titre).'" loading="lazy">
             </a>
             '.$countdown_html.'
-            <div class="hp-card-overlay">
-              <button class="hp-card-overlay-btn compare-ol"
-                data-compare-id="'.$id_p.'"
-                onclick=\'compareToggle('.$id_p.', '.$titre_js.', '.$photo_js.')\'
-                title="Comparer">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
-                <span class="cmp-btn-txt">Comparer</span>
-              </button>
-            </div>
+            '.$compare_overlay.'
           </div>
 
           <div class="hp-card-body">
@@ -198,15 +216,10 @@ function renderGridCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
                   '.$btn_cart_disabled.'
                   title="'.$btn_cart_title.'"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                   '.$btn_cart_text.'
                 </button>
-                <button class="hp-btn-compare-mobile compare-ol" 
-                  data-compare-id="'.$id_p.'"
-                  onclick=\'compareToggle('.$id_p.', '.$titre_js.', '.$photo_js.')\'
-                  title="Comparer">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
-                </button>
+                '.$compare_mobile.'
                 <a href="'.$lien.'" class="hp-btn-detail" title="Voir le produit">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                   <span class="hp-btn-text">Détails</span>
@@ -244,30 +257,34 @@ function renderListCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
     if($in_stock) {
         $btn_cart = '<button onclick="addToCart('.afficheChamp($id_p).','.$qty.','.$vprice_js.','.$vname_js.')" title="Ajouter"
             style="width:38px;height:38px;background:var(--shop-bg-base,#f3f4f6);border:1px solid var(--shop-border,#e2e8f0);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--shop-text-secondary,#6B7280);cursor:pointer;flex-shrink:0;">
-            <i class="fa fa-shopping-cart"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         </button>';
     } else {
         $btn_cart = '<button disabled title="Épuisé"
             style="width:38px;height:38px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#d1d5db;cursor:not-allowed;flex-shrink:0;opacity:0.6;">
-            <i class="fa fa-shopping-cart"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         </button>';
     }
 
+    $compare_list_btn = (!function_exists('module_actif') || module_actif('comparateur'))
+        ? '<button type="button" class="hp-btn-compare-mobile compare-ol" style="width:38px;min-width:38px;padding:0;border-radius:6px;" data-compare-id="'.$id_p.'" onclick=\'compareToggle('.$id_p.', '.htmlspecialchars(json_encode($titre), ENT_QUOTES).', '.htmlspecialchars(json_encode($photo), ENT_QUOTES).')\' title="Comparer"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg></button>'
+        : '';
+
     return '
-    <div class="list-element list-group-item d-none" style="padding:0;margin-bottom:0.6rem;">
-      <div style="display:flex;align-items:stretch;background:#fff;border:1px solid var(--shop-border,#e2e8f0);border-radius:0.75rem;overflow:hidden;transition:box-shadow .2s;" onmouseover="this.style.boxShadow=\'0 4px 15px rgba(0,0,0,0.08)\';" onmouseout="this.style.boxShadow=\'none\';">
+    <div class="list-element list-group-item d-none" style="padding:0;margin-bottom:0.6rem;border:none;background:transparent;">
+      <div style="display:flex;flex-wrap:wrap;align-items:stretch;background:var(--shop-surface,#fff);border:1px solid var(--shop-border,#e2e8f0);border-radius:1rem;overflow:hidden;transition:box-shadow .2s,border-color .2s;" onmouseover="this.style.boxShadow=\'0 10px 26px rgba(15,23,42,0.08)\';this.style.borderColor=\'var(--shop-primary,#5A31F4)\';" onmouseout="this.style.boxShadow=\'none\';this.style.borderColor=\'var(--shop-border,#e2e8f0)\';">
         <!-- Image gauche -->
-        <a href="'.$lien.'" style="position:relative;flex-shrink:0;width:160px;background:var(--shop-bg-base,#f8fafc);display:flex;align-items:center;justify-content:center;padding:0.75rem;">
-          <img src="'.$photo.'" alt="'.htmlspecialchars($titre).'" style="max-height:120px;max-width:140px;object-fit:contain;">
+        <a href="'.$lien.'" style="position:relative;flex-shrink:0;width:145px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0.75rem;border-right:1px solid var(--shop-border,#f1f5f9);">
+          <img src="'.$photo.'" alt="'.htmlspecialchars($titre).'" style="max-height:115px;max-width:125px;object-fit:contain;">
           '.$badge_promo.'
         </a>
         <!-- Contenu -->
-        <div style="flex:1;padding:0.75rem 1rem;display:flex;flex-direction:column;justify-content:space-between;min-width:0;">
+        <div style="flex:1 1 200px;padding:0.85rem 1rem;display:flex;flex-direction:column;justify-content:space-between;min-width:0;">
           <div>
             <a href="'.$lien.'" style="text-decoration:none;">
-              <p style="font-size:0.9rem;font-weight:700;color:var(--shop-primary,#5A31F4);margin:0 0 4px;line-height:1.3;">'.$titre.'</p>
+              <p style="font-size:0.94rem;font-weight:700;color:var(--shop-text-primary,#111827);margin:0 0 5px;line-height:1.35;">'.$titre.'</p>
             </a>
-            <p style="font-size:0.78rem;color:var(--shop-text-secondary,#6B7280);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">'.$desc.'</p>
+            <p style="font-size:0.8rem;color:var(--shop-text-secondary,#6B7280);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">'.$desc.'</p>
             '.$var_badge.'
           </div>
           <div style="margin-top:8px;">
@@ -275,13 +292,14 @@ function renderListCard($id_p, $link_p, $qty, $vprice_js, $vname_js, $sp_disc, $
           </div>
         </div>
         <!-- Prix + boutons droite -->
-        <div style="flex-shrink:0;padding:0.75rem;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;border-left:1px solid var(--shop-border,#f1f5f9);min-width:130px;">
+        <div style="flex:0 0 auto;padding:0.85rem 1rem;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;border-left:1px solid var(--shop-border,#f1f5f9);min-width:140px;margin-left:auto;">
           <div style="text-align:right;">
-            <div style="font-size:1rem;font-weight:700;color:var(--shop-text-primary,#111827);">'.$sp_from.$prix_show.' DT</div>
+            <div style="font-size:1.1rem;font-weight:800;color:var(--shop-primary,#5A31F4);">'.$sp_from.$prix_show.' DT</div>
             '.$prix_barre.'
           </div>
           <div style="display:flex;gap:8px;margin-top:8px;">
             '.$btn_voir.'
+            '.$compare_list_btn.'
             '.$btn_cart.'
           </div>
         </div>
@@ -753,7 +771,7 @@ if(isset($_POST["action"]) )
 }
 ?>
 	<div class="alert alert-success alert-dismissible mt-2" role="alert" id="myAlert" style="position: fixed; top: 0; right: 10px;z-index: 999999;display:none;">
-		<img src="dist/img/cart.png" class="rounded mr-2" alt="...">
+		<span class="mr-2" style="display:inline-flex;vertical-align:middle;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
         <strong class="mr-auto"> Panier</strong>
 		<hr>
 		<p class="mb-0"> Succès ! votre produit à été ajouté au panier. <a href="panier/" class="alert-link" style="font-size: 0.9rem;float: right;text-decoration: underline;">Voir votre panier</a></p>
@@ -764,64 +782,41 @@ if(isset($_POST["action"]) )
 	</div>
 	
 	<script type="text/javascript">
-	
-	$(document).ready(function(){
-	    // Le code "Afficher plus" obsolète a été retiré.
-	});
-
-    $(document).on('click', '#list', function(event){
-        event.preventDefault();
-        $(this).css({'border-color':'var(--shop-primary,#5A31F4)','color':'var(--shop-primary,#5A31F4)'});
-        $('#grid').css({'border-color':'var(--shop-border,#E0DEFF)','color':'#9ca3af'});
-        $(this).addClass('active'); $('#grid').removeClass('active');
-        $('.list-element.grid-group-item').removeClass('d-block').addClass('d-none');
-        $('.list-element.list-group-item').removeClass('d-none').addClass('d-block');
-    });
-    $(document).on('click', '#grid', function(event){
-        event.preventDefault();
-        $(this).css({'border-color':'var(--shop-primary,#5A31F4)','color':'var(--shop-primary,#5A31F4)'});
-        $('#list').css({'border-color':'var(--shop-border,#E0DEFF)','color':'#9ca3af'});
-        $(this).addClass('active'); $('#list').removeClass('active');
-        $('.list-element.list-group-item').removeClass('d-block').addClass('d-none');
-        $('.list-element.grid-group-item').removeClass('d-none').addClass('d-block');
-        // Reset the container class to grid
-        $('.animated.fadeInUp.list > div.product-list-container, .animated.fadeInUp.list > div.row').removeClass('product-list-container row').addClass('product-grid-container');
-    });
-    $(document).on('click', '#list', function(event){
-        event.preventDefault();
-        $(this).css({'border-color':'var(--shop-primary,#5A31F4)','color':'var(--shop-primary,#5A31F4)'});
-        $('#grid').css({'border-color':'var(--shop-border,#E0DEFF)','color':'#9ca3af'});
-        $(this).addClass('active'); $('#grid').removeClass('active');
-        $('.list-element.grid-group-item').removeClass('d-block').addClass('d-none');
-        $('.list-element.list-group-item').removeClass('d-none').addClass('d-block');
-        // Change container class to list
-        $('.animated.fadeInUp.list > div.row, .animated.fadeInUp.list > div.product-grid-container').removeClass('product-grid-container row').addClass('product-list-container');
-    });
-
+    if (!window.__shopViewBound) {
+        window.__shopViewBound = true;
+        $(document).on('click', '#grid', function(event){
+            event.preventDefault();
+            window.__shopViewMode = 'grid';
+            $('#grid').css({'border-color':'var(--shop-primary,#5A31F4)','color':'var(--shop-primary,#5A31F4)'}).addClass('active');
+            $('#list').css({'border-color':'var(--shop-border,#E0DEFF)','color':'#9ca3af'}).removeClass('active');
+            $('.list-element.list-group-item').removeClass('d-block').addClass('d-none');
+            $('.list-element.grid-group-item').removeClass('d-none').addClass('d-block');
+            $('.animated.fadeInUp.list > div.product-list-container, .animated.fadeInUp.list > div.row').removeClass('product-list-container row').addClass('product-grid-container');
+        });
+        $(document).on('click', '#list', function(event){
+            event.preventDefault();
+            window.__shopViewMode = 'list';
+            $('#list').css({'border-color':'var(--shop-primary,#5A31F4)','color':'var(--shop-primary,#5A31F4)'}).addClass('active');
+            $('#grid').css({'border-color':'var(--shop-border,#E0DEFF)','color':'#9ca3af'}).removeClass('active');
+            $('.list-element.grid-group-item').removeClass('d-block').addClass('d-none');
+            $('.list-element.list-group-item').removeClass('d-none').addClass('d-block');
+            $('.animated.fadeInUp.list > div.row, .animated.fadeInUp.list > div.product-grid-container').removeClass('product-grid-container row').addClass('product-list-container');
+        });
+    }
 	</script>
 
     
     <script type="text/javascript">
 		$(document).ready(function(){
 		  $('[data-toggle="tooltip"]').tooltip();
-		  function afficheGrid(x) {
-              if (x.matches) { // If media query matches
-                $('#grid').addClass('active');
-                $('#list').removeClass('active');
-                $('.list-element.list-group-item').removeClass('d-block').addClass('d-none');
-                $('.list-element.grid-group-item').removeClass('d-none').addClass('d-block');
-              } else {
-                // By default keep grid active on desktop as requested by user
-                $('#grid').addClass('active');
-                $('#list').removeClass('active');
-                $('.list-element.list-group-item').removeClass('d-block').addClass('d-none');
-                $('.list-element.grid-group-item').removeClass('d-none').addClass('d-block');
-              }
-            }
-            
-            var gr = window.matchMedia("(max-width: 992px)")
-            afficheGrid(gr) // Call listener function at run time
-            gr.addListener(afficheGrid) // Attach listener function on state changes
+          if (window.__shopViewMode === 'list') {
+              $('#list').trigger('click');
+          } else {
+              $('#grid').addClass('active');
+              $('#list').removeClass('active');
+              $('.list-element.list-group-item').removeClass('d-block').addClass('d-none');
+              $('.list-element.grid-group-item').removeClass('d-none').addClass('d-block');
+          }
 		});
 	</script>
 

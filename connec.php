@@ -135,7 +135,7 @@ if ($is_local) {
         $chemin_absolu = '/';
     }
 }
-$chemin_admin = '_admin_site/';
+$chemin_admin = 'gestion-ms/';
 $chemin_functions = 'fonctions';
 $chemin_media = 'media/';
 // offipro

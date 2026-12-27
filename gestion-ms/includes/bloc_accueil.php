@@ -3,6 +3,9 @@
              <!-- ============================================================== -->
                 <!-- Row -->
     <?php
+    if (function_exists('bloc_ensure_diagnostic_section')) {
+        bloc_ensure_diagnostic_section();
+    }
     if (isset($_GET['action']) && $_GET['action'] == 'supp') {
         supprimerBloc(intval($_GET['id'] ?? 0));
         ?>

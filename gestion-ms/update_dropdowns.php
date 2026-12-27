@@ -10,7 +10,7 @@ $files = [
 ];
 
 foreach ($files as $file) {
-    $path = "/home/maxsolving/Projets/MaxSolving/maxshop/_admin_site/includes/" . $file;
+    $path = "/home/maxsolving/Projets/MaxSolving/maxshop/gestion-ms/includes/" . $file;
     if (!file_exists($path)) continue;
     
     $content = file_get_contents($path);

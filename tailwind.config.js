@@ -4,7 +4,7 @@ export default {
   content: [
     './*.php',
     './includes/**/*.php',
-    './_admin_site/**/*.php',
+    './gestion-ms/**/*.php',
     './dist/js/**/*.js',
   ],
 

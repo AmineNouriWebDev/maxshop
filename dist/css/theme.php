@@ -31,7 +31,7 @@ if (!$connexion) {
 mysqli_set_charset($connexion, 'utf8mb4');
 
 // executeRequete() dont dépendent nos fonctions de thème
-$chemin_admin    = '_admin_site/';
+$chemin_admin    = 'gestion-ms/';
 $chemin_functions = 'fonctions';
 require_once $base_dir . $chemin_admin . 'includes/' . $chemin_functions . '/fction_db.php';
 

@@ -8,6 +8,12 @@ include("../include.php");
 
 header('Content-Type: application/json; charset=utf-8');
 
+if (function_exists('module_actif') && !module_actif('comparateur')) {
+    http_response_code(404);
+    echo json_encode(['error' => 'Module comparateur désactivé']);
+    exit;
+}
+
 $ids_raw = $_POST['ids'] ?? '';
 if (empty($ids_raw)) {
     echo json_encode(['error' => 'Aucun produit fourni']);

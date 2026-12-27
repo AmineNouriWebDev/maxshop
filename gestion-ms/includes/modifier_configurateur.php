@@ -244,16 +244,30 @@ while ($datCat = mysqli_fetch_array($resCat)) {
                                     <label>Rôle intelligent</label>
                                     <select name="etape_role" id="etape_role_select" class="admin-input" onchange="toggleMontantFixe(this.value)">
                                         <option value="">-- Aucun --</option>
-                                        <option value="dvr">dvr (Enregistreur DVR)</option>
-                                        <option value="nvr">nvr (Enregistreur NVR)</option>
-                                        <option value="camera_filaire">camera_filaire</option>
-                                        <option value="camera_wifi">camera_wifi</option>
-                                        <option value="hdd">hdd (Disque Dur)</option>
-                                        <option value="cable">cable</option>
-                                        <option value="switch">switch</option>
-                                        <option value="alimentation">alimentation</option>
-                                        <option value="accessoire">accessoire</option>
-                                        <option value="frais_installation" style="font-weight:700;color:#7c3aed;">💶 frais_installation</option>
+                                        <optgroup label="Vidéosurveillance">
+                                            <option value="dvr">dvr (Enregistreur DVR)</option>
+                                            <option value="nvr">nvr (Enregistreur NVR)</option>
+                                            <option value="camera_filaire">camera_filaire</option>
+                                            <option value="camera_wifi">camera_wifi</option>
+                                            <option value="hdd">hdd (Disque Dur)</option>
+                                            <option value="cable">cable</option>
+                                            <option value="switch">switch</option>
+                                            <option value="alimentation">alimentation</option>
+                                            <option value="accessoire">accessoire</option>
+                                        </optgroup>
+                                        <optgroup label="Composants PC">
+                                            <option value="cpu">cpu (Processeur)</option>
+                                            <option value="motherboard">motherboard (Carte mère)</option>
+                                            <option value="ram">ram (Mémoire vive)</option>
+                                            <option value="gpu">gpu (Carte graphique)</option>
+                                            <option value="storage">storage (SSD / HDD)</option>
+                                            <option value="psu">psu (Alimentation)</option>
+                                            <option value="case">case (Boîtier)</option>
+                                            <option value="cooling">cooling (Refroidissement)</option>
+                                            <option value="monitor">monitor (Écran)</option>
+                                            <option value="peripheral">peripheral (Périphérique)</option>
+                                        </optgroup>
+                                        <option value="frais_installation" style="font-weight:700;color:#7c3aed;">💶 frais_installation / montage</option>
                                     </select>
                                 </div>
                             </div>

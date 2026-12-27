@@ -109,6 +109,9 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
                                             <select name="type_section" id="type_section_select" required class="admin-input">
                                                 <option value="" selected="selected">-- Sélectionnez un type de bloc --</option>
                                                 <?php
+                                                if (function_exists('bloc_ensure_diagnostic_section')) {
+                                                    bloc_ensure_diagnostic_section();
+                                                }
                                                 $req = 'SELECT * FROM `liste_sections` ORDER BY `id` ASC';
                                                 $res = executeRequete($req);
                                                 while ($data = mysqli_fetch_array($res)) {
@@ -131,7 +134,7 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
                                     </div>
                                     </details>
 
-                                    <details class="acc-block">
+                                    <details class="acc-block" open>
                                         <summary>Champs du type</summary>
                                     <div class="admin-form-group bloc-type-field" data-bloc-fields="titre" style="display:none;">
                                         <label><span data-bloc-label-field="titre">Titre</span> <span class="text-danger">*</span></label>
@@ -176,10 +179,10 @@ $default_ordre   = afficheMaxOrdre('bloc_accueil', 1);
                                                 <label>Affichage accueil :</label>
                                                 <fieldset class="controls">
                                                     <label class="custom-control custom-radio">
-                                                        <input type="radio" value="1" name="affichage_accueil" id="new_aff_accueil_1" class="custom-control-input"> <span class="custom-control-indicator"></span> <span class="custom-control-description">Oui</span>
+                                                        <input type="radio" value="1" name="affichage_accueil" id="new_aff_accueil_1" class="custom-control-input" checked> <span class="custom-control-indicator"></span> <span class="custom-control-description">Oui</span>
                                                     </label>
                                                     <label class="custom-control custom-radio">
-                                                        <input type="radio" value="0" name="affichage_accueil" id="new_aff_accueil_0" class="custom-control-input" checked> <span class="custom-control-indicator"></span> <span class="custom-control-description">Non</span>
+                                                        <input type="radio" value="0" name="affichage_accueil" id="new_aff_accueil_0" class="custom-control-input"> <span class="custom-control-indicator"></span> <span class="custom-control-description">Non</span>
                                                     </label>
                                                 </fieldset>
                                             </div>

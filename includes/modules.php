@@ -44,15 +44,15 @@ if (!function_exists('modules_definitions')) {
                 'categorie'   => 'outils',
                 'defaut'      => 0,
                 'ordre'       => 20,
-                'disponible'  => false, // page front à construire
+                'disponible'  => true,
             ],
             'diagnostic' => [
                 'label'       => 'Diagnostic / demande de devis',
-                'description' => 'Parcours de diagnostic technique et collecte de demandes de devis.',
+                'description' => 'Parcours de diagnostic technique / besoins client et collecte de demandes (affichable en bloc d\'accueil).',
                 'categorie'   => 'outils',
                 'defaut'      => 0,
                 'ordre'       => 30,
-                'disponible'  => false,
+                'disponible'  => true,
             ],
             'abonnements' => [
                 'label'       => 'Abonnements',
@@ -98,9 +98,9 @@ if (!function_exists('modules_definitions')) {
                 'label'       => 'Comparateur de produits',
                 'description' => 'Comparaison côte à côte de plusieurs produits.',
                 'categorie'   => 'marketing',
-                'defaut'      => 0,
+                'defaut'      => 1,
                 'ordre'       => 80,
-                'disponible'  => false,
+                'disponible'  => true,
             ],
             'promotions' => [
                 'label'       => 'Promotions & codes promo',
@@ -146,7 +146,7 @@ if (!function_exists('modules_definitions')) {
         }
 
         $etats = [];
-        global $connexion;
+        global $connexion, $configurateur_actif;
         if ($connexion instanceof mysqli) {
             $res = @mysqli_query($connexion, 'SELECT `code`, `actif`, `config_json` FROM `site_modules`');
             if ($res) {
@@ -157,6 +157,31 @@ if (!function_exists('modules_definitions')) {
                     ];
                 }
             }
+
+            // Synchronisation unique des modules désormais prêts (n'écrase jamais les choix admin ultérieurs).
+            if (!array_key_exists('__v2_modules_sync', $etats) && $res !== false) {
+                $camVal = (isset($configurateur_actif) && (int) $configurateur_actif === 0) ? 0 : 1;
+                $seed = [
+                    'comparateur'          => 1,
+                    'configurateur_pc'     => 1,
+                    'diagnostic'           => 1,
+                    'configurateur_camera' => $camVal,
+                    '__v2_modules_sync'    => 1,
+                ];
+                foreach ($seed as $scode => $sval) {
+                    $stmt = @mysqli_prepare(
+                        $connexion,
+                        'INSERT INTO `site_modules` (`code`, `actif`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `actif` = VALUES(`actif`)'
+                    );
+                    if ($stmt) {
+                        mysqli_stmt_bind_param($stmt, 'si', $scode, $sval);
+                        @mysqli_stmt_execute($stmt);
+                        mysqli_stmt_close($stmt);
+                    }
+                    $etats[$scode] = ['actif' => ($sval === 1), 'config_json' => null];
+                }
+            }
+            unset($etats['__v2_modules_sync']);
         }
 
         return $etats;

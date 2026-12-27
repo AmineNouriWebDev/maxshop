@@ -155,6 +155,12 @@
   white-space: nowrap;
 }
 #compare-clear-btn:hover { border-color: #ef4444; color: #ef4444; }
+@media (max-width: 640px) {
+  #compare-bar { padding: 0.55rem 0.75rem; }
+  #compare-slots { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  #compare-slots::-webkit-scrollbar { display: none; }
+  #compare-bar-actions { width: 100%; justify-content: space-between; }
+}
 
 /* ═══════════════════════════════════════
    MODAL DE COMPARAISON
@@ -403,8 +409,47 @@
     openCompareModal();
   };
 
+  window.headerOpenCompare = function () {
+    if (items.length >= 2) {
+      openCompareModal();
+      return;
+    }
+    var msg = items.length === 1
+      ? 'Sélectionnez encore 1 produit pour lancer la comparaison.'
+      : 'Cliquez sur « Comparer » sur 2 à 4 produits pour comparer leurs fiches techniques.';
+    var toast = document.getElementById('compare-hint-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'compare-hint-toast';
+      toast.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:9950;max-width:320px;padding:0.75rem 1rem;border-radius:0.85rem;background:var(--shop-surface,#fff);color:var(--shop-text-primary,#0f172a);border:1.5px solid var(--shop-primary,#5A31F4);box-shadow:0 12px 30px rgba(15,23,42,.18);font-size:0.82rem;font-weight:600;';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(window.__cmpToastTimer);
+    window.__cmpToastTimer = setTimeout(function () { toast.style.display = 'none'; }, 3500);
+  };
+
+  function syncHeaderBadges() {
+    var dBadge = document.getElementById('navCompareBadge');
+    var mBadge = document.getElementById('navCompareBadgeMobile');
+    var dBtn   = document.getElementById('headerCompareBtn');
+    if (dBadge) {
+      dBadge.textContent = items.length > 0 ? items.length : '';
+      dBadge.style.display = items.length > 0 ? 'flex' : 'none';
+    }
+    if (mBadge) {
+      mBadge.textContent = items.length > 0 ? items.length : '';
+      mBadge.style.display = items.length > 0 ? 'flex' : 'none';
+    }
+    if (dBtn) {
+      dBtn.classList.toggle('has-items', items.length > 0);
+    }
+  }
+
   /* ── Rendu de la barre ── */
   function renderBar() {
+    syncHeaderBadges();
     var bar = document.getElementById('compare-bar');
     var slots = document.getElementById('compare-slots');
     var goBtn = document.getElementById('compare-go-btn');
@@ -536,7 +581,7 @@
       h += '<td>';
       if (p.in_stock) {
         h += '<button class="cmp-btn-add" onclick="addToCart(' + p.id + ',1)">'
-          + '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+          + '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
           + ' Panier</button>';
       } else {
         h += '<span class="cmp-stock-no">Épuisé</span>';

@@ -488,7 +488,7 @@
                                                     if (availP) availP.innerHTML = '<i class="fa fa-circle rupture"></i> Épuisé';
                                                 } else {
                                                     buyBtn.disabled = false;
-                                                    buyBtn.innerHTML = '<i class="fa fa-shopping-bag me-2"></i> ACHETER';
+                                                    buyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;margin-right:8px;" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>ACHETER';
                                                     buyBtn.classList.remove('btn-secondary-tw');
                                                     buyBtn.classList.add('btn-primary-tw');
                                                     if (availP) availP.innerHTML = '<i class="fa fa-circle"></i> En Stock';
@@ -505,7 +505,7 @@
                                             if (buyBtn) {
                                                 <?php if ($etatStock == '1') { ?>
                                                 buyBtn.disabled = false;
-                                                buyBtn.innerHTML = '<i class="fa fa-shopping-bag me-2"></i> ACHETER';
+                                                buyBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;margin-right:8px;" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>ACHETER';
                                                 buyBtn.classList.remove('btn-secondary-tw');
                                                 buyBtn.classList.add('btn-primary-tw');
                                                 if (availP) availP.innerHTML = '<i class="fa fa-circle"></i> En Stock';
@@ -652,14 +652,20 @@
                                 <?php if ($etatStock == '1') { ?>
                                     <button type="button" name="addtocart" value="5"
                                         class="btn-primary-tw w-100 border-0 shadow-none text-uppercase py-3 fs-6"
-                                        style="border-radius:1rem" onclick="handleAddCart(<?php echo $id; ?>);"><i
-                                            class="fa fa-shopping-bag me-2"></i> ACHETER</button>
+                                        style="border-radius:1rem; display:inline-flex; align-items:center; justify-content:center; gap:0.5rem;" onclick="handleAddCart(<?php echo $id; ?>);"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> ACHETER</button>
                                 <?php } else { ?>
                                     <button type="button" name="addtocart" value="5"
                                         class="btn-secondary-tw w-100 border-0 text-uppercase py-3 fs-6"
-                                        style="border-radius:1rem" onclick="handleAddCart(<?php echo $id; ?>);" disabled><i
-                                            class="fa fa-shopping-bag me-2"></i> ACHETER</button>
+                                        style="border-radius:1rem; display:inline-flex; align-items:center; justify-content:center; gap:0.5rem;" onclick="handleAddCart(<?php echo $id; ?>);" disabled><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> ACHETER</button>
                                 <?php } ?>
+                            <?php if (!function_exists('module_actif') || module_actif('comparateur')): ?>
+                            <button type="button" class="dp-compare-btn compare-ol"
+                                data-compare-id="<?php echo intval($id); ?>"
+                                onclick='compareToggle(<?php echo intval($id); ?>, <?php echo htmlspecialchars(json_encode($titre), ENT_QUOTES); ?>, <?php echo htmlspecialchars(json_encode($photo), ENT_QUOTES); ?>)'>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
+                                <span class="cmp-btn-txt">Comparer ce produit</span>
+                            </button>
+                            <?php endif; ?>
                             </form>
                             <div
                                 style="display:flex; justify-content:flex-end; align-items:center; margin-top:12px; width:100%; min-height:40px;">
@@ -1084,7 +1090,7 @@
                                                 <input type="hidden" name="prod_cmd" id="prod_cmd"
                                                     value="<?php echo $id; ?>" />
                                             </div>
-                                        </form>
+                            </form>
                                     </div>
                                 </div>
                             <?php } ?>
@@ -1475,6 +1481,7 @@ if ($sim_count > 0):
                                         style="letter-spacing: 1px;">Calcul...</span>
                                 </div>
                             <?php endif; ?>
+                            <?php if (!function_exists('module_actif') || module_actif('comparateur')): ?>
                             <div class="hp-card-overlay">
                                 <button class="hp-card-overlay-btn ghost compare-ol"
                                     data-compare-id="<?php echo intval($sp_id); ?>"
@@ -1488,6 +1495,7 @@ if ($sim_count > 0):
                                     <span class="cmp-btn-txt"> Comparer</span>
                                 </button>
                             </div>
+                            <?php endif; ?>
                         </div>
 
                         <!-- Body -->
@@ -1521,13 +1529,13 @@ if ($sim_count > 0):
                                 <div class="hp-card-btn-row">
                                     <button type="button" onclick="addToCart(<?php echo intval($sp_id); ?>,'1')" <?php echo (!$sp_stock ? 'disabled' : ''); ?> class="hp-btn-cart">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                                            fill="none" stroke="currentColor" stroke-width="2.5">
-                                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                                            <path d="M16 10a4 4 0 0 1-8 0" />
+                                            fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
                                         </svg>
                                         <?php echo ($sp_stock ? 'Ajouter' : 'Épuisé'); ?>
                                     </button>
 
+                                    <?php if (!function_exists('module_actif') || module_actif('comparateur')): ?>
                                     <button class="hp-btn-compare-mobile compare-ol"
                                         data-compare-id="<?php echo intval($sp_id); ?>"
                                         onclick='compareToggle(<?php echo intval($sp_id); ?>, <?php echo htmlspecialchars(json_encode(titreProduits($sp_id)), ENT_QUOTES); ?>, <?php echo htmlspecialchars(json_encode(photoProduitsSite($sp_id)), ENT_QUOTES); ?>)'
@@ -1537,7 +1545,9 @@ if ($sim_count > 0):
                                             <path
                                                 d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18" />
                                         </svg>
+                                        <span class="cmp-btn-txt">Comparer</span>
                                     </button>
+                                    <?php endif; ?>
 
                                     <a href="<?php echo lienProduits($sp_link); ?>" class="hp-btn-detail"
                                         title="Voir le produit">

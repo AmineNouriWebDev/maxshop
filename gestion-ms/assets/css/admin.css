@@ -19,8 +19,8 @@
  * @SOURCE — Scan des fichiers PHP de l'admin uniquement
  * ============================================================
  */
-@source "../../_admin_site/**/*.php";
-@source "../../_admin_site/**/*.js";
+@source "../../gestion-ms/**/*.php";
+@source "../../gestion-ms/**/*.js";
 
 /*
  * ============================================================

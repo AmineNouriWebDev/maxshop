@@ -4,7 +4,7 @@ $nbArticles = (isset($_SESSION['panier']['idcart']) && is_array($_SESSION['panie
 <!-- ── Floating Cart Icon ──────────────────────────── -->
 <a href="<?php echo lienPanier(); ?>" id="floating-cart" aria-label="Voir votre panier">
   <div class="fc-icon">
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
     <span class="fc-badge" id="floatingCartCount"><?php echo $nbArticles; ?></span>
   </div>
   <span class="fc-text">Voir votre panier</span>

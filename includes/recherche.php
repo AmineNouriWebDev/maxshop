@@ -181,7 +181,7 @@
     			 <?php $nbArticles = isset($_SESSION['panier']['idcart']) ? count($_SESSION['panier']['idcart']) : 0; ?>
     			<!-- Cart Menu -->
                 <div class="cart-fav-search mb-100">
-                    <a href="<?php echo lienPanier();?>" class="cart-nav" id="blocDepartementsPanier"><img src="dist/img/cart.png" alt=""> Panier <span id="lblCartCount">(<?php  if ($nbArticles) echo ''.$nbArticles.''; else echo '0'; ?>)</span></a>
+                    <a href="<?php echo lienPanier();?>" class="cart-nav" id="blocDepartementsPanier"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px;margin-right:4px;" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Panier <span id="lblCartCount">(<?php  if ($nbArticles) echo ''.$nbArticles.''; else echo '0'; ?>)</span></a>
                 </div>
         
         </div>

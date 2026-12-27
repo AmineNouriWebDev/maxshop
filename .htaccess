@@ -28,11 +28,11 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 </FilesMatch>
 
 # Redirect .php to clean URLs (External Redirect)
-RewriteCond %{REQUEST_URI} !/_admin_site/ [NC]
+RewriteCond %{REQUEST_URI} !/gestion-ms/ [NC]
 RewriteCond %{THE_REQUEST} \s/(?:shop/)?([^/.]+)\.php\?link=([^\s&]+)\s [NC]
 RewriteRule ^([^/]+)\.php$ %{ENV:BASE}%2/? [R=301,L]
 
-RewriteCond %{REQUEST_URI} !/_admin_site/ [NC]
+RewriteCond %{REQUEST_URI} !/gestion-ms/ [NC]
 RewriteCond %{THE_REQUEST} \s/(?:shop/)?([^/.]+)\.php\s [NC]
 RewriteCond %1 !^index$ [NC]
 RewriteRule ^([^/]+)\.php$ %{ENV:BASE}%1/ [R=301,L]
@@ -54,6 +54,7 @@ RewriteRule ^boutique/?$ %{ENV:BASE}categorie.php [L,QSA]
 RewriteRule ^panier/?$ %{ENV:BASE}cart.php [L,QSA]
 RewriteRule ^applications/?$ %{ENV:BASE}applications.php [L,QSA]
 RewriteRule ^configurateur-camera/?$ %{ENV:BASE}configurateur-camera.php [L,QSA]
+RewriteRule ^configurateur-pc/?$ %{ENV:BASE}configurateur-pc.php [L,QSA]
 RewriteRule ^ajax_configurateur/?$ %{ENV:BASE}ajax_configurateur.php [L,QSA]
 RewriteRule ^contact/?$ %{ENV:BASE}contact.php [L,QSA]
 RewriteRule ^inscription/?$ %{ENV:BASE}inscription.php [L,QSA]
@@ -92,8 +93,9 @@ RewriteRule ^boutique/?$ %{ENV:BASE}categorie.php [L,QSA]
 RewriteRule ^applications/?$ %{ENV:BASE}applications.php [L,QSA]
 
 # Configurateur page
-# Example: /configurateur-camera/
+# Example: /configurateur-camera/ et /configurateur-pc/
 RewriteRule ^configurateur-camera/?$ %{ENV:BASE}configurateur-camera.php [L,QSA]
+RewriteRule ^configurateur-pc/?$ %{ENV:BASE}configurateur-pc.php [L,QSA]
 
 # Contact page
 # Example: /contact/

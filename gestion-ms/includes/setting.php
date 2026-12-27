@@ -121,6 +121,9 @@ if (isset($_POST['action']) && $_POST['action'] == 'mod' )
     `confiva_api_key` = "'. $confiva_api_key .'", `configurateur_actif` = "'. $configurateur_actif .'", `social_share_token` = "'.$social_share_token.'", `nav_layout` = "'.$nav_layout.'", `nav_vertical_default` = "'.$nav_vertical_default.'"';
 
 	$resultat = executeRequete($requete);
+	if (function_exists('module_definir')) {
+		module_definir('configurateur_camera', $configurateur_actif === 1);
+	}
 	
 	if (isset($_FILES['photo']) && $_FILES['photo']['type'] != '') {
 		if ($_FILES['photo']['type']=="image/jpeg" || $_FILES['photo']['type']=="image/png" || $_FILES['photo']['type']=="image/gif" || $_FILES['photo']['type']=="image/webp" ) {

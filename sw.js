@@ -1,7 +1,7 @@
 /* MaxShop PWA — service worker
    Stratégie : navigation réseau d'abord (cache en secours),
    assets statiques même origine : cache d'abord + mise à jour en fond.
-   L'administration (_admin_site) n'est jamais mise en cache. */
+   L'administration (gestion-ms) n'est jamais mise en cache. */
 var CACHE_NAME = 'maxshop-pwa-v1';
 
 self.addEventListener('install', function (event) {
@@ -28,7 +28,7 @@ self.addEventListener('fetch', function (event) {
     var url;
     try { url = new URL(req.url); } catch (e) { return; }
     if (url.origin !== self.location.origin) { return; }
-    if (url.pathname.indexOf('_admin_site') !== -1) { return; }
+    if (url.pathname.indexOf('gestion-ms') !== -1) { return; }
 
     if (req.mode === 'navigate') {
         event.respondWith(

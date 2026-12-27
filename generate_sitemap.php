@@ -122,6 +122,12 @@ function generateSitemap($silent = false) {
     if (module_actif('configurateur_camera')) {
         $static_pages[] = 'configurateur-camera';
     }
+    if (module_actif('configurateur_pc')) {
+        $static_pages[] = 'configurateur-pc';
+    }
+    if (module_actif('diagnostic')) {
+        $static_pages[] = 'diagnostic-securite';
+    }
     foreach ($static_pages as $slug) {
         $xml_content .= "  <url>\n";
         $xml_content .= "    <loc>" . $base . $slug . "/</loc>\n";

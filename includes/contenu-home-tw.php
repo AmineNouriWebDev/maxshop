@@ -16,6 +16,78 @@ require_once __DIR__ . '/home-product-card.php';
 $hp_home_settings = home_display_settings();
 $hp_show_dividers = ($hp_home_settings['home_dividers'] === '1');
 $hp_global_anim   = $hp_home_settings['home_anim'];
+
+if (!function_exists('hp_format_creative_title')) {
+    function hp_format_creative_title($rawTitle) {
+        $clean = trim(strip_tags((string) $rawTitle));
+        if ($clean === '') return '';
+        $parts = preg_split('/\s+/u', $clean);
+        if (count($parts) >= 2) {
+            $last = array_pop($parts);
+            return htmlspecialchars(implode(' ', $parts)) . ' <span class="hp-title-accent">' . htmlspecialchars($last) . '</span>';
+        }
+        return htmlspecialchars($clean);
+    }
+}
+
+if (!function_exists('hp_bloc_dom_id')) {
+    function hp_bloc_dom_id($bloc_id) {
+        $ancre = trim((string) ancreBloc($bloc_id));
+        return $ancre !== '' ? $ancre : ('hp-bloc-' . intval($bloc_id));
+    }
+}
+
+if (!function_exists('hp_render_section_header')) {
+    function hp_render_section_header($bloc_id, $bloc, $opts, $cfg = []) {
+        $show_title = isset($cfg['force_title']) ? (bool) $cfg['force_title'] : (affichageTitreBloc($bloc_id) == '1');
+        $badge_text = isset($cfg['badge_text']) ? trim((string) $cfg['badge_text']) : trim((string) ($bloc['badge_titre'] ?? ''));
+        $badge_icon = isset($cfg['badge_icon']) ? trim((string) $cfg['badge_icon']) : trim((string) ($bloc['icone'] ?? ''));
+        $force_badge = !empty($cfg['force_badge']);
+        $subtitle = trim((string) ($opts['subtitle'] ?? ''));
+        $see_all_url = isset($cfg['see_all_url']) ? trim((string) $cfg['see_all_url']) : '';
+        $see_all_label = isset($cfg['see_all_label']) ? $cfg['see_all_label'] : 'Voir tout';
+        $extra_right_html = isset($cfg['extra_right_html']) ? $cfg['extra_right_html'] : '';
+        $custom_title = isset($cfg['custom_title']) ? $cfg['custom_title'] : null;
+
+        if (!$show_title && $badge_text === '' && !$force_badge && $subtitle === '' && $see_all_url === '' && $extra_right_html === '') {
+            return;
+        }
+        ?>
+        <div class="hp-section-header">
+          <div class="hp-section-head-main">
+            <?php if ($badge_text !== '' || $force_badge): ?>
+              <?php
+                $b_txt = $badge_text !== '' ? $badge_text : 'Sélection';
+                $b_ico = $badge_icon !== ''
+                    ? '<i class="' . htmlspecialchars($badge_icon) . '"></i>'
+                    : '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+              ?>
+              <div class="hp-flash-badge<?php echo !empty($cfg['is_promo']) ? ' is-promo' : ''; ?>">
+                <?php echo $b_ico; ?>
+                <span><?php echo htmlspecialchars($b_txt); ?></span>
+              </div>
+            <?php endif; ?>
+            <?php if ($show_title): ?>
+              <h2 class="hp-section-title"><?php echo $custom_title !== null ? hp_format_creative_title($custom_title) : hp_format_creative_title(titreBloc($bloc_id)); ?></h2>
+            <?php endif; ?>
+            <?php if ($subtitle !== ''): ?>
+              <p class="hp-section-subtitle"><?php echo htmlspecialchars($subtitle); ?></p>
+            <?php endif; ?>
+          </div>
+          <?php if ($extra_right_html !== ''): ?>
+            <?php echo $extra_right_html; ?>
+          <?php elseif ($see_all_url !== ''): ?>
+            <a href="<?php echo htmlspecialchars($see_all_url); ?>" class="hp-see-all">
+              <span><?php echo htmlspecialchars($see_all_label); ?></span>
+              <span class="hp-see-all-arrow" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </a>
+          <?php endif; ?>
+        </div>
+        <?php
+    }
+}
 ?>
 <script>
 (function () {
@@ -38,191 +110,235 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   overflow-x: clip;
 }
 
+/* ── Scroll Progress Bar ── */
+.hp-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--shop-primary), var(--shop-secondary), var(--shop-accent));
+  z-index: 9999;
+  pointer-events: none;
+  transition: width 60ms linear;
+}
+
 /* ── Section wrapper ── */
 .hp-section {
-  padding-top: var(--hp-section-pad, clamp(0.9rem, 1.6vw, 1.35rem));
-  padding-bottom: var(--hp-section-pad, clamp(0.9rem, 1.6vw, 1.35rem));
+  position: relative;
+  padding-top: var(--hp-section-pad, clamp(0.95rem, 1.8vw, 1.5rem));
+  padding-bottom: var(--hp-section-pad, clamp(0.95rem, 1.8vw, 1.5rem));
 }
 /* Le hero est collé au header (surchargable par une option d'espacement du bloc) */
 .hp-hero-wrap { padding-top: 0 !important; padding-bottom: 0 !important; }
 .hp-container {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: var(--hp-container-max, none);
   margin: 0 auto;
   padding: 0 clamp(0.75rem, 2.2vw, 1.75rem);
 }
 
-/* ── En-tête de section compact (page d'accueil) ── */
+/* ── En-tête de section & Bouton Voir tout ── */
 .hp-body .hp-section-header {
-  margin-bottom: 1.1rem;
-  gap: 0.75rem;
-  align-items: center;
+  margin-bottom: 1.25rem;
+  gap: 0.85rem;
+  align-items: flex-end;
 }
-.hp-body .hp-section-title {
-  font-size: clamp(1.1rem, 0.95rem + 1.15vw, 1.5rem);
-  padding-bottom: 0.5rem;
-}
-.hp-body .hp-section-title::after { transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-.hp-body .hp-block:hover .hp-section-title::after { width: 3.75rem; }
 .hp-see-all {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.42rem 0.8rem;
+  gap: 0.5rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.95rem;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--shop-primary) 22%, var(--shop-border));
-  background: color-mix(in srgb, var(--shop-primary) 7%, transparent);
-  color: var(--shop-primary);
-  font-size: 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--shop-primary) 24%, var(--shop-border));
+  background: color-mix(in srgb, var(--shop-surface) 85%, color-mix(in srgb, var(--shop-primary) 8%, transparent));
+  color: var(--shop-text-primary);
+  font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.22s ease, color 0.22s ease, gap 0.22s ease, border-color 0.22s ease;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--shop-primary) 8%, transparent);
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hp-see-all-arrow {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--shop-primary) 12%, transparent);
+  color: var(--shop-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.28s ease, background 0.28s ease, color 0.28s ease;
 }
 .hp-see-all:hover {
   background: var(--shop-primary);
   border-color: var(--shop-primary);
   color: #fff;
-  gap: 0.5rem;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--shop-primary) 30%, transparent);
   text-decoration: none;
 }
-.hp-see-all svg { transition: transform 0.22s ease; }
-.hp-see-all:hover svg { transform: translateX(3px); }
-
-/* Styles globaux déplacés vers dist/css/shop-cards.css */
-
-
-/* ── Trust bar ── */
-.hp-trust {
-  background: var(--shop-surface);
-  border-top:    1px solid var(--shop-border);
-  border-bottom: 1px solid var(--shop-border);
-  padding: 0.8rem 0;
+.hp-see-all:hover .hp-see-all-arrow {
+  background: rgba(255,255,255,0.22);
+  color: #fff;
+  transform: translateX(3px);
 }
-.hp-trust-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 0.75rem; }
+
+/* ── Trust bar (Cards flottantes 2026) ── */
+.hp-trust {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--shop-primary) 4%, var(--shop-surface)), var(--shop-surface));
+  border-top: 1px solid var(--shop-border);
+  border-bottom: 1px solid var(--shop-border);
+  padding: 1rem 0;
+}
+.hp-trust-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; }
 .hp-trust-item {
-  width: calc(50% - 0.375rem);
+  width: calc(50% - 0.35rem);
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.75rem;
-  transition: background 200ms ease, transform 200ms ease;
+  justify-content: flex-start;
+  gap: 0.8rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 1rem;
+  background: var(--shop-surface);
+  border: 1px solid color-mix(in srgb, var(--shop-border) 85%, transparent);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 260ms ease;
 }
-@media (min-width: 640px) { .hp-trust-item { width: calc(25% - 0.6rem); min-width: 200px; flex: 1 1 0; } }
-.hp-trust-item:hover { background: color-mix(in srgb, var(--shop-primary) 5%, transparent); transform: translateY(-2px); }
+@media (min-width: 640px) { .hp-trust-item { width: calc(25% - 0.55rem); min-width: 210px; flex: 1 1 0; } }
+.hp-trust-item:hover {
+  border-color: color-mix(in srgb, var(--shop-primary) 40%, var(--shop-border));
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--shop-primary) 28%, transparent);
+}
 .hp-trust-icon {
-  width: 38px; height: 38px;
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--shop-primary) 10%, transparent);
+  width: 44px; height: 44px;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--shop-primary) 14%, transparent), color-mix(in srgb, var(--shop-secondary) 12%, transparent));
   color: var(--shop-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 250ms ease;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), background 260ms ease, color 260ms ease;
 }
-.hp-trust-item:hover .hp-trust-icon { transform: scale(1.08) rotate(-3deg); }
-.hp-trust-label { font-size: 0.875rem; font-weight: 700; color: var(--shop-text-primary); }
-.hp-trust-sub   { font-size: 0.75rem;  color: var(--shop-text-secondary); margin-top: 1px; }
+.hp-trust-item:hover .hp-trust-icon {
+  background: linear-gradient(135deg, var(--shop-primary), var(--shop-secondary));
+  color: #fff;
+  transform: scale(1.08) rotate(-4deg);
+}
+.hp-trust-label { font-size: 0.875rem; font-weight: 750; color: var(--shop-text-primary); line-height: 1.25; }
+.hp-trust-sub   { font-size: 0.75rem;  color: var(--shop-text-secondary); margin-top: 2px; line-height: 1.3; }
 
-/* ── Category cards ── */
+/* ── Category cards (Dynamiques) ── */
 .hp-categ-grid {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.65rem;
 }
 @media (min-width: 640px) {
-  .hp-categ-grid { gap: 0.65rem; }
+  .hp-categ-grid { gap: 0.8rem; }
 }
 .hp-categ-card {
-    flex: 0 0 calc(25% - 0.375rem);
-    min-width: 75px;
-    padding: 0.85rem 0.25rem 0.75rem;
-    --categ-accent: var(--shop-primary);
-}
-@media (min-width: 640px) {
-    .hp-categ-card {
-        flex: 0 0 calc(25% - 0.5rem);
-        min-width: 110px;
-        padding: 1.05rem 0.5rem 0.9rem;
-    }
-}
-@media (min-width: 1024px) {
-    .hp-categ-card { flex: 0 0 calc(14.28% - 0.55rem); }
-}
-
-.hp-categ-card {
+  flex: 0 0 calc(33.333% - 0.45rem);
+  min-width: 96px;
+  padding: 1rem 0.45rem 0.85rem;
+  --categ-accent: var(--shop-primary);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   border-radius: 1.25rem;
   background: var(--shop-surface);
   border: 1px solid var(--shop-border);
   text-decoration: none;
   color: var(--shop-text-primary);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 320ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              border-color 260ms ease,
+              box-shadow 300ms ease,
+              color 240ms ease;
   text-align: center;
   position: relative;
   overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+@media (min-width: 640px) {
+  .hp-categ-card {
+    flex: 0 0 calc(25% - 0.6rem);
+    min-width: 118px;
+    padding: 1.15rem 0.65rem 0.95rem;
+  }
+}
+@media (min-width: 1024px) {
+  .hp-categ-card { flex: 0 0 calc(11.111% - 0.72rem); min-width: 116px; max-width: 165px; }
+}
+.hp-categ-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--categ-accent) 16%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms ease;
 }
 .hp-categ-card:hover {
-  border-color: var(--categ-accent);
-  background: var(--shop-surface);
+  border-color: color-mix(in srgb, var(--categ-accent) 60%, var(--shop-border));
   transform: translateY(-6px);
-  box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--categ-accent) 30%, transparent);
+  box-shadow: 0 16px 30px -12px color-mix(in srgb, var(--categ-accent) 34%, transparent);
   color: var(--categ-accent);
   text-decoration: none;
 }
-/* Supprimer l'éventuelle bande grise au hover */
-.hp-categ-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--categ-accent) 8%, transparent), transparent);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-.hp-categ-card:hover::after {
-    opacity: 1;
-}
+.hp-categ-card:hover::before { opacity: 1; }
 
 .hp-categ-icon {
-  width: 46px; height: 46px;
-  border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--categ-accent) 10%, transparent);
+  width: 50px; height: 50px;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--categ-accent) 14%, transparent), color-mix(in srgb, var(--shop-secondary) 10%, transparent));
+  border: 1px solid color-mix(in srgb, var(--categ-accent) 18%, transparent);
   display: flex; align-items: center; justify-content: center;
   color: var(--categ-accent);
-  font-size: 1.4rem;
-  transition: all 0.3s ease;
+  font-size: 1.45rem;
+  transition: all 340ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 2;
 }
 @media (min-width: 640px) {
-    .hp-categ-icon {
-      width: 58px; height: 58px;
-      border-radius: 1.1rem;
-      font-size: 1.85rem;
-    }
+  .hp-categ-icon {
+    width: 60px; height: 60px;
+    border-radius: 1.15rem;
+    font-size: 1.8rem;
+  }
 }
 .hp-categ-card:hover .hp-categ-icon {
-  background: var(--categ-accent);
+  background: linear-gradient(135deg, var(--categ-accent), var(--shop-secondary));
+  border-color: transparent;
   color: white;
   transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--categ-accent) 35%, transparent);
 }
 .hp-categ-name {
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   z-index: 2;
 }
 @media (min-width: 640px) {
-    .hp-categ-name { font-size: 0.8125rem; }
+  .hp-categ-name { font-size: 0.82rem; }
 }
+.hp-categ-go {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--categ-accent);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 220ms ease, transform 220ms ease;
+  z-index: 2;
+}
+.hp-categ-card:hover .hp-categ-go { opacity: 1; transform: translateY(0); }
 
-/* ── Promo Banner ── */
+/* ── Promo Banner (Glass Pill + Cinematic Hover) ── */
 .hp-promo-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -231,151 +347,133 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
 @media (min-width: 768px) { .hp-promo-grid { grid-template-columns: 1fr 1fr; } }
 
 .hp-promo-card {
-  border-radius: 1.5rem;
+  border-radius: 1.35rem;
   overflow: hidden;
   position: relative;
-  height: 260px; /* Hauteur fixe pour uniformité — indépendamment des dimensions des images */
+  height: 240px;
   min-height: 180px;
   display: flex;
   align-items: stretch;
   text-decoration: none;
-  transition: transform 300ms ease, box-shadow 300ms ease;
+  border: 1px solid color-mix(in srgb, var(--shop-border) 75%, transparent);
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.14);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms ease, border-color 280ms ease;
 }
-@media (min-width: 768px) { .hp-promo-card { height: 320px; } }
-@media (min-width: 1200px) { .hp-promo-card { height: 360px; } }
+@media (min-width: 768px) { .hp-promo-card { height: 300px; } }
+@media (min-width: 1200px) { .hp-promo-card { height: 340px; } }
 .hp-promo-card:hover {
-  transform: scale(1.015);
-  box-shadow: var(--shop-shadow-soft-lg, 0 8px 40px rgba(18,11,46,0.12));
+  transform: translateY(-4px) scale(1.012);
+  border-color: color-mix(in srgb, var(--shop-primary) 45%, var(--shop-border));
+  box-shadow: 0 22px 44px -14px color-mix(in srgb, var(--shop-primary) 28%, rgba(15, 23, 42, 0.2));
 }
 .hp-promo-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.hp-promo-card:hover img { transform: scale(1.06); }
 .hp-promo-ribbon {
   position: absolute;
-  top: 1.5rem;
-  left: 0;
-  background: var(--shop-primary);
+  top: 0.85rem;
+  left: 0.85rem;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: white;
-  padding: 0.5rem 1rem;
-  font-size: clamp(0.875rem, 0.8rem + 0.4vw, 1rem); /* Reduced font size */
+  padding: 0.42rem 0.85rem;
+  font-size: clamp(0.75rem, 0.72rem + 0.25vw, 0.88rem);
   font-weight: 700;
-  letter-spacing: 0;
-  border-top-right-radius: 9999px;
-  border-bottom-right-radius: 9999px;
-  box-shadow: 0 4px 15px rgba(90,49,244,0.4);
+  border-radius: 9999px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.22);
   z-index: 10;
-  max-width: 85%;
+  max-width: calc(100% - 1.7rem);
   line-height: 1.2;
-  transform: translateX(-100%);
   opacity: 0;
-  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1), opacity 600ms ease;
+  transform: translateY(-6px);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 420ms ease, background 260ms ease;
   white-space: nowrap;
   overflow: hidden;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
 }
 .hp-promo-ribbon-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: opacity 300ms ease, max-width 400ms ease;
 }
 .hp-promo-ribbon-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 300ms ease, opacity 300ms ease, width 300ms ease, margin 300ms ease;
+  color: color-mix(in srgb, var(--shop-secondary) 75%, #fff);
   flex-shrink: 0;
 }
 .hp-promo-card.reveal-active .hp-promo-ribbon {
-  /* Show only the icon part initially (calc based on padding + icon width) */
-  transform: translateX(calc(-100% + 44px));
   opacity: 1;
-}
-.hp-promo-card.reveal-active:not(:hover):not(.hover-active) .hp-promo-ribbon-text {
-  opacity: 0;
-  max-width: 0;
-  padding-left: 0 !important;
+  transform: translateY(0);
 }
 .hp-promo-card.reveal-active:hover .hp-promo-ribbon,
 .hp-promo-card.reveal-active.hover-active .hp-promo-ribbon {
-  /* Slide out fully on hover or active mobile tap */
-  transform: translateX(0);
-}
-.hp-promo-card.reveal-active:hover .hp-promo-ribbon-text,
-.hp-promo-card.reveal-active.hover-active .hp-promo-ribbon-text {
-  opacity: 1;
-  max-width: 100vw; /* Allow it to naturally expand up to the container's max-width constraints */
-}
-.hp-promo-card.reveal-active:hover .hp-promo-ribbon-icon,
-.hp-promo-card.reveal-active.hover-active .hp-promo-ribbon-icon {
-    /* Hide the icon when fully opened */
-    transform: rotate(180deg) scale(0);
-    width: 0;
-    margin: 0;
-    opacity: 0;
+  background: var(--shop-primary);
+  border-color: rgba(255,255,255,0.35);
 }
 
 .hp-promo-card-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(13,11,26,0.6) 0%, transparent 60%);
+  background: linear-gradient(to top, rgba(13,11,26,0.72) 0%, rgba(13,11,26,0.12) 45%, transparent 75%);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  align-items: center;
-  padding: 1.5rem;
+  align-items: flex-start;
+  padding: 1.15rem;
   opacity: 0;
-  transition: opacity 300ms ease;
+  transition: opacity 280ms ease;
   z-index: 5;
 }
 .hp-promo-card:hover .hp-promo-card-overlay,
 .hp-promo-card.hover-active .hp-promo-card-overlay {
   opacity: 1;
 }
-.hp-promo-badge { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.75); margin-bottom: 0.375rem; }
-.hp-promo-title { 
-    font-size: clamp(1.125rem, 1rem + 1vw, 1.5rem); 
-    font-weight: 800; 
-    color: white; 
-    line-height: 1.25; 
-    margin-bottom: 0.75rem; 
-    letter-spacing: -0.015em; 
+.hp-promo-badge { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.8); margin-bottom: 0.375rem; }
+.hp-promo-title {
+  font-size: clamp(1.125rem, 1rem + 1vw, 1.5rem);
+  font-weight: 800;
+  color: white;
+  line-height: 1.25;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.015em;
 }
-.hp-promo-cta { 
-  display: inline-flex; 
-  align-items: center; 
-  gap: 0.375rem; 
-  padding: 0.625rem 1.5rem; 
-  background: white; 
-  color: var(--shop-primary); 
+.hp-promo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.2rem;
+  background: #ffffff;
+  color: var(--shop-primary);
   border-radius: 9999px;
-  font-size: 0.875rem; 
-  font-weight: 800; 
-  transition: all 400ms cubic-bezier(0.16, 1, 0.3, 1); 
-  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-  transform: translateY(20px);
+  font-size: 0.84rem;
+  font-weight: 800;
+  transition: all 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+  transform: translateY(14px);
   width: fit-content;
 }
-.hp-promo-cta svg {
-    transition: transform 250ms ease;
-}
+.hp-promo-cta svg { transition: transform 250ms ease; }
 .hp-promo-card:hover .hp-promo-cta,
-.hp-promo-card.hover-active .hp-promo-cta { 
+.hp-promo-card.hover-active .hp-promo-cta {
   transform: translateY(0);
 }
-.hp-promo-card .hp-promo-cta:hover { 
-  background: var(--shop-primary); 
-  color: white; 
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(90,49,244,0.4);
+.hp-promo-card .hp-promo-cta:hover {
+  background: var(--shop-primary);
+  color: white;
+  transform: translateY(-2px);
 }
-.hp-promo-card .hp-promo-cta:hover svg {
-    transform: translateX(4px);
-}
+.hp-promo-card .hp-promo-cta:hover svg { transform: translateX(4px); }
 
 /* ── Horizontal product scroller (Equipements) ── */
 .hp-scroller {
@@ -405,18 +503,55 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
 .hp-section-alt { background: var(--shop-bg-alt); }
 
 /* ── Options avancées des blocs (admin) ── */
-.hp-opt-bg-alt { background: var(--shop-bg-alt); }
-.hp-opt-bg-soft { background: color-mix(in srgb, var(--shop-primary) 6%, var(--shop-bg-base)); }
-.hp-opt-bg-dark { background: #0f172a; color: #f8fafc; }
-.hp-opt-bg-primary { background: var(--shop-primary); color: #fff; }
+.hp-opt-bg-alt {
+  background: linear-gradient(180deg, var(--shop-bg-alt), color-mix(in srgb, var(--shop-bg-alt) 60%, var(--shop-bg-base)));
+}
+.hp-opt-bg-soft {
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 15%, color-mix(in srgb, var(--shop-primary) 12%, transparent), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 85% 85%, color-mix(in srgb, var(--shop-secondary) 10%, transparent), transparent 65%),
+    color-mix(in srgb, var(--shop-primary) 5%, var(--shop-bg-base));
+}
+.hp-opt-bg-dark {
+  background:
+    radial-gradient(ellipse 65% 60% at 80% 10%, color-mix(in srgb, var(--shop-primary) 28%, transparent), transparent 65%),
+    radial-gradient(ellipse 50% 50% at 10% 90%, color-mix(in srgb, var(--shop-secondary) 18%, transparent), transparent 60%),
+    #0b1120;
+  color: #f8fafc;
+}
+.hp-opt-bg-primary {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255,255,255,0.16), transparent 45%),
+    linear-gradient(135deg, var(--shop-primary), color-mix(in srgb, var(--shop-primary) 72%, #0f172a));
+  color: #fff;
+}
 .hp-opt-bg-dark .hp-section-title,
-.hp-opt-bg-primary .hp-section-title { color: #fff; border-color: rgba(255,255,255,.5); }
+.hp-opt-bg-primary .hp-section-title { color: #fff; }
+.hp-opt-bg-dark .hp-section-subtitle,
+.hp-opt-bg-primary .hp-section-subtitle { color: rgba(248, 250, 252, 0.78); }
+.hp-opt-bg-dark .hp-title-accent {
+  background: linear-gradient(135deg, #fff, color-mix(in srgb, var(--shop-secondary) 75%, #fff));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hp-opt-bg-primary .hp-title-accent { color: #fff; background: none; }
+.hp-opt-bg-dark .hp-see-all,
+.hp-opt-bg-primary .hp-see-all {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.24);
+  color: #fff;
+}
+.hp-opt-bg-dark .hp-see-all-arrow,
+.hp-opt-bg-primary .hp-see-all-arrow { background: rgba(255,255,255,0.18); color: #fff; }
 .hp-opt-bg-dark .hp-card,
 .hp-opt-bg-primary .hp-card { background: var(--shop-surface); color: var(--shop-text-primary); }
 .hp-opt-bg-dark .hp-card-name a,
 .hp-opt-bg-primary .hp-card-name a,
 .hp-opt-bg-dark .hp-price-main,
 .hp-opt-bg-primary .hp-price-main { color: var(--shop-text-primary); }
+.hp-opt-bg-dark .hp-price-main,
+.hp-opt-bg-primary .hp-price-main { color: var(--shop-primary); }
 .hp-opt-pad-none { padding-top: 0 !important; padding-bottom: 0 !important; }
 .hp-opt-pad-xs { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
 .hp-opt-pad-sm { padding-top: 0.7rem !important; padding-bottom: 0.7rem !important; }
@@ -557,54 +692,74 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
 }
 
 
-/* ── Flash sale countdown look ── */
+/* ── Flash sale / Section badge ── */
 .hp-flash-header {
   display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
   margin-bottom: 2rem;
 }
 .hp-flash-badge {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.875rem;
-  background: var(--shop-accent);
+  gap: 0.42rem;
+  width: fit-content;
+  padding: 0.34rem 0.85rem;
+  background: linear-gradient(135deg, var(--shop-primary), var(--shop-secondary));
   color: white;
-  border-radius: 0.5rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  animation: glow-pulse 2s ease-in-out infinite;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--shop-primary) 45%, transparent);
+}
+.hp-flash-badge.is-promo {
+  background: linear-gradient(135deg, var(--shop-accent), color-mix(in srgb, var(--shop-accent) 70%, #ef4444));
+  box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--shop-accent) 45%, transparent);
 }
 
-/* ── Announce ticker ── */
+/* ── Announce ticker (Dynamique) ── */
 .hp-ticker {
-  background: var(--shop-primary);
+  position: relative;
+  background: linear-gradient(90deg, var(--shop-primary), color-mix(in srgb, var(--shop-primary) 75%, var(--shop-secondary)), var(--shop-primary));
   color: white;
-  padding: 0.45rem 0;
+  padding: 0.52rem 0;
   overflow: hidden;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  border-bottom: 1px solid rgba(255,255,255,0.14);
 }
+.hp-ticker::before,
+.hp-ticker::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 48px;
+  z-index: 2;
+  pointer-events: none;
+}
+.hp-ticker::before { left: 0; background: linear-gradient(to right, var(--shop-primary), transparent); }
+.hp-ticker::after  { right: 0; background: linear-gradient(to left, var(--shop-primary), transparent); }
 .hp-ticker-inner {
   display: flex;
+  align-items: center;
   width: max-content;
-  animation: ticker-scroll 30s linear infinite;
+  animation: ticker-scroll 32s linear infinite;
 }
 .hp-ticker-inner:hover { animation-play-state: paused; }
-.hp-ticker-item { padding: 0 3rem; white-space: nowrap; }
-.hp-ticker-sep { opacity: 0.5; }
-  @keyframes ticker-scroll {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-  .hp-ticker-item a { color: inherit; text-decoration: none; }
-  .hp-ticker-item a:hover { text-decoration: underline; }
+.hp-ticker-item { padding: 0 1.4rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.4rem; }
+.hp-ticker-sep { padding: 0 0.2rem; opacity: 0.55; font-size: 0.7rem; }
+@keyframes ticker-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.hp-ticker-item a { color: inherit; text-decoration: none; padding: 0.15rem 0.55rem; border-radius: 999px; transition: background 200ms ease; }
+.hp-ticker-item a:hover { background: rgba(255,255,255,0.16); text-decoration: none; }
 
   /* ═══ FAQ accordéon (type 13) ═══ */
-  .hp-faq { width: 100%; display: grid; gap: .55rem; }
-  /* FAQ : 50 % de largeur, bloc centré sur desktop ; 100 % sur mobile */
-  @media (min-width: 768px) { .hp-faq { width: 50%; margin-left: auto; margin-right: auto; } }
+  .hp-faq { width: 100%; max-width: 920px; margin-left: auto; margin-right: auto; display: grid; gap: 0.65rem; }
   .hp-faq-item {
     background: var(--shop-surface);
     border: 1px solid var(--shop-border);
@@ -661,28 +816,51 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
 
   /* ═══ Produits en onglets (type 14) ═══ */
   .hp-tabs-nav {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: .4rem;
-    margin-bottom: .9rem;
+    gap: .35rem;
+    padding: .35rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--shop-surface) 90%, var(--shop-bg-alt));
+    border: 1px solid var(--shop-border);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    margin-bottom: 1.15rem;
+    max-width: 100%;
+  }
+  @media (max-width: 639px) {
+    .hp-tabs-nav { border-radius: 1rem; width: 100%; }
   }
   .hp-tab-btn {
-    padding: .55rem 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .52rem 1.05rem;
     border-radius: 999px;
-    border: 1px solid var(--shop-border);
-    background: var(--shop-surface);
-    color: var(--shop-text-primary);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--shop-text-secondary);
     cursor: pointer;
-    font-weight: 600;
-    font-size: .875rem;
-    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+    font-weight: 700;
+    font-size: .84rem;
+    transition: background .22s ease, color .22s ease, box-shadow .22s ease, transform .2s ease;
   }
-  .hp-tab-btn:hover { transform: translateY(-1px); border-color: var(--shop-primary); }
+  .hp-tab-btn:hover { color: var(--shop-primary); background: color-mix(in srgb, var(--shop-primary) 7%, transparent); }
   .hp-tab-btn[aria-selected="true"] {
-    background: var(--shop-primary);
-    border-color: var(--shop-primary);
+    background: linear-gradient(135deg, var(--shop-primary), color-mix(in srgb, var(--shop-primary) 80%, var(--shop-secondary)));
     color: #fff;
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--shop-primary) 30%, transparent);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--shop-primary) 34%, transparent);
+  }
+  .hp-tab-count {
+    font-size: .7rem;
+    font-weight: 800;
+    padding: .08rem .42rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--shop-primary) 12%, transparent);
+    color: var(--shop-primary);
+  }
+  .hp-tab-btn[aria-selected="true"] .hp-tab-count {
+    background: rgba(255,255,255,0.22);
+    color: #fff;
   }
   .hp-tabs-panel[hidden] { display: none; }
   .hp-tabs-panel { animation: hpFadeIn .25s ease; }
@@ -906,53 +1084,71 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   .hp-stats {
     display: grid;
     grid-template-columns: repeat(var(--hp-stat-cols, 4), minmax(0, 1fr));
-    gap: 0.65rem;
+    gap: 0.85rem;
   }
   .hp-stat {
+    position: relative;
+    overflow: hidden;
     text-align: center;
-    padding: 1.5rem 1rem;
-    border-radius: 1rem;
+    padding: 1.65rem 1.1rem;
+    border-radius: 1.25rem;
     background: var(--shop-surface);
     border: 1px solid var(--shop-border);
-    box-shadow: 0 4px 18px color-mix(in srgb, var(--shop-text-primary) 5%, transparent);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--shop-primary) 6%, rgba(15, 23, 42, 0.04));
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 280ms ease;
+  }
+  .hp-stat:hover {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--shop-primary) 42%, var(--shop-border));
+    box-shadow: 0 18px 36px -14px color-mix(in srgb, var(--shop-primary) 28%, transparent);
   }
   .hp-stat-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
-    margin-bottom: .6rem;
-    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    margin-bottom: .75rem;
+    border-radius: 1rem;
     color: var(--shop-primary);
-    background: color-mix(in srgb, var(--shop-primary) 12%, var(--shop-bg-base));
-    font-size: 1.1rem;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--shop-primary) 15%, transparent), color-mix(in srgb, var(--shop-secondary) 12%, transparent));
+    font-size: 1.2rem;
+    transition: transform 280ms ease, background 280ms ease, color 280ms ease;
+  }
+  .hp-stat:hover .hp-stat-icon {
+    background: linear-gradient(135deg, var(--shop-primary), var(--shop-secondary));
+    color: #fff;
+    transform: scale(1.08) rotate(-4deg);
   }
   .hp-stat-value {
     display: block;
-    font-size: clamp(1.6rem, 3vw, 2.35rem);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -.02em;
-    color: var(--shop-text-primary);
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -.03em;
+    background: linear-gradient(135deg, var(--shop-text-primary), var(--shop-primary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   .hp-stat-label {
     display: block;
-    margin-top: .35rem;
-    font-size: .8125rem;
+    margin-top: .4rem;
+    font-size: .84rem;
+    font-weight: 600;
     color: var(--shop-text-secondary, #6b7280);
   }
   @media (max-width: 640px) { .hp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* ═══ Marques (type 17) ═══ */
-  .hp-brands { overflow: hidden; position: relative; }
+  .hp-brands { overflow: hidden; position: relative; padding: 0.35rem 0; }
   .hp-brands::before,
   .hp-brands::after {
     content: "";
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 70px;
+    width: 72px;
     z-index: 2;
     pointer-events: none;
   }
@@ -961,28 +1157,47 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   .hp-brands-track {
     display: flex;
     align-items: center;
-    gap: clamp(2rem, 5vw, 4rem);
+    gap: clamp(0.85rem, 2vw, 1.35rem);
     width: max-content;
-    animation: hpBrandsScroll 32s linear infinite;
+    animation: hpBrandsScroll 36s linear infinite;
   }
   .hp-brands:hover .hp-brands-track { animation-play-state: paused; }
-  .hp-brand-logo {
-    height: 38px;
-    width: auto;
-    max-width: 140px;
-    object-fit: contain;
-    filter: grayscale(1);
-    opacity: .65;
-    transition: filter .2s ease, opacity .2s ease, transform .2s ease;
+  .hp-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 64px;
+    min-width: 128px;
+    padding: 0.65rem 1.25rem;
+    border-radius: 1rem;
+    background: #ffffff;
+    border: 1px solid var(--shop-border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
   }
-  .hp-brand-logo:hover { filter: none; opacity: 1; transform: scale(1.05); }
+  .hp-brand-pill:hover {
+    transform: translateY(-3px);
+    border-color: var(--shop-primary);
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--shop-primary) 30%, transparent);
+  }
+  .hp-brand-logo {
+    height: 36px;
+    width: auto;
+    max-width: 120px;
+    object-fit: contain;
+    filter: grayscale(0.45);
+    opacity: .85;
+    transition: filter .22s ease, opacity .22s ease, transform .22s ease;
+  }
+  .hp-brand-pill:hover .hp-brand-logo { filter: none; opacity: 1; transform: scale(1.06); }
   .hp-brands-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+    gap: 0.85rem;
     align-items: center;
-    justify-items: center;
+    justify-items: stretch;
   }
+  .hp-brands-grid .hp-brand-pill { width: 100%; }
   @keyframes hpBrandsScroll { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) {
     .hp-brands-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
@@ -995,13 +1210,15 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     grid-template-columns: 1.1fr .9fr;
     gap: 2rem;
     align-items: center;
-    padding: clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(1.6rem, 4vw, 3.1rem);
     border-radius: 1.5rem;
     overflow: hidden;
     color: #fff;
+    box-shadow: 0 20px 50px -18px color-mix(in srgb, var(--shop-primary) 45%, rgba(15, 23, 42, 0.4));
     background:
-      radial-gradient(circle at 85% 20%, rgba(255,255,255,.18), transparent 45%),
-      linear-gradient(135deg, var(--shop-primary), color-mix(in srgb, var(--shop-primary) 55%, #0f172a));
+      radial-gradient(circle at 85% 20%, rgba(255,255,255,.22), transparent 45%),
+      radial-gradient(circle at 12% 85%, color-mix(in srgb, var(--shop-secondary) 45%, transparent), transparent 50%),
+      linear-gradient(135deg, var(--shop-primary), color-mix(in srgb, var(--shop-primary) 48%, #0f172a));
   }
   .hp-countdown::after {
     content: "";
@@ -1017,56 +1234,65 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   .hp-countdown-kicker {
     display: inline-flex;
     align-items: center;
-    gap: .4rem;
-    padding: .35rem .7rem;
+    gap: .45rem;
+    padding: .38rem .85rem;
     border-radius: 999px;
-    background: rgba(255,255,255,.14);
-    border: 1px solid rgba(255,255,255,.22);
-    font-size: .7rem;
-    font-weight: 700;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.28);
+    font-size: .72rem;
+    font-weight: 800;
     letter-spacing: .1em;
     text-transform: uppercase;
-    margin-bottom: .8rem;
+    margin-bottom: .85rem;
   }
-  .hp-countdown-title { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; line-height: 1.15; }
-  .hp-countdown-text { margin-top: .5rem; opacity: .9; line-height: 1.6; }
+  .hp-countdown-title { font-size: clamp(1.5rem, 2.7vw, 2.2rem); font-weight: 900; line-height: 1.12; letter-spacing: -0.02em; }
+  .hp-countdown-text { margin-top: .55rem; opacity: .92; line-height: 1.6; max-width: 48ch; }
   .hp-countdown-coupon {
-    display: inline-block;
-    margin-top: .9rem;
-    padding: .4rem .75rem;
-    border: 1px dashed rgba(255,255,255,.55);
-    border-radius: .5rem;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .95rem;
+    padding: .45rem .85rem;
+    border: 1.5px dashed rgba(255,255,255,.65);
+    border-radius: .65rem;
+    font-weight: 800;
     letter-spacing: .08em;
-    font-size: .8125rem;
-    background: rgba(255,255,255,.08);
+    font-size: .82rem;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
   }
-  .hp-countdown-boxes { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+  .hp-countdown-coupon:hover { background: rgba(255,255,255,.22); transform: translateY(-1px); }
+  .hp-countdown-boxes { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; }
   .hp-countdown-unit {
-    min-width: 72px;
-    padding: .85rem .5rem;
+    min-width: 78px;
+    padding: .95rem .6rem;
     text-align: center;
-    border-radius: .9rem;
-    background: rgba(255,255,255,.14);
-    border: 1px solid rgba(255,255,255,.2);
-    backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.26);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.14);
   }
-  .hp-countdown-num { display: block; font-size: 1.8rem; font-weight: 800; line-height: 1; }
-  .hp-countdown-label { display: block; margin-top: .25rem; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+  .hp-countdown-num { display: block; font-size: 1.95rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hp-countdown-label { display: block; margin-top: .3rem; font-size: .64rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .82; }
   .hp-countdown-cta {
     display: inline-flex;
     align-items: center;
-    gap: .4rem;
-    margin-top: 1rem;
-    padding: .7rem 1.1rem;
+    gap: .45rem;
+    margin-top: 1.15rem;
+    padding: .75rem 1.35rem;
     border-radius: 999px;
     background: #fff;
     color: var(--shop-primary);
-    font-weight: 700;
+    font-weight: 800;
     text-decoration: none;
-    transition: transform .2s ease, box-shadow .2s ease;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.18);
+    transition: transform .22s ease, box-shadow .22s ease;
   }
-  .hp-countdown-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.2); }
+  .hp-countdown-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0,0,0,.26); text-decoration: none; color: var(--shop-primary); }
   @media (max-width: 767px) {
     .hp-countdown { grid-template-columns: 1fr; text-align: center; }
     .hp-countdown-boxes { justify-content: center; }
@@ -1142,6 +1368,7 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   }
 </style>
 
+<div class="hp-scroll-progress" id="hp-scroll-progress" aria-hidden="true"></div>
 <div class="hp-body">
 
 
@@ -1153,7 +1380,7 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
        PRODUCT BLOCS (depuis bloc_accueil DB)
        ════════════════════════════════════════════════ -->
   <?php
-  $req_blocs = "SELECT * FROM `bloc_accueil` WHERE `etat` = '1' AND (`affichage_accueil`='1' OR `type_section` IN ('99','8','9')) ORDER BY `ordre`";
+  $req_blocs = "SELECT * FROM `bloc_accueil` WHERE `etat` = '1' AND (`affichage_accueil`='1' OR `type_section` IN ('99','8','9','19')) ORDER BY `ordre`";
   $res_blocs = executeRequete($req_blocs);
   $bloc_idx  = 0;
   $tm_avis_type = (string) sectionTypeIdByTitle('Témoignages clients', 11);
@@ -1162,6 +1389,8 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   while ($bloc = mysqli_fetch_array($res_blocs)):
     $bloc_id   = $bloc['id'];
     $type_bloc = typeSectionBloc($bloc_id);
+    $bloc_opts = bloc_options($bloc);
+    $bloc_dom_id = hp_bloc_dom_id($bloc_id);
     $num_cols  = intval(numColBloc($bloc_id));
     $num_rows  = numRowsBloc($bloc_id);
     if ($num_cols == 5) {
@@ -1264,7 +1493,7 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
                 <?php echo $ticker['html']; ?>
             <?php endif; ?>
         </span>
-        <span class="hp-ticker-item hp-ticker-sep">·</span>
+      <span class="hp-ticker-item hp-ticker-sep"><i class="fa-solid fa-sparkles" style="font-size:0.65rem;"></i></span>
       <?php 
         endforeach;
       endfor; 
@@ -1356,36 +1585,20 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     $num_products = mysqli_num_rows($res_products);
   ?>
   <?php if ($num_products > 0): ?>
-  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <!-- Section header -->
-      <div class="hp-section-header">
-        <div>
-          <?php if ($is_promo): 
-             $badge_text = !empty($bloc['badge_titre']) ? htmlspecialchars($bloc['badge_titre']) : 'Offres Flash';
-             $badge_icon = !empty($bloc['icone']) ? '<i class="'.htmlspecialchars($bloc['icone']).'"></i>' : '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
-          ?>
-            <div class="hp-flash-badge" style="display:inline-flex; align-items:center; margin-bottom:0.625rem;">
-              <?php echo $badge_icon; ?>
-              <span style="margin-left:0.375rem;"><?php echo $badge_text; ?></span>
-            </div>
-          <?php endif; ?>
-          <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
-            <h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2>
-          <?php endif; ?>
-        </div>
-        <?php
-          $see_all = trim((string) lienBloc($bloc_id));
-          $see_all_href = $see_all !== '' ? fixLien($see_all) : lienCategorie();
-        ?>
-        <a href="<?php echo htmlspecialchars($see_all_href); ?>" class="hp-see-all">
-          Voir tout
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-        </a>
-      </div>
+      <?php
+        $see_all = trim((string) lienBloc($bloc_id));
+        $see_all_href = $see_all !== '' ? fixLien($see_all) : lienCategorie();
+        hp_render_section_header($bloc_id, $bloc, $bloc_opts, [
+            'is_promo'    => $is_promo,
+            'force_badge' => $is_promo,
+            'badge_text'  => $is_promo ? (!empty($bloc['badge_titre']) ? $bloc['badge_titre'] : 'Offres Flash') : ($bloc['badge_titre'] ?? ''),
+            'see_all_url' => $see_all_href,
+        ]);
+      ?>
 
       <?php
-        $bloc_opts    = bloc_options($bloc);
         $prod_layout  = $bloc_opts['layout'];
         $cols_desktop = max(1, (12 / $num_cols));
         if ($num_cols == 5) $cols_desktop = 5;
@@ -1447,36 +1660,14 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     if ($bnrTextPos === 'below' && $bnrRatioCss === '') { $bnrRatioCss = '16/9'; }
 ?>
   <?php if (!empty($bnrs)): ?>
-  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
       <?php
-        $show_bloc_titre = affichageTitreBloc($bloc_id) == '1';
-        $bloc_badge = $bloc['badge_titre'] ?? '';
-        $bloc_icone = $bloc['icone'] ?? '';
-        if($show_bloc_titre || $bloc_badge):
+        $bloc_lien = trim((string) lienBloc($bloc_id));
+        hp_render_section_header($bloc_id, $bloc, $bloc_opts, [
+            'see_all_url' => $bloc_lien !== '' ? fixLien($bloc_lien) : '',
+        ]);
       ?>
-        <div class="hp-section-header">
-          <div>
-            <?php if($bloc_badge || $bloc_icone): ?>
-              <div class="hp-flash-badge" style="display:inline-flex; align-items:center; margin-bottom:0.625rem; background: color-mix(in srgb, var(--shop-primary) 90%, #000);">
-                <?php if($bloc_icone): ?>
-                  <i class="<?php echo htmlspecialchars($bloc_icone); ?>"></i>&nbsp;
-                <?php endif; ?>
-                <?php if($bloc_badge): echo htmlspecialchars($bloc_badge); endif; ?>
-              </div>
-            <?php endif; ?>
-            <?php if($show_bloc_titre): ?>
-              <h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2>
-            <?php endif; ?>
-          </div>
-          <?php $bloc_lien = lienBloc($bloc_id); if($bloc_lien): ?>
-            <a href="<?php echo htmlspecialchars(fixLien($bloc_lien)); ?>" class="hp-see-all">
-              Voir tout
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-            </a>
-          <?php endif; ?>
-        </div>
-      <?php endif; ?>
 
       <?php
         $bnr_cols_desktop = $bnrColsOpt > 0 ? $bnrColsOpt : (($num_cols == 5) ? 5 : (12 / $num_cols));
@@ -1653,13 +1844,9 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     while ($sc = mysqli_fetch_array($res_sc)) $sc_items[] = $sc;
   ?>
   <?php if (!empty($sc_items)): ?>
-  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
-        <div class="hp-section-header">
-          <h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2>
-        </div>
-      <?php endif; ?>
+      <?php hp_render_section_header($bloc_id, $bloc, $bloc_opts); ?>
       <!-- Reuse the hero carousel layout for section carousel -->
       <div style="position:relative; overflow:hidden; border-radius:1.5rem; background:var(--shop-bg-alt);">
         <div id="sc-track-<?php echo $bloc_id; ?>" style="display:flex; transition:transform 600ms cubic-bezier(0.77,0,0.175,1);">
@@ -1716,13 +1903,9 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   <?php endif; ?>
 
   <?php elseif ($type_bloc == '10'): // ── Grille Catégories ── ?>
-  <div class="<?php echo $bloc_classes; ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?> id="<?php echo ancreBloc($bloc_id); ?>">
+  <div class="<?php echo $bloc_classes; ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?> id="<?php echo htmlspecialchars($bloc_dom_id); ?>">
     <div class="hp-container">
-      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
-        <div class="hp-section-header">
-          <h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2>
-        </div>
-      <?php endif; ?>
+      <?php hp_render_section_header($bloc_id, $bloc, $bloc_opts); ?>
       <div class="hp-categ-grid">
         <?php
         $req_cat_bloc = "SELECT * FROM `liste_section_content` WHERE `idbloc`='".$bloc_id."' ORDER BY `ordre` ASC, `id` ASC";
@@ -1735,6 +1918,7 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
                 <i class="<?php echo $iconClass; ?>"></i>
             </div>
             <span class="hp-categ-name"><?php echo htmlspecialchars($cat_item['titre']); ?></span>
+            <span class="hp-categ-go">Explorer →</span>
           </a>
         <?php endwhile; ?>
       </div>
@@ -1749,13 +1933,9 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     $faq_opts = bloc_options($bloc);
     if (!empty($faq_items)):
   ?>
-  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
-        <div class="hp-section-header">
-          <div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div>
-        </div>
-      <?php endif; ?>
+      <?php hp_render_section_header($bloc_id, $bloc, $faq_opts); ?>
       <div class="hp-faq">
         <?php foreach ($faq_items as $faq_i => $faq): ?>
           <details class="hp-faq-item" <?php if ($faq_i === 0 && $faq_opts['faq_open'] === '1') echo 'open'; ?>>
@@ -1823,14 +2003,9 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     }
     if (!empty($tab_panels)):
   ?>
-  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <div class="hp-section-header">
-        <div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div>
-        <a href="<?php echo lienCategorie(); ?>" class="hp-see-all">Voir tout
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-        </a>
-      </div>
+      <?php hp_render_section_header($bloc_id, $bloc, $tab_opts, ['force_title' => true, 'see_all_url' => lienCategorie()]); ?>
       <div class="hp-tabs" data-hp-tabs>
         <div class="hp-tabs-nav" role="tablist" aria-label="<?php echo htmlspecialchars(strip_tags(titreBloc($bloc_id))); ?>">
           <?php foreach ($tab_panels as $tab_i => $panel):
@@ -1839,7 +2014,8 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
             <button type="button" class="hp-tab-btn" role="tab" id="<?php echo $panel_id; ?>-btn"
               aria-controls="<?php echo $panel_id; ?>" aria-selected="<?php echo $tab_i === 0 ? 'true' : 'false'; ?>"
               tabindex="<?php echo $tab_i === 0 ? '0' : '-1'; ?>" data-hp-tab="<?php echo $panel_id; ?>">
-              <?php echo htmlspecialchars($panel['label']); ?>
+              <span><?php echo htmlspecialchars($panel['label']); ?></span>
+              <span class="hp-tab-count"><?php echo count($panel['rows']); ?></span>
             </button>
           <?php endforeach; ?>
         </div>
@@ -1880,11 +2056,9 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     if ($bento_opts['limit'] > 0) { $bento_items = array_slice($bento_items, 0, intval($bento_opts['limit'])); }
     if (!empty($bento_items)):
   ?>
-  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
-        <div class="hp-section-header"><div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div></div>
-      <?php endif; ?>
+      <?php hp_render_section_header($bloc_id, $bloc, $bento_opts); ?>
       <div class="hp-bento">
         <?php foreach ($bento_items as $bento_i => $bento):
           $bento_img = '';
@@ -1938,13 +2112,9 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     if (!empty($stats_items)):
       $stat_cols = max(1, min(4, intval($stats_opts['columns'])));
   ?>
-  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
-        <div class="hp-section-header" style="justify-content:center;text-align:center;">
-          <div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div>
-        </div>
-      <?php endif; ?>
+      <?php hp_render_section_header($bloc_id, $bloc, $stats_opts); ?>
       <div class="hp-stats" style="--hp-stat-cols:<?php echo $stat_cols; ?>">
         <?php foreach ($stats_items as $stat):
           $raw = trim(strip_tags((string) $stat['titre']));
@@ -1998,20 +2168,18 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     if (!empty($brand_items)):
       $brands_carousel = ($brands_opts['layout'] === 'carousel');
   ?>
-  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
-        <div class="hp-section-header"><div><h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2></div></div>
-      <?php endif; ?>
+      <?php hp_render_section_header($bloc_id, $bloc, $brands_opts); ?>
       <?php if ($brands_carousel): ?>
         <div class="hp-brands">
           <div class="hp-brands-track">
             <?php for ($brand_loop = 0; $brand_loop < 2; $brand_loop++): ?>
               <?php foreach ($brand_items as $brand): ?>
                 <?php if (!empty($brand['link'])): ?>
-                  <a href="<?php echo htmlspecialchars(fixLien($brand['link'])); ?>" title="<?php echo htmlspecialchars($brand['name']); ?>"><img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy"></a>
+                  <a class="hp-brand-pill" href="<?php echo htmlspecialchars(fixLien($brand['link'])); ?>" title="<?php echo htmlspecialchars($brand['name']); ?>"><img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy"></a>
                 <?php else: ?>
-                  <img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy">
+                  <span class="hp-brand-pill"><img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy"></span>
                 <?php endif; ?>
               <?php endforeach; ?>
             <?php endfor; ?>
@@ -2021,9 +2189,9 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
         <div class="hp-brands-grid">
           <?php foreach ($brand_items as $brand): ?>
             <?php if (!empty($brand['link'])): ?>
-              <a href="<?php echo htmlspecialchars(fixLien($brand['link'])); ?>" title="<?php echo htmlspecialchars($brand['name']); ?>"><img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy"></a>
+              <a class="hp-brand-pill" href="<?php echo htmlspecialchars(fixLien($brand['link'])); ?>" title="<?php echo htmlspecialchars($brand['name']); ?>"><img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy"></a>
             <?php else: ?>
-              <img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy">
+              <span class="hp-brand-pill"><img class="hp-brand-logo" src="<?php echo htmlspecialchars($brand['img']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" loading="lazy"></span>
             <?php endif; ?>
           <?php endforeach; ?>
         </div>
@@ -2040,7 +2208,7 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
       $cd_link = trim((string) $cd_opts['countdown_link']);
       $cd_href = $cd_link !== '' ? fixLien($cd_link) : lienCategorie();
   ?>
-  <div class="<?php echo $bloc_classes; ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo $bloc_classes; ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
       <div class="hp-countdown" data-hp-countdown="<?php echo intval($cd_end); ?>">
         <div>
@@ -2053,7 +2221,10 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
             <p class="hp-countdown-text"><?php echo nl2br(htmlspecialchars($cd_opts['countdown_text'])); ?></p>
           <?php endif; ?>
           <?php if (trim((string) $cd_opts['countdown_coupon']) !== ''): ?>
-            <span class="hp-countdown-coupon">Code : <?php echo htmlspecialchars($cd_opts['countdown_coupon']); ?></span>
+            <button type="button" class="hp-countdown-coupon" data-copy-coupon="<?php echo htmlspecialchars($cd_opts['countdown_coupon']); ?>" title="Cliquer pour copier le code">
+              <i class="fa-regular fa-copy"></i>
+              <span>Code : <?php echo htmlspecialchars($cd_opts['countdown_coupon']); ?></span>
+            </button>
           <?php endif; ?>
           <div>
             <a class="hp-countdown-cta" href="<?php echo htmlspecialchars($cd_href); ?>">
@@ -2073,6 +2244,22 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   </div>
   <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
   <?php endif; ?>
+
+  <?php elseif ($type_bloc == '19' && module_actif('diagnostic')): // ── Diagnostic / Besoins client ── ?>
+    <div id="<?php echo htmlspecialchars($bloc_dom_id); ?>" class="<?php echo $bloc_classes; ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+      <div class="hp-container">
+        <?php
+        hp_render_section_header($bloc_id, $bloc, $bloc_opts, [
+            'badge_text'  => trim((string) ($bloc['badge_titre'] ?? '')) !== '' ? trim((string) $bloc['badge_titre']) : 'Conseil personnalisé',
+            'force_badge' => true,
+        ]);
+        $diag_widget_id = 'diag-bloc-' . intval($bloc_id);
+        $diag_form_id   = intval($bloc_opts['diag_form_id'] ?? 0);
+        include(__DIR__ . '/diagnostic-widget.php');
+        ?>
+      </div>
+    </div>
+    <?php if ($hp_show_dividers): ?><div class="hp-divider"></div><?php endif; ?>
 
   <?php elseif (($type_bloc == $tm_avis_type || $type_bloc == $tm_wa_type) && module_actif('temoignages')): // ── Témoignages / Avis WhatsApp ──
     $tm_type   = ($type_bloc == $tm_wa_type) ? 'whatsapp' : 'avis';
@@ -2094,23 +2281,14 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
     $tm_show_section = !empty($tm_rows) || $tm_type === 'avis';
     if ($tm_show_section):
   ?>
-  <div class="<?php echo trim('tm-section ' . $bloc_classes); ?>" id="<?php echo ancreBloc($bloc_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
+  <div class="<?php echo trim('tm-section ' . $bloc_classes); ?>" id="<?php echo htmlspecialchars($bloc_dom_id); ?>"<?php echo $bloc_style !== '' ? ' style="' . htmlspecialchars($bloc_style, ENT_QUOTES) . '"' : ''; ?>>
     <div class="hp-container">
-      <?php if (affichageTitreBloc($bloc_id) == '1' || $tm_type === 'avis'): ?>
-        <div class="hp-section-header" style="align-items:flex-start;gap:1rem;flex-wrap:wrap;">
-          <div>
-            <?php if (affichageTitreBloc($bloc_id) == '1'): ?>
-              <h2 class="hp-section-title"><?php echo titreBloc($bloc_id); ?></h2>
-            <?php endif; ?>
-          </div>
-          <?php if ($tm_type === 'avis'): ?>
-            <button type="button" class="tm-add-review-btn" data-tm-open-review>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-              Laisser un avis
-            </button>
-          <?php endif; ?>
-        </div>
-      <?php endif; ?>
+      <?php
+        $tm_review_btn = ($tm_type === 'avis')
+          ? '<button type="button" class="tm-add-review-btn" data-tm-open-review><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Laisser un avis</button>'
+          : '';
+        hp_render_section_header($bloc_id, $bloc, $tm_opts, ['extra_right_html' => $tm_review_btn]);
+      ?>
       <?php if (!empty($tm_rows)): ?>
       <div class="<?php echo $tm_layout === 'carousel' ? 'tm-layout-carousel' : ''; ?>" style="--tm-cols:<?php echo intval($tm_cols); ?>;">
         <div class="tm-grid">
@@ -2339,13 +2517,14 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
   ?>
   <div class="hp-section hp-block hp-opt-gap-sm <?php echo htmlspecialchars($bloc_anim); ?>">
     <div class="hp-container">
-      <div class="hp-section-header">
-        <h2 class="hp-section-title"><?php echo (affichageTitreBloc(7) == '1') ? titreBloc(7) : 'Nos Équipements'; ?></h2>
-        <a href="<?php echo lienCategorie(); ?>" class="hp-see-all">
-          Tous les produits
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-        </a>
-      </div>
+      <?php
+        hp_render_section_header(7, [], bloc_options_defaults(), [
+            'force_title'   => true,
+            'custom_title'  => (affichageTitreBloc(7) == '1') ? titreBloc(7) : 'Nos Équipements',
+            'see_all_url'   => lienCategorie(),
+            'see_all_label' => 'Tous les produits',
+        ]);
+      ?>
 
       <div class="hp-scroller">
         <?php while ($eq = mysqli_fetch_array($res_eq)): ?>
@@ -2667,5 +2846,33 @@ $hp_global_anim   = $hp_home_settings['home_anim'];
       setInterval(function () { updateCountdown(root); }, 1000);
     });
   }
+
+  // ── Barre de progression de lecture (scroll) ──
+  var scrollBar = document.getElementById('hp-scroll-progress');
+  if (scrollBar) {
+    window.addEventListener('scroll', function () {
+      var doc = document.documentElement;
+      var maxScroll = (doc.scrollHeight - window.innerHeight) || 1;
+      var pct = Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
+      scrollBar.style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+  }
+
+  // ── Copier le code promo du bloc Compte à rebours ──
+  document.addEventListener('click', function (e) {
+    var couponBtn = e.target.closest('[data-copy-coupon]');
+    if (!couponBtn) return;
+    var code = couponBtn.getAttribute('data-copy-coupon');
+    if (!code) return;
+    var labelEl = couponBtn.querySelector('span');
+    var orig = labelEl ? labelEl.textContent : '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).catch(function () {});
+    }
+    if (labelEl) {
+      labelEl.textContent = 'Code copié : ' + code + ' ✓';
+      setTimeout(function () { labelEl.textContent = orig; }, 2200);
+    }
+  });
 })();
 </script>

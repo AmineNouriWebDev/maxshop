@@ -6,7 +6,7 @@ ob_start();
 error_reporting(0);
 ini_set('display_errors', 0);
 include("../include.php");
-include("../_admin_site/includes/fonctions/fction_codes_promo.php");
+include("../gestion-ms/includes/fonctions/fction_codes_promo.php");
 
 $code = isset($_POST['code']) ? $_POST['code'] : '';
 $total_panier = 0;

@@ -1,22 +1,28 @@
 <?php
-if (isset($_POST['action']) && $_POST['action'] === 'ajout') {
-    $question      = formReception($_POST['question']);
-    $sous_titre    = formReception($_POST['sous_titre'] ?? '');
-    $champ         = formReception($_POST['champ']);
-    $choix_multiple = intval($_POST['choix_multiple'] ?? 0);
-    $avance_auto   = intval($_POST['avance_auto'] ?? 1);
-    $ordre         = intval($_POST['ordre'] ?? 0);
-    $etat          = intval($_POST['etat'] ?? 1);
+require_once dirname(__DIR__, 2) . '/includes/diagnostic-schema.php';
+diagnostic_ensure_schema();
+$formulaires = diagnostic_get_formulaires(false);
+$default_form_id = intval($_GET['form_id'] ?? ($formulaires[0]['id'] ?? 1));
 
-    $req = "INSERT INTO `diagnostic_etapes` (question, sous_titre, champ, choix_multiple, avance_auto, ordre, etat)
-            VALUES ('$question','$sous_titre','$champ','$choix_multiple','$avance_auto','$ordre','$etat')";
+if (isset($_POST['action']) && $_POST['action'] === 'ajout') {
+    $id_formulaire  = max(1, intval($_POST['id_formulaire'] ?? $default_form_id));
+    $question       = formReception($_POST['question']);
+    $sous_titre     = formReception($_POST['sous_titre'] ?? '');
+    $champ          = formReception($_POST['champ']);
+    $choix_multiple = intval($_POST['choix_multiple'] ?? 0);
+    $avance_auto    = intval($_POST['avance_auto'] ?? 1);
+    $ordre          = intval($_POST['ordre'] ?? 0);
+    $etat           = intval($_POST['etat'] ?? 1);
+
+    $req = "INSERT INTO `diagnostic_etapes` (id_formulaire, question, sous_titre, champ, choix_multiple, avance_auto, ordre, etat)
+            VALUES ($id_formulaire,'$question','$sous_titre','$champ','$choix_multiple','$avance_auto','$ordre','$etat')";
     executeRequete($req);
     $newid = mysqli_insert_id($connexion);
     echo "<script>window.location.href='index.php?r=mdiagnostic_etape&id=$newid';</script>";
     exit;
 }
-// Default order
-$res = executeRequete("SELECT MAX(ordre) as m FROM diagnostic_etapes");
+
+$res = executeRequete("SELECT MAX(ordre) as m FROM diagnostic_etapes WHERE id_formulaire = $default_form_id");
 $row = mysqli_fetch_assoc($res);
 $next_ordre = ($row['m'] ?? 0) + 10;
 ?>
@@ -24,14 +30,24 @@ $next_ordre = ($row['m'] ?? 0) + 10;
   <div class="col-12">
     <div class="admin-card">
       <div class="admin-card-header">
-        <div class="admin-card-title">+ Ajouter une étape au formulaire Diagnostic</div>
+        <div class="admin-card-title">+ Ajouter une étape au questionnaire Diagnostic</div>
       </div>
       <div class="admin-card-body">
         <form method="POST">
           <input type="hidden" name="action" value="ajout">
           <div class="admin-form-group">
+            <label>Questionnaire associé *</label>
+            <select name="id_formulaire" class="admin-input">
+              <?php foreach ($formulaires as $f): ?>
+                <option value="<?php echo intval($f['id']); ?>" <?php echo intval($f['id']) === $default_form_id ? 'selected' : ''; ?>>
+                  <?php echo htmlspecialchars($f['titre']); ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="admin-form-group">
             <label>Question <span class="text-danger">*</span></label>
-            <input type="text" name="question" class="admin-input" required placeholder="Ex: Que souhaitez-vous protéger ?">
+            <input type="text" name="question" class="admin-input" required placeholder="Ex: Quel est votre budget ? / Quel usage principal ?">
           </div>
           <div class="admin-form-group">
             <label>Sous-titre (optionnel)</label>
@@ -39,11 +55,10 @@ $next_ordre = ($row['m'] ?? 0) + 10;
           </div>
           <div class="admin-form-group">
             <label>Nom du champ <span class="text-danger">*</span></label>
-            <input type="text" name="champ" class="admin-input" required placeholder="Ex: type_batiment (sans espaces, minuscules)">
+            <input type="text" name="champ" class="admin-input" required placeholder="Ex: budget, usage, ecran (sans espaces, minuscules)">
             <small style="color:var(--color-text-secondary);">
-                <strong>Important :</strong> Ce nom identifie la question. <br>
-                - Utilisez des noms existants (<code>type_batiment</code>, <code>type_camera</code>, <code>zones</code>, <code>raisons</code>, <code>alimentation</code>) pour remplir les colonnes spécifiques.<br>
-                - Utilisez un nouveau nom (ex: <code>nombre_etages</code>) pour que la réponse soit stockée dans la colonne "Détails" globale.
+                - Champs historiques sécurité : <code>type_batiment</code>, <code>type_camera</code>, <code>zones</code>, <code>raisons</code>, <code>alimentation</code>.<br>
+                - Tout autre nom (ex: <code>budget</code>, <code>usage_pc</code>, <code>stockage</code>) est automatiquement regroupé dans la colonne Détails.
             </small>
           </div>
           <div class="row">
@@ -63,7 +78,6 @@ $next_ordre = ($row['m'] ?? 0) + 10;
                   <option value="1">Oui (après sélection)</option>
                   <option value="0">Non (bouton Valider)</option>
                 </select>
-                <small style="color:var(--color-text-secondary);">Ignoré si multi-choix.</small>
               </div>
             </div>
             <div class="col-md-2">
@@ -84,7 +98,7 @@ $next_ordre = ($row['m'] ?? 0) + 10;
           </div>
           <div class="text-xs-right mt-4">
             <button type="submit" class="admin-btn admin-btn-primary">Créer et ajouter les options</button>
-            <a href="index.php?r=diagnostic_etapes" class="admin-btn admin-btn-ghost">Annuler</a>
+            <a href="index.php?r=diagnostic_etapes&form_id=<?php echo $default_form_id; ?>" class="admin-btn admin-btn-ghost">Annuler</a>
           </div>
         </form>
       </div>

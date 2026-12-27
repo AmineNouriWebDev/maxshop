@@ -7,8 +7,8 @@
     "tw:build": "npx @tailwindcss/cli -i dist/css/tailwind.css -o dist/css/tailwind.output.css --minify",
     "dev": "npm run tw:dev",
     "build": "npm run tw:build",
-    "watch:admin": "npx @tailwindcss/cli -i _admin_site/assets/css/admin.css -o _admin_site/assets/css/admin.output.css --watch",
-    "build:admin": "npx @tailwindcss/cli -i _admin_site/assets/css/admin.css -o _admin_site/assets/css/admin.output.css --minify"
+    "watch:admin": "npx @tailwindcss/cli -i gestion-ms/assets/css/admin.css -o gestion-ms/assets/css/admin.output.css --watch",
+    "build:admin": "npx @tailwindcss/cli -i gestion-ms/assets/css/admin.css -o gestion-ms/assets/css/admin.output.css --minify"
   },
   "keywords": [],
   "author": "",

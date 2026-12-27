@@ -125,73 +125,257 @@ document.addEventListener('click', function (e) {
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?php echo htmlspecialchars(strtoupper(trim((string) $gtm_id)), ENT_QUOTES); ?>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <?php endif; ?>
 
-<!-- ══ PREMIUM PAGE LOADER ══ -->
-<div id="shop-loader" class="shop-loader-overlay">
+<!-- ══ PREMIUM PAGE LOADER 2026 ══ -->
+<div id="shop-loader" class="shop-loader-overlay" role="status" aria-live="polite" aria-label="Chargement en cours">
+  <div class="loader-aurora loader-aurora-1" aria-hidden="true"></div>
+  <div class="loader-aurora loader-aurora-2" aria-hidden="true"></div>
   <div class="loader-content">
-    <div class="loader-logo-pulse" style="background:transparent; box-shadow:none;">
-        <img src="media/site/<?php echo $logo; ?>" alt="Chargement" style="max-height:56px; max-width:140px; object-fit:contain; animation: loaderBounce 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;">
+    <div class="loader-stage">
+      <div class="loader-ring-outer" aria-hidden="true"></div>
+      <div class="loader-ring-inner" aria-hidden="true"></div>
+      <div class="loader-logo-pulse">
+        <img src="media/site/<?php echo $logo; ?>" alt="<?php echo htmlspecialchars($nom_site ?? 'Chargement'); ?>">
+      </div>
     </div>
-    <div class="loader-progress"></div>
+    <div class="loader-meta">
+      <?php if (!empty($nom_site)): ?>
+        <div class="loader-brand"><?php echo htmlspecialchars($nom_site); ?></div>
+      <?php endif; ?>
+      <div class="loader-status">
+        <span class="loader-dot" aria-hidden="true"></span>
+        <span>Chargement</span>
+      </div>
+    </div>
+    <div class="loader-progress" aria-hidden="true"></div>
   </div>
 </div>
 
 <script>
-  window.addEventListener("load", function() {
-    setTimeout(function() {
-      const loader = document.getElementById("shop-loader");
-      if (loader) {
-        loader.classList.add("hidden");
-        // Remove from DOM after transition
-        setTimeout(() => loader.remove(), 600);
-      }
-    }, 400); // Wait a little to show off the animation
+(function () {
+  var dismissed = false;
+  function hideLoader() {
+    if (dismissed) return;
+    dismissed = true;
+    var loader = document.getElementById("shop-loader");
+    if (!loader) return;
+    loader.classList.add("hidden");
+    setTimeout(function () {
+      if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+    }, 550);
+  }
+  window.addEventListener("load", function () {
+    setTimeout(hideLoader, 260);
   });
+  // Sécurité si une ressource tierce tarde à répondre
+  setTimeout(hideLoader, 2400);
+})();
 </script>
 
 <style>
   .shop-loader-overlay {
-    position: fixed; inset: 0; z-index: 999999;
-    background-color: var(--shop-bg-base, #ffffff);
-    display: flex; align-items: center; justify-content: center;
-    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background:
+      radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--shop-primary, #5A31F4) 10%, var(--shop-bg-base, #ffffff)), var(--shop-bg-base, #ffffff) 72%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.48s;
+  }
+  .shop-loader-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(color-mix(in srgb, var(--shop-primary, #5A31F4) 16%, transparent) 1px, transparent 1px);
+    background-size: 26px 26px;
+    opacity: 0.35;
+    pointer-events: none;
   }
   html.dark .shop-loader-overlay {
-    background-color: var(--shop-bg-base, #0f172a);
+    background:
+      radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--shop-primary, #7B5EF8) 16%, var(--shop-bg-base, #0D0B1A)), var(--shop-bg-base, #0D0B1A) 75%);
   }
   .shop-loader-overlay.hidden {
-    opacity: 0; visibility: hidden;
+    opacity: 0;
+    transform: scale(1.03);
+    visibility: hidden;
+    pointer-events: none;
   }
+
+  .loader-aurora {
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.35;
+    pointer-events: none;
+    animation: loaderAuroraFloat 5s ease-in-out infinite alternate;
+  }
+  .loader-aurora-1 {
+    background: var(--shop-primary, #5A31F4);
+    top: 15%;
+    left: 22%;
+  }
+  .loader-aurora-2 {
+    background: var(--shop-secondary, #0EA5E9);
+    bottom: 15%;
+    right: 22%;
+    animation-delay: -2.5s;
+  }
+
   .loader-content {
-    display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.35rem;
+    padding: 2rem;
+  }
+
+  .loader-stage {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .loader-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    padding: 3px;
+    background: conic-gradient(from 0deg, var(--shop-primary, #5A31F4), var(--shop-secondary, #0EA5E9), transparent 55%, var(--shop-accent, #F43F5E), var(--shop-primary, #5A31F4));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: loaderSpin 1.35s linear infinite;
+  }
+  .loader-ring-inner {
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    border: 1.5px dashed color-mix(in srgb, var(--shop-primary, #5A31F4) 38%, transparent);
+    animation: loaderSpinReverse 6s linear infinite;
   }
   .loader-logo-pulse {
-    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 1.65rem;
+    background: color-mix(in srgb, var(--shop-surface, #ffffff) 92%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid color-mix(in srgb, var(--shop-primary, #5A31F4) 20%, var(--shop-border, #e2e8f0));
+    box-shadow:
+      0 18px 40px -12px color-mix(in srgb, var(--shop-primary, #5A31F4) 38%, rgba(15, 23, 42, 0.16)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem;
+    animation: loaderBreathe 2s ease-in-out infinite;
   }
-  .loader-icon {
-    font-size: 2.2rem; color: var(--shop-primary);
-    animation: loaderBounce 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  .loader-logo-pulse img {
+    max-height: 54px;
+    max-width: 72px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
   }
+
+  .loader-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    text-align: center;
+  }
+  .loader-brand {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--shop-text-primary, #0f172a), var(--shop-primary, #5A31F4));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .loader-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.78rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--shop-primary, #5A31F4) 9%, var(--shop-surface, #fff));
+    border: 1px solid color-mix(in srgb, var(--shop-primary, #5A31F4) 22%, var(--shop-border, #e2e8f0));
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--shop-text-secondary, #64748b);
+  }
+  .loader-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--shop-primary, #5A31F4);
+    box-shadow: 0 0 8px var(--shop-primary, #5A31F4);
+    animation: loaderDotPulse 1.1s ease-in-out infinite;
+  }
+
   .loader-progress {
-    width: 80px; height: 4px; border-radius: 4px;
-    background: color-mix(in srgb, var(--shop-primary) 20%, transparent);
-    position: relative; overflow: hidden;
+    width: 180px;
+    height: 5px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--shop-primary, #5A31F4) 16%, transparent);
+    position: relative;
+    overflow: hidden;
   }
   .loader-progress::after {
-    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 40%;
-    background: var(--shop-primary); border-radius: 4px;
-    animation: loaderSlide 1s ease-in-out infinite;
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 45%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--shop-primary, #5A31F4), var(--shop-secondary, #0EA5E9), var(--shop-accent, #F43F5E));
+    animation: loaderSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
-  @keyframes loaderPulse {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.08); }
+
+  @keyframes loaderSpin {
+    to { transform: rotate(360deg); }
   }
-  @keyframes loaderBounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
+  @keyframes loaderSpinReverse {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes loaderBreathe {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.045); }
+  }
+  @keyframes loaderDotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.45); opacity: 0.45; }
+  }
+  @keyframes loaderAuroraFloat {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(18px, -18px) scale(1.12); }
   }
   @keyframes loaderSlide {
-    0% { transform: translateX(-100%); }
+    0%   { transform: translateX(-110%); }
     100% { transform: translateX(250%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loader-ring-outer, .loader-ring-inner, .loader-logo-pulse, .loader-dot, .loader-aurora, .loader-progress::after {
+      animation: none !important;
+    }
   }
 </style>
 
@@ -361,46 +545,113 @@ document.addEventListener('click', function (e) {
   html.dark .sh-dark-toggle .icon-sun  { opacity: 0; transform: rotate(90deg) scale(0.7); }
   html.dark .sh-dark-toggle .icon-moon { opacity: 1; transform: rotate(0deg)   scale(1); }
 
-  /* ── BLINKING LINK ── */
-  @keyframes blink-soft {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.75; transform: scale(0.98); }
-  }
-  .sh-blink-link {
+  /* ── CONFIGURATEURS & COMPARATEUR HEADER PILLS ── */
+  .sh-tool-pill {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1.25rem;
+    gap: 0.45rem;
+    height: 38px;
+    padding: 0 0.9rem;
     border-radius: 999px;
-    background: var(--shop-accent, #f59e0b);
-    color: white !important;
+    color: #fff !important;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
     text-decoration: none !important;
-    animation: blink-soft 2s ease-in-out infinite;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--shop-accent, #f59e0b) 30%, transparent);
+    white-space: nowrap;
+    transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+    overflow: hidden;
+  }
+  .sh-tool-pill.is-camera {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+  }
+  .sh-tool-pill.is-pc {
+    background: linear-gradient(135deg, var(--shop-primary, #5A31F4), var(--shop-secondary, #0EA5E9));
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--shop-primary, #5A31F4) 30%, transparent);
+  }
+  .sh-tool-pill:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+  }
+  .sh-tool-pill-icon { flex-shrink: 0; }
+  .sh-compare-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    height: 38px;
+    padding: 0 0.78rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--shop-border);
+    background: var(--shop-surface);
+    color: var(--shop-text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
     white-space: nowrap;
     transition: all 200ms ease;
+    font-family: inherit;
   }
-  @media (max-width: 1023px) {
-    .sh-blink-link {
-      white-space: normal;
-      text-align: center;
-      line-height: 1.2;
-      padding: 0.625rem 1rem;
-    }
+  .sh-compare-btn:hover,
+  .sh-compare-btn.has-items {
+    border-color: var(--shop-primary);
+    color: var(--shop-primary);
+    background: color-mix(in srgb, var(--shop-primary) 7%, var(--shop-surface));
   }
-  .sh-blink-link:hover {
-    transform: translateY(-1px) scale(1.02);
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--shop-accent, #f59e0b) 40%, transparent);
-    background: color-mix(in srgb, var(--shop-accent, #f59e0b) 90%, white);
+  .sh-compare-badge {
+    position: absolute;
+    top: -6px; right: -6px;
+    min-width: 18px; height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--shop-secondary, #0EA5E9);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--shop-surface);
   }
-  @media (max-width: 1280px) {
-    .sh-blink-link-text { display: none; }
-    .sh-blink-link { padding: 0.5rem; }
+  .sh-drawer-tool-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--shop-border);
   }
-  @media (min-width: 1281px) {
-    .sh-blink-link-icon { margin-right: 2px; }
+  .sh-drawer-tool-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border-radius: 0.85rem;
+    color: #fff !important;
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-decoration: none !important;
+    border: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  .sh-drawer-tool-pill.is-camera { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+  .sh-drawer-tool-pill.is-pc { background: linear-gradient(135deg, var(--shop-primary, #5A31F4), var(--shop-secondary, #0EA5E9)); }
+  .sh-drawer-tool-pill.is-compare {
+    background: color-mix(in srgb, var(--shop-primary, #5A31F4) 10%, var(--shop-surface));
+    color: var(--shop-primary) !important;
+    border: 1.5px solid color-mix(in srgb, var(--shop-primary, #5A31F4) 30%, transparent);
+  }
+  @media (max-width: 1360px) {
+    .sh-tool-pill-text,
+    .sh-compare-btn-text { display: none; }
+    .sh-tool-pill { width: 38px; padding: 0; justify-content: center; }
+    .sh-compare-btn { width: 38px; padding: 0; justify-content: center; }
   }
 
   /* ── NAV BAR ── */
@@ -1005,12 +1256,25 @@ document.addEventListener('click', function (e) {
       <!-- Actions -->
       <div class="sh-actions">
 
-        <!-- Diagnostic Link (Desktop) -->
+        <!-- Configurateurs & Comparateur (Desktop) -->
         <?php if (module_actif('configurateur_camera')): ?>
-        <a href="<?php echo $chemin_absolu; ?>configurateur-camera/" class="sh-blink-link" id="nav-diag-link">
-          <svg class="sh-blink-link-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span class="sh-blink-link-text">Je configure mon système surveillance</span>
+        <a href="<?php echo $chemin_absolu; ?>configurateur-camera/" class="sh-tool-pill is-camera" id="nav-diag-link" title="Configurer mon système surveillance">
+          <svg class="sh-tool-pill-icon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="sh-tool-pill-text">Config. Caméras</span>
         </a>
+        <?php endif; ?>
+        <?php if (module_actif('configurateur_pc')): ?>
+        <a href="<?php echo $chemin_absolu; ?>configurateur-pc/" class="sh-tool-pill is-pc" id="nav-pc-link" title="Configurateur PC sur mesure">
+          <svg class="sh-tool-pill-icon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span class="sh-tool-pill-text">Configurateur PC</span>
+        </a>
+        <?php endif; ?>
+        <?php if (module_actif('comparateur')): ?>
+        <button type="button" class="sh-compare-btn" id="headerCompareBtn" onclick="window.headerOpenCompare && window.headerOpenCompare()" title="Comparateur de produits" aria-label="Comparateur de produits">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
+          <span class="sh-compare-btn-text">Comparer</span>
+          <span id="navCompareBadge" class="sh-compare-badge"></span>
+        </button>
         <?php endif; ?>
 
         <!-- Dark mode toggle -->
@@ -1039,7 +1303,7 @@ document.addEventListener('click', function (e) {
 
         <!-- Panier -->
         <a href="<?php echo lienPanier(); ?>" class="sh-cart sh-desktop-cart">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
           Panier
           <span id="navCartBadgeDesktop" class="sh-cart-badge" style="<?php echo ($nbArticlesHeader > 0) ? '' : 'display:none;'; ?>"><?php echo ($nbArticlesHeader > 0) ? $nbArticlesHeader : ''; ?></span>
         </a>
@@ -1157,8 +1421,14 @@ document.addEventListener('click', function (e) {
 
     <div style="display:flex; align-items:center; gap:0.75rem; margin-left:auto;">
       <!-- Panier mobile -->
-      <a href="<?php echo lienPanier(); ?>" style="position:relative; color:var(--shop-primary); text-decoration:none; padding:0.25rem;">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <?php if (module_actif('comparateur')): ?>
+      <button type="button" id="headerCompareBtnMobile" onclick="window.headerOpenCompare && window.headerOpenCompare()" style="position:relative; color:var(--shop-primary); background:none; border:none; padding:0.25rem; cursor:pointer;" aria-label="Comparateur de produits" title="Comparer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
+        <span id="navCompareBadgeMobile" style="position:absolute; top:-4px; right:-4px; min-width:16px; height:16px; background:var(--shop-secondary,#0EA5E9); color:white; font-size:0.625rem; font-weight:700; border-radius:9999px; display:none; align-items:center; justify-content:center; padding:0 3px;"></span>
+      </button>
+      <?php endif; ?>
+      <a href="<?php echo lienPanier(); ?>" style="position:relative; color:var(--shop-primary); text-decoration:none; padding:0.25rem;" aria-label="Voir votre panier">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span id="navCartBadgeMobile" style="position:absolute; top:-4px; right:-4px; min-width:16px; height:16px; background:var(--shop-accent); color:white; font-size:0.625rem; font-weight:700; border-radius:9999px; display:<?php echo ($nbArticlesHeader > 0) ? 'flex' : 'none'; ?>; align-items:center; justify-content:center; padding:0 3px;"><?php echo ($nbArticlesHeader > 0) ? $nbArticlesHeader : ''; ?></span>
       </a>
 
@@ -1271,11 +1541,27 @@ document.addEventListener('click', function (e) {
           <?php endif; ?>
         </div>
       <?php endforeach; ?>
-      <?php if (module_actif('configurateur_camera')): ?>
-      <a href="<?php echo $chemin_absolu; ?>configurateur-camera/" class="sh-blink-link" style="margin-top:1.5rem; width:100%; justify-content:center; box-sizing:border-box;">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        Je configure mon système surveillance
-      </a>
+      <?php if (module_actif('configurateur_camera') || module_actif('configurateur_pc') || module_actif('comparateur')): ?>
+      <div class="sh-drawer-tool-grid">
+        <?php if (module_actif('configurateur_camera')): ?>
+        <a href="<?php echo $chemin_absolu; ?>configurateur-camera/" class="sh-drawer-tool-pill is-camera">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Configurateur Caméras
+        </a>
+        <?php endif; ?>
+        <?php if (module_actif('configurateur_pc')): ?>
+        <a href="<?php echo $chemin_absolu; ?>configurateur-pc/" class="sh-drawer-tool-pill is-pc">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Configurateur PC
+        </a>
+        <?php endif; ?>
+        <?php if (module_actif('comparateur')): ?>
+        <button type="button" class="sh-drawer-tool-pill is-compare" onclick="shToggleDrawer(); if(window.headerOpenCompare) window.headerOpenCompare();">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 0-2-2V9m0 0h18"/></svg>
+          Comparateur de produits
+        </button>
+        <?php endif; ?>
+      </div>
       <?php endif; ?>
     <?php endif; ?>
 

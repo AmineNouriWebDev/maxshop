@@ -1,5 +1,5 @@
 <?php 
-    include_once("_admin_site/includes/fonctions/fction_codes_promo.php");
+    include_once("gestion-ms/includes/fonctions/fction_codes_promo.php");
 
     //$url="https://api.preprod.konnect.network/api/v2/payments/init-payment";
     //$key_api="6604435ff85f11d7b8d67d67:yTvOzwXT1FL0tgc2Wu17";
@@ -72,7 +72,7 @@
 		
         // Incrémenter l'utilisation du code promo
         if (!empty($_SESSION['panier']['promo_code'])) {
-            include_once("_admin_site/includes/fonctions/fction_codes_promo.php");
+            include_once("gestion-ms/includes/fonctions/fction_codes_promo.php");
             incrementerUtilisationCodePromo($_SESSION['panier']['promo_code']);
         }
 		

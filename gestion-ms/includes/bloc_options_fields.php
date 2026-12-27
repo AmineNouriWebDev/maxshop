@@ -14,7 +14,7 @@ $opt = $bloc_id > 0 ? bloc_options($bloc_id) : bloc_options_defaults();
 $opt_type = $bloc_id > 0 ? (string) typeSectionBloc($bloc_id) : '';
 $opt_type_cfg = ($opt_type !== '' && $opt_type !== '0') ? bloc_type_config($opt_type) : ['options' => []];
 $opt_allowed = isset($opt_type_cfg['options']) ? $opt_type_cfg['options'] : [];
-$opt_extra_types = ['6', '13', '14', '15', '16', '17', '18'];
+$opt_extra_types = ['6', '13', '14', '15', '16', '17', '18', '19'];
 $opt_extra_initial = in_array($opt_type, $opt_extra_types, true);
 $opt_content_url = ($bloc_id > 0 && isset($opt_type_cfg['manage']['route']) && $opt_type_cfg['manage']['route'] === 'addSectionContent')
     ? bloc_type_admin_url('addSectionContent', $bloc_id)
@@ -162,6 +162,48 @@ $opt_extra_style = function ($types) use ($opt_type) {
             Masquer sur ordinateur
           </label>
           <small class="form-text" style="color:#dc2626;">Si les deux cases sont cochées, le bloc ne s’affichera nulle part sur le site.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 bloc-opt-generic" data-bloc-options="subtitle"<?php echo $opt_style('subtitle'); ?>>
+        <div class="admin-form-group">
+          <label>Sous-titre / Accroche <small style="color:var(--color-text-muted);">(optionnel)</small></label>
+          <input type="text" name="opt_subtitle" value="<?php echo htmlspecialchars((string) $opt['subtitle']); ?>" class="admin-input" placeholder="Ex: Des offres sélectionnées chaque semaine pour vous">
+        </div>
+      </div>
+      <div class="col-md-3 bloc-opt-generic" data-bloc-options="header_style"<?php echo $opt_style('header_style'); ?>>
+        <div class="admin-form-group">
+          <label>Style de l'en-tête</label>
+          <select name="opt_header_style" class="admin-input">
+            <option value="modern" <?php if ($opt['header_style'] === 'modern') echo 'selected'; ?>>Moderne (dégradé + barre animée)</option>
+            <option value="editorial" <?php if ($opt['header_style'] === 'editorial') echo 'selected'; ?>>Éditorial (grand titre expressif)</option>
+            <option value="pill" <?php if ($opt['header_style'] === 'pill') echo 'selected'; ?>>Capsule (encadré lumineux)</option>
+            <option value="minimal" <?php if ($opt['header_style'] === 'minimal') echo 'selected'; ?>>Épuré</option>
+          </select>
+        </div>
+      </div>
+      <div class="col-md-3 bloc-opt-generic" data-bloc-options="card_style"<?php echo $opt_style('card_style'); ?>>
+        <div class="admin-form-group">
+          <label>Style des cartes</label>
+          <select name="opt_card_style" class="admin-input">
+            <option value="elevated" <?php if ($opt['card_style'] === 'elevated') echo 'selected'; ?>>Élevé (ombre douce + lueur)</option>
+            <option value="glass" <?php if ($opt['card_style'] === 'glass') echo 'selected'; ?>>Verre dépoli (Glassmorphism)</option>
+            <option value="bordered" <?php if ($opt['card_style'] === 'bordered') echo 'selected'; ?>>Bordure lumineuse au survol</option>
+            <option value="spotlight" <?php if ($opt['card_style'] === 'spotlight') echo 'selected'; ?>>Projecteur subtil</option>
+          </select>
+        </div>
+      </div>
+      <div class="col-md-2 bloc-opt-generic" data-bloc-options="badge_anim"<?php echo $opt_style('badge_anim'); ?>>
+        <div class="admin-form-group">
+          <label>Animation des étiquettes</label>
+          <select name="opt_badge_anim" class="admin-input">
+            <option value="shimmer" <?php if ($opt['badge_anim'] === 'shimmer') echo 'selected'; ?>>Reflet brillant</option>
+            <option value="pulse" <?php if ($opt['badge_anim'] === 'pulse') echo 'selected'; ?>>Pulsation Live</option>
+            <option value="float" <?php if ($opt['badge_anim'] === 'float') echo 'selected'; ?>>Flottement doux</option>
+            <option value="static" <?php if ($opt['badge_anim'] === 'static') echo 'selected'; ?>>Statique</option>
+          </select>
         </div>
       </div>
     </div>
@@ -377,6 +419,31 @@ $opt_extra_style = function ($types) use ($opt_type) {
         <div class="admin-form-group">
           <label>Lien du bouton</label>
           <input type="text" name="opt_countdown_link" value="<?php echo htmlspecialchars((string) $opt['countdown_link']); ?>" class="admin-input" placeholder="boutique">
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagnostic / Questionnaires de recommandation (type 19) -->
+    <?php
+    require_once dirname(__DIR__, 2) . '/includes/diagnostic-schema.php';
+    $diag_admin_forms = diagnostic_get_formulaires(false);
+    ?>
+    <div class="row bloc-opt-extra" data-opt-types="19"<?php echo $opt_extra_style('19'); ?>>
+      <div class="col-md-6">
+        <div class="admin-form-group">
+          <label>Questionnaire à afficher</label>
+          <select name="opt_diag_form_id" class="admin-input">
+            <option value="0" <?php if (intval($opt['diag_form_id'] ?? 0) === 0) echo 'selected'; ?>>Tous les questionnaires actifs (avec onglets de choix)</option>
+            <?php foreach ($diag_admin_forms as $df): ?>
+              <option value="<?php echo intval($df['id']); ?>" <?php if (intval($opt['diag_form_id'] ?? 0) === intval($df['id'])) echo 'selected'; ?>>
+                <?php echo htmlspecialchars($df['titre']); ?><?php echo !$df['actif'] ? ' (inactif)' : ''; ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <small class="form-text text-muted">
+            Permet de placer un questionnaire précis (ex: Smartphones, PC, Vidéosurveillance) ou de laisser le visiteur choisir.
+            <a href="index.php?r=diagnostic_etapes" style="color:var(--color-primary); text-decoration:underline;">Gérer les questionnaires &amp; étapes</a>.
+          </small>
         </div>
       </div>
     </div>

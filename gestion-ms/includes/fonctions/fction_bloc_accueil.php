@@ -418,6 +418,10 @@ function bloc_options_defaults()
 		'layout'         => 'grid',    // grid|carousel|list|compact|spotlight (produits)
 		'gap'            => 'sm',      // sm|md|lg (espace entre les cartes)
 		'anim'           => 'inherit', // inherit|slide|fade|zoom|none
+		'subtitle'       => '',        // sous-titre éditorial optionnel
+		'header_style'   => 'modern',  // modern|editorial|pill|minimal
+		'card_style'     => 'elevated',// elevated|glass|bordered|spotlight
+		'badge_anim'     => 'shimmer', // shimmer|pulse|float|static
 		'mobile_hidden'  => '0',
 		'desktop_hidden' => '0',
 
@@ -431,6 +435,7 @@ function bloc_options_defaults()
 		'countdown_cta'   => 'Voir les offres',
 		'countdown_link'  => '',
 		'countdown_coupon'=> '',
+		'diag_form_id'    => 0,      // 0 = sélecteur multi-questionnaires, sinon ID précis
 
 		// Options spécifiques au bloc Bannière (type 6).
 		'banner_gap'      => 'serre',    // serre|normal|large (espacement desktop)
@@ -482,6 +487,10 @@ function bloc_options($idOrRow = null)
 	$options['layout'] = in_array($options['layout'], ['grid', 'carousel', 'list', 'compact', 'spotlight'], true) ? $options['layout'] : 'grid';
 	$options['gap'] = in_array($options['gap'], ['sm', 'md', 'lg'], true) ? $options['gap'] : 'sm';
 	$options['anim'] = in_array($options['anim'], ['inherit', 'slide', 'fade', 'zoom', 'none'], true) ? $options['anim'] : 'inherit';
+	$options['subtitle'] = trim(strip_tags((string) $options['subtitle']));
+	$options['header_style'] = in_array($options['header_style'], ['modern', 'editorial', 'pill', 'minimal'], true) ? $options['header_style'] : 'modern';
+	$options['card_style'] = in_array($options['card_style'], ['elevated', 'glass', 'bordered', 'spotlight'], true) ? $options['card_style'] : 'elevated';
+	$options['badge_anim'] = in_array($options['badge_anim'], ['shimmer', 'pulse', 'float', 'static'], true) ? $options['badge_anim'] : 'shimmer';
 	$options['columns'] = max(1, min(4, intval($options['columns'])));
 	$options['limit'] = max(0, min(48, intval($options['limit'])));
 	$options['mobile_hidden'] = $options['mobile_hidden'] == '1' ? '1' : '0';
@@ -552,6 +561,9 @@ function bloc_option_classes($idOrRow = null)
 	if ($o['layout'] !== 'grid') {
 		$classes[] = 'hp-opt-layout-' . $o['layout'];
 	}
+	$classes[] = 'hp-hdr-' . $o['header_style'];
+	$classes[] = 'hp-card-style-' . $o['card_style'];
+	$classes[] = 'hp-badge-anim-' . $o['badge_anim'];
 	if ($o['mobile_hidden'] === '1') {
 		$classes[] = 'hp-opt-mobile-hide';
 	}
@@ -593,6 +605,10 @@ function bloc_options_from_post()
 	$o['layout'] = in_array($_POST['opt_layout'] ?? '', ['grid', 'carousel', 'list', 'compact', 'spotlight'], true) ? $_POST['opt_layout'] : 'grid';
 	$o['gap'] = in_array($_POST['opt_gap'] ?? '', ['sm', 'md', 'lg'], true) ? $_POST['opt_gap'] : 'sm';
 	$o['anim'] = in_array($_POST['opt_anim'] ?? '', ['inherit', 'slide', 'fade', 'zoom', 'none'], true) ? $_POST['opt_anim'] : 'inherit';
+	$o['subtitle'] = trim(strip_tags((string) ($_POST['opt_subtitle'] ?? '')));
+	$o['header_style'] = in_array($_POST['opt_header_style'] ?? '', ['modern', 'editorial', 'pill', 'minimal'], true) ? $_POST['opt_header_style'] : 'modern';
+	$o['card_style'] = in_array($_POST['opt_card_style'] ?? '', ['elevated', 'glass', 'bordered', 'spotlight'], true) ? $_POST['opt_card_style'] : 'elevated';
+	$o['badge_anim'] = in_array($_POST['opt_badge_anim'] ?? '', ['shimmer', 'pulse', 'float', 'static'], true) ? $_POST['opt_badge_anim'] : 'shimmer';
 	$o['columns'] = max(1, min(4, intval($_POST['opt_columns'] ?? 3)));
 	$o['limit'] = max(0, min(48, intval($_POST['opt_limit'] ?? 0)));
 	$o['mobile_hidden'] = !empty($_POST['opt_mobile_hidden']) ? '1' : '0';
@@ -618,6 +634,7 @@ function bloc_options_from_post()
 	$o['countdown_cta'] = trim(strip_tags((string) ($_POST['opt_countdown_cta'] ?? '')));
 	$o['countdown_link'] = trim(strip_tags((string) ($_POST['opt_countdown_link'] ?? '')));
 	$o['countdown_coupon'] = trim(strip_tags((string) ($_POST['opt_countdown_coupon'] ?? '')));
+	$o['diag_form_id'] = max(0, intval($_POST['opt_diag_form_id'] ?? 0));
 
 	// Options spécifiques au bloc Bannière.
 	$o['banner_gap'] = in_array($_POST['opt_banner_gap'] ?? '', ['serre', 'normal', 'large'], true) ? $_POST['opt_banner_gap'] : 'serre';
@@ -782,7 +799,7 @@ function bloc_type_default_config()
 		'label' => 'Type inconnu',
 		'description' => "Type de bloc non répertorié : tous les champs et options sont affichés.",
 		'fields' => ['titre', 'contenu', 'photo', 'affichage_titre', 'affichage_accueil', 'num_col', 'num_rows', 'lien', 'icone', 'badge_titre', 'etat'],
-		'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'columns', 'limit', 'layout', 'gap', 'anim', 'mobile_hidden', 'desktop_hidden'],
+		'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'card_style', 'badge_anim', 'columns', 'limit', 'layout', 'gap', 'anim', 'mobile_hidden', 'desktop_hidden'],
 		'labels' => [],
 		'primary' => 'settings',
 		'manage' => null,
@@ -825,7 +842,7 @@ function bloc_type_definitions()
 			'label' => 'Carousel',
 			'description' => "Carousel d'images interne. Ajoutez les visuels et leurs liens depuis « Gérer le contenu ».",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
 			'manage' => ['route' => 'addSectionContent', 'icon' => 'fa-images', 'label' => 'Gérer le carousel'],
@@ -861,7 +878,7 @@ function bloc_type_definitions()
 			'label' => 'Produits',
 			'description' => "Bloc de produits du catalogue. Choisissez la sélection de produits à afficher, la grille et les options d'affichage.",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'num_col', 'num_rows', 'lien', 'icone', 'badge_titre', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'layout', 'gap', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'card_style', 'badge_anim', 'layout', 'gap', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => [
 				'titre' => 'Titre de la section',
 				'num_col' => 'Produits par ligne',
@@ -922,7 +939,7 @@ function bloc_type_definitions()
 			'label' => 'Bannière',
 			'description' => "Bannière promo : une image principale éventuelle (ci-dessous) et des bannières secondaires à gérer depuis « Gérer les bannières ». Les bannières secondaires acceptent visuel, titre, texte, lien, bouton et icône.",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'num_col', 'num_rows', 'lien', 'icone', 'badge_titre', 'photo', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'card_style', 'badge_anim', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => [
 				'titre' => 'Titre de la section',
 				'num_col' => 'Bannières par ligne',
@@ -1078,7 +1095,7 @@ function bloc_type_definitions()
 			'label' => 'Grille Catégories',
 			'description' => "Grille de raccourcis catégories. Chaque élément comporte un nom, une icône et un lien, à gérer depuis « Gérer le contenu ».",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'card_style', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
 			'manage' => ['route' => 'addSectionContent', 'icon' => 'fa-cog', 'label' => 'Gérer les catégories'],
@@ -1117,7 +1134,7 @@ function bloc_type_definitions()
 			'label' => 'Témoignages clients',
 			'description' => "Affiche les avis clients de type « Avis texte » (actifs et avec consentement). Les avis se gèrent dans « Témoignages & avis clients ».",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'columns', 'limit', 'layout', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'card_style', 'columns', 'limit', 'layout', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
 			'manage' => ['route' => 'temoignages', 'icon' => 'fa-comments', 'label' => 'Gérer les témoignages'],
@@ -1130,7 +1147,7 @@ function bloc_type_definitions()
 			'label' => 'Avis WhatsApp',
 			'description' => "Affiche les avis clients de type « Capture WhatsApp » (actifs et avec consentement). Les avis se gèrent dans « Témoignages & avis clients ».",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'columns', 'limit', 'layout', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'columns', 'limit', 'layout', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
 			'manage' => ['route' => 'temoignages', 'icon' => 'fa-whatsapp', 'label' => 'Gérer les avis WhatsApp'],
@@ -1143,7 +1160,7 @@ function bloc_type_definitions()
 			'label' => 'FAQ accordéon',
 			'description' => "FAQ en accordéon : le titre du bloc ci-dessous, puis chaque question/réponse se gère depuis « Gérer les questions & réponses » (question = titre, réponse = contenu, icône optionnelle).",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section FAQ'],
 			'help' => ['titre' => "Affiché au-dessus de l'accordéon si « Affichage titre » est activé."],
 			'primary' => 'manage',
@@ -1186,7 +1203,7 @@ function bloc_type_definitions()
 			'label' => 'Produits en onglets',
 			'description' => "Sélection automatique de produits répartis en onglets (Nouveautés, Promotions, etc.). Le titre est toujours affiché ; choisissez les onglets, le nombre de produits et la grille.",
 			'fields' => ['titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'columns', 'limit', 'layout', 'gap', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'card_style', 'badge_anim', 'columns', 'limit', 'layout', 'gap', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section (toujours affiché)'],
 			'primary' => 'settings',
 			'manage' => null,
@@ -1199,7 +1216,7 @@ function bloc_type_definitions()
 			'label' => 'Bento éditorial',
 			'description' => "Mosaïque éditoriale de cartes illustrées. Ajoutez les cartes (image, titre, sur-titre, icône, lien) depuis « Gérer les cartes ».",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'limit', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'limit', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
 			'manage' => ['route' => 'addSectionContent', 'icon' => 'fa-th-large', 'label' => 'Gérer les cartes'],
@@ -1254,7 +1271,7 @@ function bloc_type_definitions()
 			'label' => 'Chiffres clés',
 			'description' => "Bandeau de statistiques (chiffres animés). Chaque élément associe une valeur, un libellé et une icône, à gérer depuis « Gérer les chiffres ».",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_size', 'columns', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_size', 'subtitle', 'header_style', 'card_style', 'columns', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'manage',
 			'manage' => ['route' => 'addSectionContent', 'icon' => 'fa-bar-chart', 'label' => 'Gérer les chiffres'],
@@ -1295,7 +1312,7 @@ function bloc_type_definitions()
 			'label' => 'Marques',
 			'description' => "Grille ou carrousel de logos de marques. Par défaut, les marques actives du catalogue sont utilisées ; vous pouvez aussi définir des logos manuels depuis « Gérer les logos manuels ».",
 			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'limit', 'layout', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'limit', 'layout', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => 'Titre de la section'],
 			'primary' => 'settings',
 			'manage' => ['route' => 'addSectionContent', 'icon' => 'fa-image', 'label' => 'Gérer les logos manuels'],
@@ -1342,7 +1359,7 @@ function bloc_type_definitions()
 			'label' => 'Compte à rebours',
 			'description' => "Bandeau d'offre limitée avec compte à rebours. Renseignez la date de fin et les textes dans les options du bloc ; le bloc reste masqué si la date est vide ou dépassée.",
 			'fields' => ['titre', 'badge_titre', 'affichage_accueil', 'etat'],
-			'options' => ['bg', 'bg_image', 'padding', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'options' => ['bg', 'bg_image', 'padding', 'badge_anim', 'anim', 'mobile_hidden', 'desktop_hidden'],
 			'labels' => ['titre' => "Titre de l'offre", 'badge_titre' => "Badge / sur-titre (défaut : Offre limitée)"],
 			'primary' => 'settings',
 			'manage' => null,
@@ -1351,9 +1368,41 @@ function bloc_type_definitions()
 			'lock_type' => false,
 			'content' => $content_none,
 		],
+		'19' => [
+			'label' => 'Diagnostic / Besoins client',
+			'description' => "Questionnaire interactif pas à pas affiché à l'emplacement choisi sur la page d'accueil (actif uniquement quand le module « Diagnostic / demande de devis » est activé). Permet au client d'exprimer ses besoins et d'envoyer sa demande.",
+			'fields' => ['titre', 'affichage_titre', 'affichage_accueil', 'icone', 'badge_titre', 'etat'],
+			'options' => ['bg', 'bg_image', 'padding', 'title_align', 'title_size', 'subtitle', 'header_style', 'badge_anim', 'anim', 'mobile_hidden', 'desktop_hidden'],
+			'labels' => [
+				'titre' => 'Titre de la section',
+				'badge_titre' => 'Texte du badge (ex: Conseil gratuit)',
+				'icone' => 'Icône du badge (optionnelle)',
+			],
+			'primary' => 'manage',
+			'manage' => ['route' => 'diagnostic_etapes', 'icon' => 'fa-sliders', 'label' => 'Configurer les questions'],
+			'extras' => [
+				['route' => 'diagnostic_demandes', 'icon' => 'fa-inbox', 'label' => 'Voir les demandes reçues'],
+			],
+			'show_settings' => true,
+			'lock_type' => false,
+			'content' => $content_none,
+		],
 	];
 
 	return $defs;
+}
+
+function bloc_ensure_diagnostic_section()
+{
+	static $done = false;
+	if ($done) {
+		return;
+	}
+	$done = true;
+	$chk = @executeRequete("SELECT `id` FROM `liste_sections` WHERE `id` = 19 LIMIT 1");
+	if ($chk && mysqli_num_rows($chk) === 0) {
+		@executeRequete("INSERT INTO `liste_sections` (`id`, `titre`, `etat`) VALUES (19, 'Diagnostic / Besoins client', '1')");
+	}
 }
 
 function bloc_type_config($typeId)
